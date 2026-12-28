@@ -1,6 +1,6 @@
 const CONTACT_EMAIL = 'loancal@altmail.kr';
 const SITE_URL = 'https://www.checkmypayments.com';
-const APP_VERSION = '27.1.0';
+const APP_VERSION = '27.2.0';
 
 const palette = ['#66e4f2', '#a78bfa', '#fbbf24', '#34d399', '#fb7185', '#60a5fa'];
 const state = {
@@ -81,7 +81,7 @@ const t = {
     formulaTitle: 'How calculations work', formulaText: 'The loan payment uses the standard fixed rate amortization formula: M = P × [ r(1+r)^n / ((1+r)^n − 1) ]. Taxes, insurance, HOA, fees and add ons are added separately as monthly costs.',
     disclaimer: 'Estimates are for planning purposes only. Actual lender quotes may vary because of APR, credit score, closing costs, escrow rules, taxes, insurance, dealer fees, local regulations, loan type, and payment timing.',
     pageAboutTitle: 'About Check My Payments', pageAbout: 'Check My Payments is a simple bilingual loan calculator and educational tool. It helps visitors estimate monthly payments, compare scenarios, understand amortization, download a monthly schedule, and print a professional report. It is not a lender and does not offer loans.',
-    pagePrivacyTitle: 'Privacy Policy', pagePrivacy: 'Check My Payments does not require an account and does not ask visitors to enter personal identifying information. Calculator inputs are processed in the browser. We use Google Analytics to understand site usage. New calculation links include loan details visible to recipients but exclude income and other monthly debts. Avoid forwarding old links containing financial information.',
+    pagePrivacyTitle: 'Privacy Policy', pagePrivacy: 'Check My Payments does not require an account and does not ask visitors to enter personal identifying information. Calculator inputs are processed in the browser. We use Google Analytics to count calculator use, comparisons, report requests, sharing and language changes. These events exclude your financial entries. New calculation links include loan details visible to recipients but exclude income and other monthly debts. Avoid forwarding old links containing financial information.',
     pageTermsTitle: 'Terms of Use', pageTerms: 'Check My Payments provides estimates for educational and planning purposes only. It is not a lender, does not offer loans, and does not provide financial, legal, tax, mortgage, or lending advice. Visitors should confirm loan terms directly with a qualified lender or financial professional before making decisions.',
     pageContactTitle: 'Contact', pageContact: 'For questions, suggestions, or corrections, contact us at', footerNote: '© 2026 Check My Payments. All rights reserved. Planning estimates only.'
   },
@@ -110,7 +110,7 @@ const t = {
     formulaTitle: 'Cómo funcionan los cálculos', formulaText: 'El pago del préstamo usa la fórmula estándar de amortización a tasa fija: M = P × [ r(1+r)^n / ((1+r)^n − 1) ]. Impuestos, seguro, HOA, cargos y adicionales se suman aparte como costos mensuales.',
     disclaimer: 'Los estimados son solo para planificación. Las ofertas reales de prestamistas pueden variar por APR, crédito, costos de cierre, escrow, impuestos, seguro, cargos del dealer, regulaciones locales, tipo de préstamo y fecha de pago.',
     pageAboutTitle: 'Acerca de Check My Payments', pageAbout: 'Check My Payments es una calculadora bilingüe y herramienta educativa para préstamos de vivienda y auto. Ayuda a estimar pagos mensuales, comparar escenarios, entender la amortización, descargar un calendario mensual y generar un reporte profesional. No es un prestamista y no ofrece préstamos.',
-    pagePrivacyTitle: 'Política de Privacidad', pagePrivacy: 'Check My Payments no requiere cuenta y no pide información personal identificable. Los datos de la calculadora se procesan en el navegador. Usamos Google Analytics para entender el uso del sitio. Los enlaces nuevos incluyen las condiciones del préstamo pero excluyen ingresos y otras deudas. Evita compartir enlaces antiguos con información financiera.',
+    pagePrivacyTitle: 'Política de Privacidad', pagePrivacy: 'Check My Payments no requiere cuenta y no pide información personal identificable. Los datos de la calculadora se procesan en el navegador. Usamos Google Analytics para contar usos de la calculadora, comparaciones, solicitudes de reportes, acciones de compartir y cambios de idioma. Estos eventos excluyen tus datos financieros. Los enlaces nuevos incluyen las condiciones del préstamo pero excluyen ingresos y otras deudas. Evita compartir enlaces antiguos con información financiera.',
     pageTermsTitle: 'Términos de Uso', pageTerms: 'Check My Payments ofrece estimados para educación y planificación solamente. No es prestamista, no ofrece préstamos y no brinda asesoría financiera, legal, fiscal, hipotecaria ni de préstamo. Los visitantes deben confirmar términos con un prestamista o profesional calificado.',
     pageContactTitle: 'Contacto', pageContact: 'Para preguntas, sugerencias o correcciones, contáctanos en', footerNote: '© 2026 Check My Payments. Todos los derechos reservados. Estimados de planificación solamente.'
   }
@@ -2259,7 +2259,7 @@ function studentLoanPage() {
         <h1>${tr('Federal student loan','Préstamo estudiantil federal')}</h1>
         <p class="note">${tr('Educational estimate · Confirm eligibility with your servicer.','Estimado educativo · Confirma tu elegibilidad con el administrador.')}</p>
         <div class="student-input-group"><h3>1 · ${tr('Choose a loan','Elige un préstamo')}</h3>
-          ${studentSelect('loanType',L.loanType,studentLoanTypeOptions())}
+          ${studentSelect('loanType',L.loanType,studentLoanTypeOptions().map(([key,label])=>[key,({'undergrad-subsidized':tr('Undergrad · Subsidized','Grado · Subsidiado'),'undergrad-unsubsidized':tr('Undergrad · Unsubsidized','Grado · Sin subsidio'),'grad-unsubsidized':tr('Graduate · Unsubsidized','Posgrado · Sin subsidio')})[key]||label]))}
           ${studentField('loanAmount', L.loanAmount, '$', '', 0, 10000000, .01)}
         </div>
         <div class="student-input-group"><h3>2 · ${tr('Check the details','Confirma los datos')}</h3>
@@ -2288,7 +2288,7 @@ function studentLoanPage() {
         <div class="card payment student-payment" aria-live="polite"><p>${planInfo(s,result)} · ${result.termYears} ${tr('years','años')}</p><small>${requiredLabel()}</small><div class="amount">${money2(result.requiredMonthlyPayment)}</div><p>${tr("Planned","Previsto")} <strong>${money2(result.monthlyTotal)}</strong>. ${L.extraPayment}: <strong>${money2(result.extraPayment)}</strong>.</p></div>
         <div class="card journey">${studentPath(result)}</div>
         <div class="student-metrics priority">
-          ${metric('chart', L.totalInterest, money(result.totalInterest))}
+          ${metric('chart', L.totalInterest, money2(result.totalInterest))}
           ${metric('clock', L.dailyInterest, money2(result.dailyInterest))}
           ${metric('shield', L.numberPayments, String(result.numberOfPayments))}
         </div>
@@ -2296,7 +2296,7 @@ function studentLoanPage() {
           ${metric('chart', L.beforeRepaymentInterest, money(result.interestBeforeRepayment))}
           ${metric('home', L.interestSaved, money(result.interestSaved))}
         </div>
-        <div class="student-actions"><button class="primary-btn" id="studentPdfBtn">${L.pdfReport}</button></div>`}
+        ${reportOptions(true)}`}
       </aside>
     </section>
     ${valid?dock(result.requiredMonthlyPayment,result.extraPayment,studentPath(result)+`<p>${L.extraPayment} · ${money2(result.extraPayment)} · ${tr("Planned","Previsto")} ${money2(result.monthlyTotal)}</p>`,true):''}
@@ -2430,7 +2430,7 @@ function calcPage() {
           ${metric('clock', L.metrics.noExtra, noExtraPayoff)}
         </div>
         <div hidden data-ad-slot="sidebar"></div>${smartSummaryCard(L, r, noExtra, housingRatio, totalDebtRatio, downPct)}
-        <div class="actions"><button class="primary-btn" id="pdfBtn">${L.buttons.pdf}</button><button class="secondary-btn" id="csvBtn">${L.buttons.csv}</button></div>
+        ${reportOptions()}
       </aside>
     </main>
     ${dock(r.requiredMonthlyPayment,r.appliedExtra,payRows(L,r))}
@@ -2677,6 +2677,7 @@ function smartSummaryCard(L, r, noExtra, housingRatio, totalDebtRatio, downPct) 
         return f.label+' · '+(state.activeTab==='compare'?'A '+fmt(state.inputs)+' / B '+fmt(state.compareB):fmt(state.inputs));
       }).join('<br>')}</p>
     </details>
+    <button data-native class="primary-btn share-btn">${tr("Share estimate","Compartir estimado")}</button>
     <button class="secondary-btn share-btn" id="shareBtn" type="button">${share}</button>
   </div>`;
 }
@@ -2702,7 +2703,7 @@ async function copyShareLink() {
   const url=buildShareUrl();
   try {
     await navigator.clipboard.writeText(url);
-    alert(state.lang==='es'?'Enlace copiado.':'Calculation link copied.');
+    signal('calculation_shared');notice(tr('Calculation link copied.','Enlace copiado.'));
   } catch {window.prompt(state.lang==='es'?'Copia el enlace':'Copy the link',url);}
 }
 function applyUrlParams() {
@@ -2787,7 +2788,7 @@ function polar(cx, cy, r, angle) { const rad = (angle - 90) * Math.PI / 180; ret
 
 function scheduleTable(L, r, full = false) {
   const rows = full ? r.schedule : r.schedule.slice(0, 24);
-  return `<div class="card panel"><h2>${L.scheduleTitle}</h2><p class="copy">${L.scheduleSub}</p><div class="table-wrap"><table><thead><tr>${[...L.table.slice(0,-1),tr("Recurring costs","Gastos recurrentes"),...L.table.slice(-1)].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr><td>${row.month}</td><td>${row.year}</td><td>${money2(row.startBalance)}</td><td>${money2(row.totalPayment)}</td><td>${money2(row.principalPaid)}</td><td>${money2(row.interestPaid)}</td><td>${money2(row.pmiPaid)}</td><td>${money2(r.taxesMonthly+r.insuranceMonthly+r.hoaMonthly)}</td><td>${money2(row.endingBalance)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="card panel"><h2>${L.scheduleTitle}</h2><p class="copy">${state.loanType==='car'?tr('Includes monthly vehicle costs.','Incluye los gastos mensuales del auto.'):L.scheduleSub}</p><div class="table-wrap"><table><thead><tr>${[...L.table.slice(0,-1).filter(h=>state.loanType==='home'||!h.includes('PMI')),tr("Recurring costs","Gastos recurrentes"),...L.table.slice(-1)].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr><td>${row.month}</td><td>${row.year}</td><td>${money2(row.startBalance)}</td><td>${money2(row.totalPayment)}</td><td>${money2(row.principalPaid)}</td><td>${money2(row.interestPaid)}</td>${state.loanType==='home'?`<td>${money2(row.pmiPaid)}</td>`:''}<td>${money2(r.taxesMonthly+r.insuranceMonthly+r.hoaMonthly)}</td><td>${money2(row.endingBalance)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function education(L) { const faqs = homeFaq(); return `<section class="card education"><h2>${L.eduTitle}</h2><ul>${L.edu.map(x=>`<li>${x}</li>`).join('')}</ul><h2>${L.factorsTitle}</h2><ul>${L.factors.map(x=>`<li>${x}</li>`).join('')}</ul><h2>${L.formulaTitle}</h2><p>${L.formulaText}</p><p><strong>${L.disclaimer}</strong></p>${visibleFaq(faqs)}</section>`; }
 function homeFaq() { return state.lang === 'es' ? [["¿Cómo se calcula el pago mensual?","El pago de principal e interés usa la fórmula estándar de amortización fija. Costos como impuestos, seguro, PMI y HOA se agregan como estimados separados."],["¿Los resultados son una cotización?","No. Los resultados son estimados educativos y no sustituyen una cotización de un prestamista."],["¿Puedo compartir mi cálculo?","Sí. Puedes copiar un enlace del cálculo, descargar CSV o generar un reporte PDF."]] : [["How is the monthly payment calculated?","The principal and interest payment uses the standard fixed-rate amortization formula. Costs such as taxes, insurance, PMI and HOA are added as separate estimates."],["Are the results a lender quote?","No. Results are educational estimates and do not replace a lender quote."],["Can I share my calculation?","Yes. You can copy a calculation link, download CSV or generate a PDF report."]]; }
@@ -2927,6 +2928,8 @@ function reportManualComparisonRows() {
 }
 
 function reportNextSteps(score) {
+  if(state.loanType==='car')return `<p>${tr('Compare the total interest for each term. Confirm vehicle registration, insurance and any dealer add-ons before you borrow.','Compara el interés de cada plazo. Confirma la matrícula, el seguro y los extras del concesionario antes de financiar.')}</p>`;
+
   if (state.lang === 'es') {
     return `<ol><li>Compara este escenario contra una tasa más alta y un plazo más corto.</li><li>Confirma impuestos, seguro, PMI, cargos y reglas de pago extra con el prestamista.</li><li>Guarda este reporte y compártelo con tu familia, asesor o prestamista antes de decidir.</li></ol>`;
   }
@@ -2934,7 +2937,7 @@ function reportNextSteps(score) {
 }
 
 function printReport(L, r, housingRatio, totalDebtRatio) {
-  const rows = r.schedule.map(row => `<tr><td>${row.month}</td><td>${money2(row.startBalance)}</td><td>${money2(row.totalPayment)}</td><td>${money2(row.principalPaid)}</td><td>${money2(row.interestPaid)}</td><td>${money2(row.pmiPaid)}</td><td>${money2(r.taxesMonthly+r.insuranceMonthly+r.hoaMonthly)}</td><td>${money2(row.endingBalance)}</td></tr>`).join('');
+  const rows = r.schedule.map(row => `<tr><td>${row.month}</td><td>${money2(row.startBalance)}</td><td>${money2(row.totalPayment)}</td><td>${money2(row.principalPaid)}</td><td>${money2(row.interestPaid)}</td>${state.loanType==='home'?`<td>${money2(row.pmiPaid)}</td>`:''}<td>${money2(r.taxesMonthly+r.insuranceMonthly+r.hoaMonthly)}</td><td>${money2(row.endingBalance)}</td></tr>`).join('');
   const score = affordabilityStatus(housingRatio, totalDebtRatio, state.lang);
   const title = state.lang === 'es' ? 'Reporte Profesional de Préstamo' : 'Professional Loan Report';
   const generated = state.lang === 'es' ? 'Generado por Check My Payments' : 'Generated by Check My Payments';
@@ -2944,7 +2947,7 @@ function printReport(L, r, housingRatio, totalDebtRatio) {
   const nextTitle = state.lang === 'es' ? 'Próximos pasos recomendados' : 'Recommended next steps';
   const scheduleTitle = state.lang === 'es' ? 'Calendario mensual de amortización' : 'Monthly amortization schedule';
   const promo = state.lang === 'es' ? `Crea tu propio reporte gratis en https://www.checkmypayments.com` : `Create your own free loan report at https://www.checkmypayments.com`;
-  return `<section class="report-cover"><div><small>${generated}</small><h1>${title}</h1><p>${state.lang === 'es' ? 'Un resumen claro para comparar pagos, interés, capacidad de pago y amortización mensual.' : 'A clear summary for comparing payments, interest, affordability, and monthly amortization.'}</p></div><div class="report-cover-box"><strong>${money(r.monthlyTotal)}</strong><span>${L.firstPayment}</span></div></section><p class="report-disclaimer">${L.disclaimer}</p><h2>${state.lang === 'es' ? 'Resumen inteligente' : 'Smart summary'}</h2><p class="report-smart">${smartSummaryText(L, r, loanCalc(state.inputs, state.loanType, 0), housingRatio, totalDebtRatio, r.price ? (r.down / r.price) * 100 : 0)}</p><h2>${summaryTitle}</h2><div class="report-grid">${bigStat(state.lang === 'es' ? 'Tipo' : 'Loan Type', state.loanType === 'home' ? L.homeLoan : L.carLoan)}${bigStat(L.metrics.amount, money(r.principal))}${bigStat(L.metrics.interest, money(r.totalInterest))}${bigStat(L.metrics.saved, money(r.interestSaved))}${bigStat(L.metrics.payoff, formatMonths(r.payoffMonth))}${bigStat(L.bigStats.totalPaid, money(r.totalPaidIncludingDownPayment))}</div><h2>${paymentTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Categoría' : 'Category'}</th><th>${state.lang === 'es' ? 'Monto' : 'Amount'}</th><th>%</th></tr></thead><tbody>${reportPaymentRows(L, r)}</tbody></table><h2>${state.lang === 'es' ? 'Lectura de capacidad de pago' : 'Affordability reading'}</h2><p><strong>${score.title}.</strong> ${score.message} ${state.inputs.grossIncome ? `${state.lang==='es'?'Pago / ingreso':'Payment / income'} ${num(housingRatio)}% · ${state.lang==='es'?'Deuda total':'Total debt'} ${num(totalDebtRatio)}%.` : ''}</p><h2>${scenarioTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportScenarioRows()}</tbody></table><h2>${state.lang === 'es' ? 'Comparación préstamo A vs B' : 'Loan A vs Loan B comparison'}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportManualComparisonRows()}</tbody></table><h2>${nextTitle}</h2>${reportNextSteps(score)}<h2>${scheduleTitle}</h2><table><thead><tr><th>${tr('Month','Mes')}</th><th>${tr('Starting balance','Saldo inicial')}</th><th>${tr('Payment','Pago')}</th><th>${tr('Principal','Capital')}</th><th>${tr('Interest','Interés')}</th><th>PMI</th><th>${tr("Recurring costs","Gastos recurrentes")}</th><th>${tr('Ending balance','Saldo final')}</th></tr></thead><tbody>${rows}</tbody></table><p class="report-note"><strong>${promo}</strong><br>${SITE_URL} | ${CONTACT_EMAIL}</p>`;
+  return `<section class="report-cover"><div><small>${generated}</small><h1>${title}</h1><p>${state.lang === 'es' ? 'Un resumen claro para comparar pagos, interés, capacidad de pago y amortización mensual.' : 'A clear summary for comparing payments, interest, affordability, and monthly amortization.'}</p></div><div class="report-cover-box"><strong>${money(r.monthlyTotal)}</strong><span>${L.firstPayment}</span></div></section><p class="report-disclaimer">${reportDisclaimer()}</p><h2>${state.lang === 'es' ? 'Resumen inteligente' : 'Smart summary'}</h2><p class="report-smart">${smartSummaryText(L, r, loanCalc(state.inputs, state.loanType, 0), housingRatio, totalDebtRatio, r.price ? (r.down / r.price) * 100 : 0)}</p><h2>${summaryTitle}</h2><div class="report-grid">${bigStat(state.lang === 'es' ? 'Tipo' : 'Loan Type', state.loanType === 'home' ? L.homeLoan : L.carLoan)}${bigStat(L.metrics.amount, money(r.principal))}${bigStat(L.metrics.interest, money(r.totalInterest))}${bigStat(L.metrics.saved, money(r.interestSaved))}${bigStat(L.metrics.payoff, formatMonths(r.payoffMonth))}${bigStat(L.bigStats.totalPaid, money(r.totalPaidIncludingDownPayment))}</div><h2>${paymentTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Categoría' : 'Category'}</th><th>${state.lang === 'es' ? 'Monto' : 'Amount'}</th><th>%</th></tr></thead><tbody>${reportPaymentRows(L, r)}</tbody></table><h2>${state.lang === 'es' ? 'Lectura de capacidad de pago' : 'Affordability reading'}</h2><p><strong>${score.title}.</strong> ${score.message} ${state.inputs.grossIncome ? `${state.lang==='es'?'Pago / ingreso':'Payment / income'} ${num(housingRatio)}% · ${state.lang==='es'?'Deuda total':'Total debt'} ${num(totalDebtRatio)}%.` : ''}</p><h2>${scenarioTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportScenarioRows()}</tbody></table><h2>${state.lang === 'es' ? 'Comparación préstamo A vs B' : 'Loan A vs Loan B comparison'}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportManualComparisonRows()}</tbody></table><h2>${nextTitle}</h2>${reportNextSteps(score)}<h2>${scheduleTitle}</h2><table><thead><tr><th>${tr('Month','Mes')}</th><th>${tr('Starting balance','Saldo inicial')}</th><th>${tr('Payment','Pago')}</th><th>${tr('Principal','Capital')}</th><th>${tr('Interest','Interés')}</th>${state.loanType==='home'?'<th>PMI</th>':''}<th>${tr("Recurring costs","Gastos recurrentes")}</th><th>${tr('Ending balance','Saldo final')}</th></tr></thead><tbody>${rows}</tbody></table><p class="report-note"><strong>${promo}</strong><br>${SITE_URL} | ${CONTACT_EMAIL}</p>`;
 }
 function formatMonths(m) { const L = currentText(); const y = Math.floor(m / 12); const mo = m % 12; return state.lang === 'es' ? `${y}a ${mo}m` : `${y}y ${mo}m`; }
 
@@ -2953,9 +2956,9 @@ function exportCsv() {
   const r = loanCalc(state.inputs, state.loanType);
   const header = state.lang === 'es' ? ['Mes','Año','Balance Inicial','Pago Total','Principal Pagado','Interés Pagado','PMI Pagado','Gastos recurrentes','Balance Final'] : ['Month','Year','Starting Balance','Total Payment','Principal Paid','Interest Paid','PMI Paid','Recurring costs','Ending Balance'];
   const summary = state.lang === 'es' ? [
-    ['Reporte Check My Payments'], ['Sitio web', SITE_URL], ['Tipo de préstamo', state.loanType === 'home' ? L.homeLoan : L.carLoan], ['Precio', csvNum(r.price)], ['Inicial', csvNum(r.down)], ['Monto del préstamo', csvNum(r.principal)], ['Tasa', csvNum(r.rate)], ['Plazo en años', csvNum(r.years)], ['Primer pago mensual estimado', csvNum(r.monthlyTotal)], ['Interés total', csvNum(r.totalInterest)], [''], header
+    ['Reporte Check My Payments'], ['Sitio web', SITE_URL], ['Tipo de préstamo', state.loanType === 'home' ? L.homeLoan : L.carLoan], ['Precio', csvNum(r.price)], ['Inicial', csvNum(r.down)], ['Monto del préstamo', csvNum(r.principal)], ['Tasa', String(r.rate)], ['Plazo en meses', r.months],['Cuota requerida',csvNum(r.requiredMonthlyPayment)], ['Primer pago mensual estimado', csvNum(r.monthlyTotal)], ['Interés total', csvNum(r.totalInterest)], [''], header
   ] : [
-    ['Check My Payments Report'], ['Website', SITE_URL], ['Loan type', state.loanType === 'home' ? L.homeLoan : L.carLoan], ['Price', csvNum(r.price)], ['Down payment', csvNum(r.down)], ['Loan amount', csvNum(r.principal)], ['Rate', csvNum(r.rate)], ['Term in years', csvNum(r.years)], ['Estimated first monthly payment', csvNum(r.monthlyTotal)], ['Total interest', csvNum(r.totalInterest)], [''], header
+    ['Check My Payments Report'], ['Website', SITE_URL], ['Loan type', state.loanType === 'home' ? L.homeLoan : L.carLoan], ['Price', csvNum(r.price)], ['Down payment', csvNum(r.down)], ['Loan amount', csvNum(r.principal)], ['Rate', String(r.rate)], ['Term in months', r.months],['Required payment',csvNum(r.requiredMonthlyPayment)], ['Estimated first monthly payment', csvNum(r.monthlyTotal)], ['Total interest', csvNum(r.totalInterest)], [''], header
   ];
   const rows = r.schedule.map(row => [row.month, row.year, csvNum(row.startBalance), csvNum(row.totalPayment), csvNum(row.principalPaid), csvNum(row.interestPaid), csvNum(row.pmiPaid), csvNum(r.taxesMonthly+r.insuranceMonthly+r.hoaMonthly), csvNum(row.endingBalance)]);
   const csv = '\ufeffsep=,\r\n' + [...summary, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(',')).join('\r\n');
@@ -2999,6 +3002,11 @@ function reportStyles() {
     .print-actions button { border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 800; cursor: pointer; }
     .print-actions .primary { background: #5de4f2; color: #061021; }
     .print-actions .secondary { background: #e2e8f0; color: #0f172a; }
+    .brief strong{font-size:28px;color:#00596c}.brief p{font-size:12px;margin:9px 0}
+    .brief table{font-size:12px;margin:12px 0}.brief th,.brief td{padding:7px 9px}
+    .brief th{width:60%}.brief td{text-align:right;font-variant-numeric:tabular-nums}
+    .bars{break-inside:avoid}.bars i{display:block;border-top:7px solid #08788b;border-radius:4px;margin:4px 0 9px}
+    .report-grid .big-stat small{display:block;color:#384659}.report-grid .big-stat{padding:8px;border:1px solid #d7dee8;border-radius:6px}
     @media print { .print-actions { display: none; } .report-shell { padding: 0; } .report-cover { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
   `;
 }
@@ -3057,14 +3065,14 @@ function studentReportHtml(L, result) {
 function printStudentPdf() {
   const L = state.lang === 'es' ? studentLoanTextEs() : studentLoanTextEn();
   const result = studentLoanCalc(state.studentLoan);
-  const reportHtml = studentReportHtml(L, result);
+  const reportHtml=composeReport(true,qs('#studentFormat').value,result,L);
   const win = window.open('', '_blank');
   if (!win) {
     alert(state.lang === 'es' ? 'Permite ventanas emergentes para generar el reporte PDF.' : 'Please allow pop-ups to generate the PDF report.');
     return;
   }
-  win.document.write(`<!doctype html><html lang="${state.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Check My Payments Student Loan Report</title><style>${reportStyles()}</style></head><body><div class="report-shell"><div class="print-actions"><button class="secondary" onclick="window.close()">Close</button><button class="primary" onclick="window.print()">Save / Print PDF</button></div><div class="report-header"><div><div class="report-logo">Check My Payments</div><div class="report-sub">${state.lang === 'es' ? 'Reporte educativo de préstamo estudiantil federal' : 'Educational federal student loan report'}</div></div><div class="report-url">${SITE_URL}<br>${CONTACT_EMAIL}</div></div>${reportHtml}</div><script>setTimeout(function(){ window.focus(); window.print(); }, 350);<\/script></body></html>`);
-  win.document.close();
+  win.document.write(`<!doctype html><html lang="${state.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Check My Payments Student Loan Report</title><style>${reportStyles()}</style></head><body><div class="report-shell"><div class="print-actions"><button class="secondary" onclick="window.close()">${tr("Close","Cerrar")}</button><button class="primary" onclick="window.print()">${tr("Save / Print PDF","Guardar o imprimir PDF")}</button></div><div class="report-header"><div><div class="report-logo">Check My Payments</div><div class="report-sub">${state.lang === 'es' ? 'Reporte educativo de préstamo estudiantil federal' : 'Educational federal student loan report'}</div></div><div class="report-url">${SITE_URL}<br>${CONTACT_EMAIL}</div></div>${reportHtml}</div><script>setTimeout(function(){ window.focus(); window.print(); }, 350);<\/script></body></html>`);
+  win.document.close();signal('pdf_requested');
 }
 
 function printPdf() {
@@ -3073,15 +3081,15 @@ function printPdf() {
   const monthlyIncome = Math.max(Number(state.inputs.grossIncome) || 0, 0) / 12;
   const housingRatio = monthlyIncome ? (r.requiredMonthlyPayment / monthlyIncome) * 100 : 0;
   const totalDebtRatio = monthlyIncome ? ((r.requiredMonthlyPayment + Math.max(Number(state.inputs.monthlyDebt) || 0, 0)) / monthlyIncome) * 100 : 0;
-  const reportHtml = printReport(L, r, housingRatio, totalDebtRatio);
+  const reportHtml=composeReport(false,qs('#standardFormat').value,r,L,housingRatio,totalDebtRatio);
   const win = window.open('', '_blank');
   if (!win) {
     alert(state.lang === 'es' ? 'Permite ventanas emergentes para generar el reporte PDF.' : 'Please allow pop-ups to generate the PDF report.');
     return;
   }
   win.document.open();
-  win.document.write(`<!doctype html><html lang="${state.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Check My Payments Loan Report</title><style>${reportStyles()}</style></head><body><div class="report-shell"><div class="print-actions"><button class="secondary" onclick="window.close()">Close</button><button class="primary" onclick="window.print()">Save / Print PDF</button></div><div class="report-header"><div><div class="report-logo">Check My Payments</div><div class="report-sub">${state.lang === 'es' ? 'Reporte profesional de cálculo de préstamo' : 'Professional loan calculation report'}</div></div><div class="report-url">${SITE_URL}<br>${CONTACT_EMAIL}</div></div>${reportHtml}</div><script>setTimeout(function(){ window.focus(); window.print(); }, 350);<\/script></body></html>`);
-  win.document.close();
+  win.document.write(`<!doctype html><html lang="${state.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Check My Payments Loan Report</title><style>${reportStyles()}</style></head><body><div class="report-shell"><div class="print-actions"><button class="secondary" onclick="window.close()">${tr("Close","Cerrar")}</button><button class="primary" onclick="window.print()">${tr("Save / Print PDF","Guardar o imprimir PDF")}</button></div><div class="report-header"><div><div class="report-logo">Check My Payments</div><div class="report-sub">${state.lang === 'es' ? 'Reporte profesional de cálculo de préstamo' : 'Professional loan calculation report'}</div></div><div class="report-url">${SITE_URL}<br>${CONTACT_EMAIL}</div></div>${reportHtml}</div><script>setTimeout(function(){ window.focus(); window.print(); }, 350);<\/script></body></html>`);
+  win.document.close();signal('pdf_requested');
 }
 
 function setLoanField(obj,key,value,commit){

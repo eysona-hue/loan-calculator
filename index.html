@@ -23,8 +23,9 @@
   <link rel="stylesheet" href="/mobile.css" />
   <meta name="referrer" content="strict-origin">
   <script>
+    try{if(localStorage.getItem('cmp_color')==='light')document.documentElement.dataset.theme='light'}catch{}
     // Strip legacy financial query fields before loading analytics.
-    const locationForAnalytics=location.origin+location.pathname;
+    const locationForAnalytics=location.origin+(/^[a-z/-]+$/.test(location.pathname)?location.pathname:'/');
     const cleaned=new URL(location.href);
     for(const key of [...cleaned.searchParams.keys()]){
       if(/^(?:grossIncome|monthlyDebt|agi|dependents)$/i.test(key))cleaned.searchParams.delete(key);
@@ -42,12 +43,12 @@
       tag.src='https://www.googletagmanager.com/gtag/js?id=G-R3GM5FZB6T';
       document.head.appendChild(tag);
       gtag('js',new Date());
-      gtag('config','G-R3GM5FZB6T',{page_location:locationForAnalytics,page_referrer:document.referrer.split(/[?#]/)[0]});
+      gtag('config','G-R3GM5FZB6T',{page_location:locationForAnalytics,page_referrer:document.referrer?new URL(document.referrer).origin:''});
     }
 </script>
 </head>
 <body>
-  <div id="app"></div><div id="notice" role="status"></div>
+  <div id="app"></div><div id="feedback" class="srOnly" aria-live="polite" aria-atomic="true"></div><div id="notice" role="status"></div>
   <script src="/rates.js"></script>
   <script src="/federal.js"></script>
   <script src="/ui.js"></script>

@@ -30,7 +30,7 @@ function navBar(L){
       <button id="langBtn" aria-label="${tr('Switch to Spanish','Cambiar a inglés')}">${tr('ES','EN')}</button>
       <button id="resetBtn" title="${L.reset}" aria-label="${L.reset}">${icon('refresh')}<span>${L.reset}</span></button>
       <details id="more"><summary aria-label="${tr('Menu','Menú')}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h18M2 11h18M2 17h18"/></svg></summary>
-      <nav>${navLink('/',L.calc)}${navLink('/student-loan-calculator',tr('Student loans','Préstamos estudiantiles'))}${navLink('/about',L.about)}${navLink('/privacy',L.privacy)}${navLink('/terms',L.terms)}${navLink('/contact',L.contact)}</nav></details>
+      <nav>${themeChoice()}${navLink('/',L.calc)}${navLink('/student-loan-calculator',tr('Student loans','Préstamos estudiantiles'))}${navLink('/about',L.about)}${navLink('/privacy',L.privacy)}${navLink('/terms',L.terms)}${navLink('/contact',L.contact)}</nav></details>
     </div></header>`;
 }
 function modes(student=false){
@@ -109,6 +109,7 @@ function reconcile(node,next){
    node.replaceWith(next);return;
  }
  if(node.nodeType!==1){if(node.nodeValue!==next.nodeValue)node.nodeValue=next.nodeValue;return}
+ if(node.matches('.footer,.education,.calculator-directory')&&node.isEqualNode(next))return;
  const keepOpen=node.matches('details,dialog');
  for(const a of [...node.attributes])if(!next.hasAttribute(a.name)&&!(keepOpen&&a.name==='open'))node.removeAttribute(a.name);
  for(const {name,value} of next.attributes)if(node.getAttribute(name)!==value)node.setAttribute(name,value);
@@ -172,7 +173,8 @@ function edit(el,commit){
    if(k)el.value=['rate','pmiAnnualRate','years'].includes(k)||k==='downPayment'&&percentMode?displayValue(k):usdDigits(displayValue(k));
    if(b)el.value=state.compareB[b];
    if(s)el.value=state.studentLoan[s];
-   render();
+   const changed=el.dataset.modified==='yes';render();announce();
+   if(!invalid&&changed&&qs('#liveDue'))signal('calculation_completed');
  }else livePayment();
 }
 function livePayment(){
@@ -205,7 +207,7 @@ document.addEventListener('focusout',e=>{
 });
 document.addEventListener('input',e=>{
  const el=e.target;
- if(el.matches(coreSelector)){el.dataset.modified='yes';edit(el,false)}
+ if(el.matches(coreSelector)){signal('calculator_started');el.dataset.modified='yes';edit(el,false)}
  if(el.matches('[data-range]')){
    const k=el.dataset.range,step=+el.dataset.step;
    const n=Math.min(+el.max,Math.round(+el.value/step)*step);
@@ -217,8 +219,11 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target;
- if(el.dataset.range){el.value=displayValue(el.dataset.range);render()}
- if(el.dataset.studentSelect)setStudentValue(el.dataset.studentSelect,el.value,true);
+ if(el.dataset.range){el.value=displayValue(el.dataset.range);render();announce();signal('calculator_started');signal('calculation_completed')}
+ if(el.dataset.studentSelect){
+   if(el.dataset.studentSelect==='rap'&&el.value==='yes')signal('student_repayment_compared');
+   setStudentValue(el.dataset.studentSelect,el.value,true);announce();
+ }
 });
 document.addEventListener('keydown',e=>{
  const el=e.target,k=el.dataset.range;
@@ -245,17 +250,20 @@ document.addEventListener('click',e=>{
    navigate(d.nav);if(el.classList.contains('inline-cta')&&state.activeTab!=='charts')jump('.tabs');
    return;
  }
+ if('themeSwitch' in d){setTheme(document.documentElement.dataset.theme!=='light');render();return}
+ if('native' in d){nativeShare();return}
  if(el.id==='langBtn'){
-   state.lang=tr('es','en');try{localStorage.setItem('check_my_payments_lang',state.lang)}catch{}
+   state.lang=tr('es','en');signal('language_changed');try{localStorage.setItem('check_my_payments_lang',state.lang)}catch{}
    render();return
  }
- if(el.id==='resetBtn'){reset();return}
+ if(el.id==='resetBtn'){reset();announce();return}
  if(d.mode){switchMode(d.mode);return}
  if(d.unit){
    if(d.unit==='downPayment')percentMode=!percentMode;else monthMode=!monthMode;
    render();return;
  }
  if(d.quick){
+   signal('calculator_started');signal('calculation_completed');
    undoOffer=null;
    const n=Number(el.value);
    if(d.quick==='years')state.inputs.years=state.loanType==='car'?n/12:n;
@@ -269,11 +277,11 @@ document.addEventListener('click',e=>{
    dirty=true;render();return
  }
  if('details' in d){qs('#paymentSheet').showModal();return}
- if('compare' in d){qs('#paymentSheet')?.close();state.activeTab='compare';render();jump('.loan-ab-compare');return}
+ if('compare' in d){signal('comparison_opened');qs('#paymentSheet')?.close();state.activeTab='compare';render();jump('.loan-ab-compare');return}
  if('copyToB' in d){copyCurrentToCompareB();return}
- if(d.tab){state.activeTab=d.tab;render();return}
+ if(d.tab){if(d.tab==='compare')signal('comparison_opened');state.activeTab=d.tab;render();return}
  if(d.slice)state.selectedSlice=Number(d.slice);
- if(el.id==='csvBtn')exportCsv();
+ if(el.id==='csvBtn'){exportCsv();signal('csv_downloaded')}
  if(el.id==='pdfBtn')printPdf();
  if(el.id==='studentPdfBtn')printStudentPdf();
  if(el.id==='shareBtn')copyShareLink();
@@ -343,7 +351,7 @@ function annualSchedule(L,r){
 function tryIdeas(r){
  if(!r.principal)return '';
  const plans=[
-   ['downPayment',Math.min(r.price,state.inputs.downPayment+r.price*.05),tr('5% more down','5% más de inicial')],
+   ['downPayment',Math.min(r.price,state.inputs.downPayment+r.price*.05),tr('Down +5 points','Inicial +5 puntos')],
    ['rate',Math.max(0,r.rate-.5),tr('Rate −0.50 pts','Tasa −0.50 puntos')],
    ['price',r.price*.95,tr('Price −5%','Precio −5%')]
  ];
@@ -387,7 +395,113 @@ function comparisonPrint(){
  if(!pop){notice(tr('Allow pop-ups to print.','Permite ventanas emergentes para imprimir.'));return}
  const a=loanCalc(state.inputs,state.loanType),b=loanCalc(normalizeCompareB(),state.loanType);
  const title=tr('Compare offers','Comparar ofertas');
- pop.document.write(`<!doctype html><html lang="${state.lang}"><head><meta charset="utf-8"><title>${title}</title><style>${reportStyles()} .offers th,.offers td{font-size:12px;padding:10px;text-align:right}.offers th:first-child{text-align:left}.less{background:#c6f6ff;font-weight:bold}</style></head><body><main class="report-shell"><b>Check My Payments · ${state.loanType==='home'?currentText().homeLoan:currentText().carLoan}</b><h1>${title}</h1>${offerTable(a,b)}${explainOffers(a,b)}<p>${currentText().disclaimer}</p><small>${SITE_URL}</small></main></body></html>`);
- pop.document.close();pop.focus();pop.print();
+ pop.document.write(`<!doctype html><html lang="${state.lang}"><head><meta charset="utf-8"><title>${title}</title><style>${reportStyles()} .offers th,.offers td{font-size:12px;padding:10px;text-align:right}.offers th:first-child{text-align:left}.less{background:#c6f6ff;font-weight:bold}</style></head><body><main class="report-shell"><b>Check My Payments · ${state.loanType==='home'?currentText().homeLoan:currentText().carLoan}</b><h1>${title}</h1>${offerTable(a,b)}${explainOffers(a,b)}<p>${reportDisclaimer()}</p><small>${SITE_URL}</small></main></body></html>`);
+ pop.document.close();signal('pdf_requested');pop.focus();pop.print();
+}
+
+
+function reportOptions(student=false){
+ const prefix=student?'student':'standard';
+ return `<div class="reportOptions">
+  <label for="${prefix}Format">${tr('Report format','Formato del reporte')}</label>
+  <select id="${prefix}Format">
+    <option value="summary">${tr('One-page summary','Resumen de una página')}</option>
+    <option value="details">${tr('Detailed analysis','Análisis detallado')}</option>
+    <option value="full">${tr('Full monthly schedule','Calendario mensual completo')}</option>
+  </select>
+  <div class="actions"><button id="${student?'studentPdfBtn':'pdfBtn'}" class="primary-btn">${tr('Print / save PDF','Imprimir / PDF')}</button>
+   ${student?'':`<button id="csvBtn" class="secondary-btn">${tr('Monthly CSV','CSV mensual')}</button>`}
+  </div>
+  <small>${tr('Review the report before sharing. Detailed analysis may include affordability ratios.','Revisa el reporte antes de compartirlo. El análisis puede incluir porcentajes de capacidad de pago.')}</small>
+ </div>`;
+}
+function reportDisclaimer(){
+ return state.loanType==='car'?tr('Planning estimate only. Confirm the rate, registration, insurance, fees and timing with your lender.','Solo para planificación. Confirma la tasa, matrícula, seguro, cargos y fechas con tu prestamista.'):tr('Planning estimate only. Confirm property taxes, insurance, fees and timing with your lender.','Solo para planificación. Confirma impuestos, seguro, cargos y fechas con tu prestamista.');
+}
+function snapshot(student,r){
+ const L=currentText(),s=state.studentLoan;
+ const label=student?studentLoanTypeOptions().find(([k])=>s.loanType===k)[1]:state.loanType==='home'?L.homeLoan:L.carLoan;
+ const info=student?[
+  [tr('Amount borrowed','Monto solicitado'),money2(r.principal)],
+  [tr('First disbursement','Primer desembolso'),s.cohort==='manual'?tr('Manual','Manual'):`Jul ${s.cohort} – Jun ${Number(s.cohort)+1}`],
+  [tr('Plan','Plan'),planInfo(s,r)],
+  [tr('Fee withheld','Comisión retenida'),money2(r.estimatedFee)],
+  [tr('Net funds','Desembolso neto'),money2(r.net)],
+  [tr('Interest before repayment','Interés antes de pagar'),money2(r.interestBeforeRepayment)],
+  [tr('Payments','Cuotas'),r.numberOfPayments],
+  [tr('Total repayment','Total a pagar'),money2(r.totalRepaid)]
+ ]:[
+  [tr('Price','Precio'),money2(r.price)],[L.labels.downPayment,money2(r.down)],
+  [L.metrics.amount,money2(r.principal)],[L.pi,money2(r.basePayment)],
+  [state.loanType==='car'?tr('Monthly vehicle costs','Gastos mensuales del auto'):tr('Monthly costs incl. initial PMI if applicable','Gastos mensuales con PMI inicial si aplica'),money2(r.requiredMonthlyPayment-r.basePayment)],
+  [tr('Payments','Cuotas'),r.payoffMonth],
+  [tr('Total through payoff incl. down payment','Total hasta liquidar con inicial'),money2(r.totalPaidIncludingDownPayment)]
+ ];
+ const fields=[
+  [tr('Annual rate','Tasa anual'),(student?r.annualRate:r.rate)+'%'],
+  [tr('Term in months','Plazo en meses'),student?r.termMonths:r.months],
+  [L.extraPayment,money2(student?r.extraPayment:r.appliedExtra)],
+  [tr('Planned first payment','Primer pago previsto'),money2(r.monthlyTotal)],
+  ...info,[L.metrics.interest,money2(r.totalInterest)],[L.metrics.saved,money2(r.interestSaved)]
+ ];
+ return `<section class="brief"><h1>${label}</h1><p>${requiredLabel()}</p><strong>${money2(r.requiredMonthlyPayment)}</strong>
+ <table><tbody>${fields.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+ <p>${student?tr('One loan only. Check eligibility, annual limits and actual dates with your servicer.','Un solo préstamo. Confirma elegibilidad, límites anuales y fechas de pago.'):tr('Recurring expenses are included through payoff and can continue afterward.','Los gastos recurrentes se incluyen hasta liquidar y pueden continuar después.')}</p>
+ ${student?`<p>${sourceStatus()}</p>`:''}
+ <p>${student?(state.lang==='es'?studentLoanTextEs():studentLoanTextEn()).disclaimer:reportDisclaimer()}</p></section>`;
+}
+function reportChart(student,r){
+ const entries=student?[[tr('Principal','Capital'),r.principal],[tr('Interest','Interés'),r.totalInterest]]:breakdownItems(currentText(),r).map(item=>[item.name,item.value]);
+ const total=entries.reduce((sum,a)=>sum+a[1],0);
+ if(!total)return '';
+ return `<section class="bars"><h2>${student?tr('Total repayment','Total a pagar'):tr('Planned first payment','Primer pago previsto')}</h2>${entries.map(([title,n])=>`<div>${title} · ${money2(n)}<i style="width:${100*n/total}%"></i></div>`).join('')}</section>`;
+}
+
+
+const allowedActions=new Set(['calculator_started','calculation_completed','comparison_opened','pdf_requested','csv_downloaded','calculation_shared','language_changed','student_repayment_compared']);
+const actionFlags=new Set();
+function signal(action){
+ if(!allowedActions.has(action)||typeof gtag!=='function')return;
+ const tool=state.route==='/student-loan-calculator'?'student':state.loanType==='home'?'home':'car';
+ const key=tool+action;
+ if(['calculator_started','calculation_completed'].includes(action)){
+   if(actionFlags.has(key))return;
+   actionFlags.add(key);
+ }
+ const page=location.origin+(Object.hasOwn(seoPages,state.route)?state.route:'/');
+ gtag('event',action,{calculator_type:tool,language:state.lang==='es'?'es':'en',page_location:page,page_referrer:''});
+}
+async function nativeShare(){
+ if(typeof navigator.share==='function'){
+   try{
+     await navigator.share({title:'Check My Payments',url:buildShareUrl()});
+     signal('calculation_shared');return;
+   }catch(e){if(e.name==='AbortError')return}
+ }
+ await copyShareLink();
+}
+function setTheme(light){
+ document.documentElement.dataset.theme=light?'light':'dark';
+ try{localStorage.setItem('cmp_color',light?'light':'dark')}catch{}
+}
+function themeChoice(){
+ const light=document.documentElement.dataset.theme==='light';
+ return `<button data-theme-switch aria-pressed="${light}">${tr('Light mode','Modo claro')} ${light?'✓':''}</button>`;
+}
+function announce(){
+ const due=qs('#liveDue');
+ const region=qs('#feedback');
+ if(region)region.textContent=due?requiredLabel()+' '+due.textContent:'';
+}
+function composeReport(student,mode,r,L,housing,debt){
+ const brief=snapshot(student,r);
+ if(mode==='summary')return brief;
+ const details=student?studentReportHtml(L,r):printReport(L,r,housing,debt);
+ const start=tr('<h2>Estimated monthly schedule','<h2>Calendario mensual estimado');
+ const split=details.indexOf(student?start:tr('<h2>Monthly amortization schedule','<h2>Calendario mensual de amortización'));
+ const analysis=split<0?details:details.slice(0,split);
+ const schedule=split<0?'':details.slice(split);
+ const assumption=student?`<p>${sourceStatus()}</p>`:`<p>${tr('Annual rate','Tasa anual')} ${r.rate}% · ${r.months} ${tr('months','meses')} · ${requiredLabel()} ${money2(r.requiredMonthlyPayment)}</p>`;
+ return analysis+assumption+reportChart(student,r)+(mode==='full'?schedule:'');
 }
 
