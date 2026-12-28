@@ -161,3 +161,41 @@ input[aria-invalid=true]{outline:2px solid #ffb986}
  .student-loan-page .student-input-group .field{gap:0}
 }
 
+
+/* Reports and a user-selected light palette */
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.reportOptions{padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;min-width:0}
+.reportOptions label{font-size:15px;font-weight:750}
+.reportOptions select{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--text);font-size:16px;padding:12px;margin:10px 0}
+.reportOptions small{display:block;color:var(--hint);font-size:13px;margin-top:10px;line-height:1.45}
+.reportOptions .actions{background:none;backdrop-filter:none;padding:0;border:0}
+.reportOptions button:only-child{grid-column:1/-1}
+.reportOptions button,.smart-summary button,.compareTools button,.options button{min-height:44px}
+.share-btn{width:100%;margin-top:8px}
+#more nav button{color:var(--text);background:var(--glow)}
+#more nav{width:min(285px,90vw)}
+input.rail{height:42px}
+.restore{min-width:38px;min-height:38px}
+[aria-pressed=true].tab{background:var(--accent);color:#092536}
+[data-theme=light]{
+ color-scheme:light;--bg:#edf3f8;--panel:#fff;--panel2:#f6f9fb;--surface:#fff;--well:#f5f8fc;--glow:#e0f4f7;
+ --text:#0e2540;--soft:#203b54;--muted:#49637c;--hint:#4a6278;--line:#cbd8e4;--accent:#62dce6;--accent2:#045f75;--shadow:0 12px 32px #19395712
+}
+[data-theme=light] body{background:linear-gradient(#dceef4,transparent 520px),var(--bg)}
+[data-theme=light] :is(.compare-field>div,.input-wrap,.student-select select,.student-select-control,.student-input-group,.scenario-card,.winner-tile,.big-stat,.formula-box,.ratio-track,.smart-summary,.affordability-card,.reportOptions,.tab,.navlink,.score-orb,.rate-note,.legend-row,.chart-note,.guide-card,.directory-card,.breakdown-summary,.donut-center,.quick-card,.compare-panel,.related-links a,th,td,.student-disclaimer){
+ background:var(--surface);color:var(--text);border-color:var(--line)
+}
+[data-theme=light] :is(.input-wrap,.student-select select,.compare-field>div,.student-input-group,.formula-box,.rate-note,.winner-tile){background:var(--well)!important}
+[data-theme=light] :is(.editor,.card,.student-loan-page,.footer,.directory,.page,.calculator-directory,.scenario-card,.actions) :is(p,label,input,select,li,em,small,span,strong,b,h2,h3,h4,a,summary,button,div){color:var(--soft)}
+[data-theme=light] :is(.primary-btn,.secondary-btn,.navlink,.tab,.tools button,.tools summary,.compareTools button,.options button){color:#0d2943}
+[data-theme=light] :is(.primary-btn,.tab[aria-pressed=true],.navlink.active,.options button[aria-pressed=true]){background:var(--accent)}
+[data-theme=light] :is(.offers .less,.ledger tbody tr:last-child>*,.optional summary b,.takeaway,.help){color:var(--accent2)!important;background:var(--glow)}
+[data-theme=light] :is(.input-warning,.input-warning span){color:#86420c!important}
+[data-theme=light] .line-chart text,[data-theme=light] svg text{fill:#1d4560}
+[data-theme=light] .score-orb{background:conic-gradient(#1b8497 calc(var(--score)*1%),#d3e2f0 0)}
+[data-theme=light] .score-orb:before{background:#fff}
+[data-theme=light] :focus-visible{outline-color:#9c4b00!important}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:no-preference){.details,.takeaway,dialog[open]{animation:appear .16s ease-out}@keyframes appear{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}}
+@media print{#app{display:block!important}#app .actions,#app button,#app .reportOptions,.footer{display:none!important}}
+

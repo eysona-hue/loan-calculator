@@ -42,7 +42,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
  await click('#resetBtn');await click('[data-tab=schedule]');assert.equal(await at('#tabContent .fullLedger tbody tr').count(),360);
  await p.goto(base+'/?type=home&extraPayment=200&tab=schedule');assert.equal(await at('#tabContent .fullLedger tbody tr').count(),286);
  const [download]=await Promise.all([p.waitForEvent('download'),click('#csvBtn')]);assert(fs.readFileSync(await download.path(),'utf8').includes('360000.00'));
- const [report]=await Promise.all([p.waitForEvent('popup'),click('#pdfBtn')]);assert((await report.locator('body').innerText()).includes('$3,118'));await report.close();
+ const [report]=await Promise.all([p.waitForEvent('popup'),click('#pdfBtn')]);assert((await report.locator('body').innerText()).includes('$3,118.29'));await report.close();
  console.log('Home, car, A/B, share, privacy, reset, schedule, CSV and print passed');
  for(const [path,sel] of [['car-loan-calculator',f('price')],['how-to-compare-loan-offers','.winner-tile'],['amortization-calculator','#tabContent table']]){
    await p.goto(base+'/'+path);await click('.inline-cta');assert(await at(sel).count());if(path.startsWith('car'))assert.equal(await val(sel),'38000');
