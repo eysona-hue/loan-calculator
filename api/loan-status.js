@@ -2,7 +2,7 @@ const {load}=require('../scripts/monitor-store');
 const {revision}=require('../studentLoanSourceMonitor.json');
 const repo='eysona-hue/loan-calculator';
 async function workflowStatus(){
-  const branch=process.env.VERCEL_ENV==='preview'?'preview-v26':'main';
+  const branch=process.env.VERCEL_ENV==='preview'?'phase-four':'main';
   const path='/actions/workflows/federal-sources.yml/runs?branch='+branch+'&status=completed&per_page=1';
   const r=await fetch('https://api.github.com/repos/'+repo+path,{
     headers:{Accept:'application/vnd.github+json','User-Agent':'CheckMyPayments-SourceStatus'},
