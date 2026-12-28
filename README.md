@@ -5,7 +5,7 @@ Release candidate prepared December 28, 2026. Built from [v25.12 on main](https:
 ## Release changes
 
 1. Home and car prices keep the down payment when edited. A cash purchase drops extra principal. Missing income has no rating. Identical offers tie. Shared links restore the selected view and both offers in Compare. Visitors can inspect the shared fields. New links exclude income and other debt. Existing links may already be stored in logs or messages.
-2. A daily source check compares nine federal pages and feeds with a saved baseline. The student page reports an unconfirmed, successful, overdue or review status. Only the check date and success indicator are public.
+2. A daily source check compares nine federal pages and feeds with a reviewed baseline. The student page reports an unconfirmed, successful, overdue or review status. Only the check date and success indicator are public.
 3. The federal estimator uses the first disbursement period and loan type, shows fees and net proceeds separately, and models fixed terms and prepayment. It also offers a limited initial Repayment Assistance Plan (RAP) estimate. The rates file is the only source of preset values.
 
 ## How to preview a version
@@ -15,7 +15,7 @@ Release candidate prepared December 28, 2026. Built from [v25.12 on main](https:
 3. In the branch menu, start from `main`, type `preview-v26`, and create that branch. Verify the branch label at the top before uploading. Anyone can see a branch on a public repository. Keep passwords, tokens and customer details out of it.
 4. Extract the release ZIP on your computer. Open the extracted folder. In GitHub choose **Add file → Upload files**. Drag the contents, including the folders, into the upload area. The first level should show `package.json`, `app.js`, `api/`, `scripts/`, `tests/` and `vercel.json`. Do not upload the ZIP, a wrapper folder or the separate offline HTML demo.
 5. Choose **Commit changes** on `preview-v26`. Use a message such as “Preview v26.0.0 calculator and student loan updates”. A commit saves a version. When the Vercel Git integration is enabled, that branch gets its own Preview link. Open **Vercel → Deployments** and check the branch, commit and Preview label. Verify access protection before sharing a preview link.
-6. Test the preview below. Vercel schedules run in production. Use a separate test database and a test notification destination for manual end-to-end testing. The offline file and the local static server intentionally show no confirmed live check.
+6. Test the preview below. Check the Federal student loan source check in GitHub Actions on the preview branch. The offline file and the local static server intentionally show no confirmed live check.
 
 ## What to test before launch
 
@@ -24,24 +24,15 @@ Release candidate prepared December 28, 2026. Built from [v25.12 on main](https:
 - Use $30,000 as a hypothetical 2026–27 undergraduate amount with no other Direct Loans. Confirm the annual limit warning. At 6.52% it should estimate $261.66 per month over 15 years. Confirm that Parent PLUS hides RAP. Choose a manual period and confirm the calculator asks for a rate and fee.
 - Check English and Spanish, mobile and desktop, paper or PDF preview and CSV. Confirm the links, /robots.txt, /sitemap.xml, /student-loan-calculator and www canonical tags. Google Analytics G-R3GM5FZB6T loads only on production hostnames. Verify real traffic and URL privacy after publishing. Search Console and ad settings were left alone.
 
-## Turn on the daily check
+## Daily verification
 
-In the existing Vercel project's **Settings → Environment Variables**, set four Production values before deployment. Keep secrets in Vercel. Do not put them in GitHub, chat or a browser URL.
+GitHub Actions runs the read-only [federal source check](https://github.com/eysona-hue/loan-calculator/actions/workflows/federal-sources.yml) after a push to main or preview-v26 and requests a daily check at 12:23 UTC, around 8:23 a.m. in Santo Domingo. Check the Actions tab and GitHub notification preferences for failed runs. A failed job never replaces the published rates or rules. Scheduled workflows may be delayed or paused after 60 days of public repository inactivity. Re-enable the schedule in Actions if needed.
 
-| Name | Where the value comes from |
-| --- | --- |
-| `CRON_SECRET` | A randomly generated secret, for example 32 random bytes. Vercel uses this for the scheduled request. |
-| `UPSTASH_REDIS_REST_URL` | HTTPS REST endpoint from the selected Upstash Redis database. |
-| `UPSTASH_REDIS_REST_TOKEN` | Corresponding read and write REST token. |
-| `LOAN_ALERT_WEBHOOK` | Private HTTPS endpoint that accepts JSON with a text field, such as an incoming Slack webhook for the site owner. |
+The student calculator reads only a timestamp and success flag from /api/loan-status. Unavailable or old results prompt visitors to verify. The separate last reviewed date refers to manual review. The checker compares headlines, text fingerprints, years and percentages. It can flag editing changes and miss news outside these sources. A passing check cannot guarantee legal correctness.
 
-If values are added later, redeploy so they take effect. Check service limits and pricing before provisioning. No borrower data is needed by these services. Choose a destination you control. The first successful scheduled run sends a confirmation. Review the government pages before accepting the first baseline. No secret or webhook is included here.
+If the check fails, open the job log, inspect the affected documents and distinguish retrieval failures from substantive changes. Review the applicable dates, loan types and exceptions. Update studentLoanRates.json for new presets, federal.js for formula changes, and both languages in app.js. Add tests. Run npm run monitor and review any new fingerprints. Update the relevant entries in scripts/reviewed-sources.json after verification and change the revision in that file and studentLoanSourceMonitor.json together. Run node scripts/verify-sources.js before release. Update lastChecked only after review. Previously reviewed rates activate by date. Unsupported periods require manual entry.
 
-- `vercel.json` requests one production run per day at 12:23 UTC, around 8:23 a.m. in Santo Domingo. Actual timing depends on plan. In Vercel, inspect Cron Jobs and function logs. After release, run the job once from the dashboard and check the notification, the date on the student page and the public `/api/loan-status` response. Allow two minutes for caching. A missing result or more than 48 hours without a check needs investigation. A stopped scheduler cannot notify you about its own outage. An independent uptime check is advisable.
-- The job checks content markers, published percentages, relevant headlines and page fingerprints. It stores government source metadata and alert state. A changed source stays flagged pending review. A failed retrieval is retried at the next check. A change in alert state, recovery, and weekly reminders for unresolved issues trigger notifications. A 503 can mean a failed check or an outstanding review. Check logs and the stored report.
-- A green check means that the monitored content passed its checks. A feed can omit an item, a law can change without a matching headline, and a routine wording change can trigger a review. A check is not legal verification. A second reviewer should confirm eligibility and repayment assumptions against official sources before launch.
-- When notified, review the actual agency notice, covered loan types and effective dates. Change `studentLoanRates.json` for rate or fee windows, `federal.js` for formulas, and both languages in `app.js` for explanations. Add tests for boundary dates and amounts. Change `lastChecked` only after verification. Increment `revision` in `studentLoanSourceMonitor.json` only after resolving every outstanding source change. The next check establishes a fresh baseline. Test in a branch and repeat the release workflow.
-- Reviewed annual presets activate by date. Unrecognized periods require manual input. The monitor never rewrites rates or law automatically.
+The GitHub schedule needs no extra services. The optional private webhook implementation in api/loan-check.js is dormant by default. If switching to it, configure CRON_SECRET, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN and LOAN_ALERT_WEBHOOK in Vercel before enabling a production cron for that endpoint. Never commit secrets. A separate storage baseline requires its own initial review.
 
 ## Publish or restore a version
 

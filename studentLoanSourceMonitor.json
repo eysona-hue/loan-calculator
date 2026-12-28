@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-28.1",
+  "revision": "2026-12-28.2",
   "sources": [
     {
       "id": "fsa-news",
@@ -9,7 +9,7 @@
     },
     {
       "id": "repayment",
-      "url": "https://studentaid.gov/articles/faqs-idr-plan/",
+      "url": "https://mohela.studentaid.gov/DL/resourceCenter/repaymentPlans.aspx",
       "match": "repayment assistance plan"
     },
     {

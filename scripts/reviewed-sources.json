@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-28.1",
+  "revision": "2026-12-28.2",
   "baseline": {
     "rates": "f24809bb57e66d9fbe360049550c3113fc0543603e095657731ecc2cf9fd35b3",
     "fees": "19ee8d8c9a276574dbd757cb7c42011144803734e6bca68eeef184772106e6b0",
@@ -8,7 +8,7 @@
     "laws": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "education-rules": "dd3dbb53b08b1e22ace9e1428119569a0bfda3f34738439d3822b857fd0b1e3b",
     "ed-repayment": "0e92dfb8187c9a27599615ead20863db9d3ec8c5daf610aaf4b3dc1eff56f6de",
-    "repayment": "eb83d6ab94aac19593a554f954523a2f4e5e7489d17a507149ee9ae8fbee88e9",
+    "repayment": "8fe64bd244f944bc67ef6fc2353ac07cf918dfce6bf1c6881c17d7884f412594",
     "register": "0929c3cd196c9fced34c199d36cf5808692cdac01d61ea844d03603eeb9665b2"
   }
 }

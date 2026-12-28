@@ -148,3 +148,15 @@ test('home and car installments reconcile to the cent even at long terms and ext
  }
 });
 
+test('public source status uses only completed checks of the deployed revision',async t=>{
+  const orig={...process.env};
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  process.env.VERCEL_ENV='production';process.env.VERCEL_GIT_COMMIT_SHA='test-commit';
+  t.after(()=>{for(const k of ['UPSTASH_REDIS_REST_URL','VERCEL_ENV','VERCEL_GIT_COMMIT_SHA'])if(orig[k]===undefined)delete process.env[k];else process.env[k]=orig[k]});
+  const run={updated_at:'2026-12-28T05:00:00Z',head_sha:'test-commit',status:'completed',head_branch:'main',conclusion:'success',head_repository:{full_name:'eysona-hue/loan-calculator'}};
+  t.mock.method(global,'fetch',async()=>Response.json({workflow_runs:[run]}));
+  const status=async()=>require('../api/loan-status')({},{setHeader(){},status(){return this},json(v){return v}});
+  assert.deepEqual(await status(),{ok:true,at:run.updated_at});
+  run.conclusion='failure';assert.equal((await status()).ok,false);
+  run.head_sha='old';assert.equal(await status(),null);
+});
