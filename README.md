@@ -1,4 +1,11 @@
-# Check My Payments v27.2.0
+# Check My Payments v27.2.1
+
+## Bilingual SEO release
+
+Run `npm run build` before serving. The root HTML is a template. Deploy the repository with the existing Vercel build and API, using clean URLs and the generated `dist` directory. Opening the template as a file bypasses routing and the build. Use `npm start` for local verification.
+
+The catalogue comes from `publicPaths()`. Add both translations, a directory link and coverage in tests for any future page. English uses the original paths. Spanish uses `/es` and `/es/...`. Rebuild the source sitemap after changing the inventory. Run `node tests/seo.cjs` with Playwright in the test environment in addition to the calculator suites. The local server simulates the unavailable source status API. Confirm Vercel routing, production response headers and live monitor integration on a deployment.
+
 
 The public site is [www.checkmypayments.com](https://www.checkmypayments.com/).
 
@@ -21,11 +28,11 @@ Run the site locally and use tests/browser.cjs, tests/mobile.cjs, tests/insights
 ## How to preview a version
 
 1. Sign in to [GitHub](https://github.com/eysona-hue/loan-calculator) and [Vercel](https://vercel.com/dashboard). Open the existing Vercel project for the www domain. Check that its connected repository is `eysona-hue/loan-calculator`, production branch is `main`, and the root folder is the repository root. Note the current Production deployment and commit for rollback. Do not create a new project or change DNS.
-2. Check the latest commit on GitHub. If `main` has changed since `21aada9`, compare the changes before replacing any files. Save a backup with **Code → Download ZIP**.
-3. In the branch menu, start from `main`, type `phase-four`, and create that branch. Verify the branch label at the top before uploading. Anyone can see a branch on a public repository. Keep passwords, tokens and customer details out of it.
+2. Check the latest commit on GitHub. If `main` has changed since `b8ae56f`, compare the changes before replacing any files. Save a backup with **Code → Download ZIP**.
+3. In the branch menu, start from `main`, type `seo-v27-2-1`, and create that branch. Verify the branch label at the top before uploading. Anyone can see a branch on a public repository. Keep passwords, tokens and customer details out of it.
 4. Extract the release ZIP on your computer. Open the extracted folder. In GitHub choose **Add file → Upload files**. Drag the contents, including the folders, into the upload area. The first level should show `package.json`, `app.js`, `api/`, `scripts/`, `tests/` and `vercel.json`. Do not upload the ZIP, a wrapper folder or the separate offline HTML demo.
-5. Choose **Commit changes** on `phase-four`. Use a message such as “Preview v27.2.0 calculator and student loan updates”. A commit saves a version. When the Vercel Git integration is enabled, that branch gets its own Preview link. Open **Vercel → Deployments** and check the branch, commit and Preview label. Verify access protection before sharing a preview link.
-6. Test the preview below. Check the Federal student loan source check in GitHub Actions on the preview branch. The offline file and the local static server intentionally show no confirmed live check.
+5. Choose **Commit changes** on `seo-v27-2-1`. Use a message such as “Preview v27.2.1 calculator and student loan updates”. A commit saves a version. When the Vercel Git integration is enabled, that branch gets its own Preview link. Open **Vercel → Deployments** and check the branch, commit and Preview label. Verify access protection before sharing a preview link.
+6. Test the preview below. Run node scripts/verify-sources.js locally before merging and check the automated workflow on main after publication. The offline file and the local static server intentionally show no confirmed live check.
 
 ## What to test before launch
 
@@ -36,7 +43,7 @@ Run the site locally and use tests/browser.cjs, tests/mobile.cjs, tests/insights
 
 ## Daily verification
 
-GitHub Actions runs the read-only [federal source check](https://github.com/eysona-hue/loan-calculator/actions/workflows/federal-sources.yml) after a push to main or phase-four and requests a daily check at 12:23 UTC, around 8:23 a.m. in Santo Domingo. Check the Actions tab and GitHub notification preferences for failed runs. A failed job never replaces the published rates or rules. Scheduled workflows may be delayed or paused after 60 days of public repository inactivity. Re-enable the schedule in Actions if needed.
+GitHub Actions runs the read-only [federal source check](https://github.com/eysona-hue/loan-calculator/actions/workflows/federal-sources.yml) after a push to main or seo-v27-2-1 and requests a daily check at 12:23 UTC, around 8:23 a.m. in Santo Domingo. Check the Actions tab and GitHub notification preferences for failed runs. A failed job never replaces the published rates or rules. Scheduled workflows may be delayed or paused after 60 days of public repository inactivity. Re-enable the schedule in Actions if needed.
 
 The student calculator reads only a timestamp and success flag from /api/loan-status. Unavailable or old results prompt visitors to verify. The separate last reviewed date refers to manual review. The checker compares headlines, text fingerprints, years and percentages. It can flag editing changes and miss news outside these sources. A passing check cannot guarantee legal correctness.
 
@@ -46,15 +53,15 @@ The GitHub schedule needs no extra services. The optional private webhook implem
 
 ## Publish or restore a version
 
-1. Once the preview and monitoring setup are approved, choose **Compare & pull request** on GitHub. Verify base `main` and compare `phase-four`. Review the files, create the pull request, then merge only when ready to publish. With the normal Vercel integration, that merge starts a production deployment. Check that the deployment is Ready and www shows v27.2.0. Repeat the smoke tests and confirm monitoring. No domain transfer or Google re-registration is needed.
-2. Record the working commit and optionally tag it `v27.2.0`. For the next small correction, create another branch from current `main`, such as `phase-four-0-1`. Update `APP_VERSION` in `app.js`, the package and lock file versions and release notes. Rebuild `dist` from source before committing. A version label alone does not deploy anything.
+1. Once the preview and monitoring setup are approved, choose **Compare & pull request** on GitHub. Verify base `main` and compare `seo-v27-2-1`. Review the files, create the pull request, then merge only when ready to publish. With the normal Vercel integration, that merge starts a production deployment. Check that the deployment is Ready and www shows v27.2.1. Repeat the smoke tests and confirm monitoring. No domain transfer or Google re-registration is needed.
+2. Record the working commit and optionally tag it `v27.2.1`. For the next small correction, create another branch from current `main`, such as `next-release`. Update `APP_VERSION` in `app.js`, the package and lock file versions and release notes. Rebuild `dist` from source before committing. A version label alone does not deploy anything.
 3. If the release fails, use **Instant Rollback** on the previous good production deployment in Vercel. Confirm www and verify the schedule. Revert or fix the change in GitHub too. After a rollback, Vercel pauses automatic domain assignment. Restore it by promoting the corrected deployment once tested.
 
 [GitHub uploads](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [Vercel Git integration](https://vercel.com/docs/git/vercel-for-github) · [Scheduled checks](https://vercel.com/docs/cron-jobs/manage-cron-jobs) · [Rollback](https://vercel.com/docs/instant-rollback)
 
 ## Engineering and scope
 
-Use Node.js 24. Run `npm ci`, `npm test`, `npm run build` and `npm start`. Open [the local preview](http://127.2.0.1:4173). `npm run monitor` performs a one-time public source check without sending notifications, reading storage or updating a baseline. For the optional browser suite, install Playwright and Chromium in a separate test environment and run `node tests/browser.cjs` with the static server running. Set `NODE_PATH` for an external Playwright installation and `CHROME_PATH` if using a separate Chromium binary.
+Use Node.js 24. Run `npm ci`, `npm test`, `npm run build` and `npm start`. Open [the local preview](http://127.0.0.1:4173). `npm run monitor` performs a one-time public source check without sending notifications, reading storage or updating a baseline. For the optional browser suite, install Playwright and Chromium in a separate test environment and run `node tests/browser.cjs` with the static server running. Set `NODE_PATH` for an external Playwright installation and `CHROME_PATH` if using a separate Chromium binary.
 
 The fixed-payment model estimates one Direct Loan with a single disbursement, equal monthly periods and a user-selected assumption for capitalization. Other Direct principal affects term selection only. Confirm exact day counts, allocations, eligibility, exceptions, fees on split disbursements and repayment terms with the servicer. The RAP example is an initial monthly amount for a single filer with eligible debt. It excludes joint allocation, future income changes, forgiveness and subsidy histories. It does not determine eligibility or enforce every borrowing limit.
 

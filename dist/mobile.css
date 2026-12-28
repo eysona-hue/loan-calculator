@@ -6,13 +6,13 @@ body{background:radial-gradient(ellipse 1000px 750px at 65% 0,#123146,transparen
 button,summary,a,input[type=range]{touch-action:manipulation;cursor:pointer}
 button{color:inherit}
 :focus-visible{outline:3px solid #ffce75!important;outline-offset:3px}
-.mast,.tools,.wordmark,.tools button,.tools summary,.modes>* , .sectionTitle,.clabel,.numberline,.optional summary,.paylines>div,.compareNow,.dock button{display:flex;align-items:center;justify-content:space-between}
+.mast,.tools,.wordmark,.tools button,.tools #langBtn,.tools summary,.modes>* , .sectionTitle,.clabel,.numberline,.optional summary,.paylines>div,.compareNow,.dock button{display:flex;align-items:center;justify-content:space-between}
 .mast{position:relative;z-index:6;padding:16px 0;border-bottom:1px solid var(--line)}
 .wordmark{gap:10px;font-weight:800;font-size:20px;letter-spacing:-.04em}
 .wordmark span{display:grid;place-items:center;color:#062237;background:var(--accent);width:36px;height:36px;border-radius:11px}
 .tools{gap:6px}
-.tools button,.tools summary,.restore,.numberline button,.options button{border:1px solid var(--line);border-radius:10px;background:transparent;justify-content:center;font-weight:650;font-size:14px;gap:6px}
-.tools button,.tools summary{min-width:42px;min-height:42px;padding:0 10px}
+.tools button,.tools #langBtn,.tools summary,.restore,.numberline button,.options button{border:1px solid var(--line);border-radius:10px;background:transparent;justify-content:center;font-weight:650;font-size:14px;gap:6px}
+.tools button,.tools #langBtn,.tools summary{min-width:42px;min-height:42px;padding:0 10px}
 summary::-webkit-details-marker{display:none}
 #more nav{position:absolute;right:0;top:90%;display:grid;padding:10px;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 #more .navlink{border-radius:10px}
@@ -87,7 +87,7 @@ dialog h2{font-size:20px;margin:0 0 8px}
  .wordmark{font-size:16px;gap:6px}
  .wordmark span{width:30px;height:32px}
  .tools{gap:2px}
- .tools button,.tools summary{padding:0 5px;border:0;min-width:39px}
+ .tools button,.tools #langBtn,.tools summary{padding:0 5px;border:0;min-width:39px}
  .tools button span{display:none}
  .modes{margin:10px 0;padding:4px}
  .modes>*{font-size:14px;gap:5px}
@@ -103,7 +103,7 @@ dialog h2{font-size:20px;margin:0 0 8px}
  .hero-grid .editor{order:1}
  .metric{padding:14px}
 }
-@media(max-width:360px){.wordmark{font-size:14px}.modes>*{font-size:13px}.modes svg{display:none}.tools button,.tools summary{min-width:34px}.editor{padding:12px}}
+@media(max-width:360px){.wordmark{font-size:14px}.modes>*{font-size:13px}.modes svg{display:none}.tools button,.tools #langBtn,.tools summary{min-width:34px}.editor{padding:12px}}
 @media(max-height:430px){.dock{display:none}}
 @media print{.dock,.mast,.modes{display:none}}
 
@@ -142,7 +142,7 @@ input[aria-invalid=true]{outline:2px solid #ffb986}
 .student-inputs .student-select select{font-size:16px;min-height:48px}
 .journey{padding:12px 20px}
 .student-loan-page .student-results{align-content:start;gap:14px}
-.student-inputs .student-input-group h3{font-size:18px;margin:0}
+.student-inputs .student-input-group h2{font-size:18px;margin:0}
 #source-status{font-weight:700;display:block;color:var(--accent2)}
 @media(max-width:720px){
  .annual,.compare-panel{padding:12px}
@@ -155,7 +155,7 @@ input[aria-invalid=true]{outline:2px solid #ffb986}
  .student-loan-page .student-input-group{padding:10px;gap:8px}
  .student-inputs h1{font-size:23px}
  .student-inputs .field label,.student-inputs .student-select .student-select-label{font-size:14px}
- .student-inputs .student-input-group h3{font-size:16px}
+ .student-inputs .student-input-group h2{font-size:16px}
  .student-inputs .input-wrap,.student-inputs .student-select-control{margin:0}
  .student-inputs .input-wrap input{min-width:0}
  .student-loan-page .student-input-group .field{gap:0}
@@ -187,7 +187,7 @@ input.rail{height:42px}
 }
 [data-theme=light] :is(.input-wrap,.student-select select,.compare-field>div,.student-input-group,.formula-box,.rate-note,.winner-tile){background:var(--well)!important}
 [data-theme=light] :is(.editor,.card,.student-loan-page,.footer,.directory,.page,.calculator-directory,.scenario-card,.actions) :is(p,label,input,select,li,em,small,span,strong,b,h2,h3,h4,a,summary,button,div){color:var(--soft)}
-[data-theme=light] :is(.primary-btn,.secondary-btn,.navlink,.tab,.tools button,.tools summary,.compareTools button,.options button){color:#0d2943}
+[data-theme=light] :is(.primary-btn,.secondary-btn,.navlink,.tab,.tools button,.tools #langBtn,.tools summary,.compareTools button,.options button){color:#0d2943}
 [data-theme=light] :is(.primary-btn,.tab[aria-pressed=true],.navlink.active,.options button[aria-pressed=true]){background:var(--accent)}
 [data-theme=light] :is(.offers .less,.ledger tbody tr:last-child>*,.optional summary b,.takeaway,.help){color:var(--accent2)!important;background:var(--glow)}
 [data-theme=light] :is(.input-warning,.input-warning span){color:#86420c!important}
@@ -199,3 +199,17 @@ input.rail{height:42px}
 @media(prefers-reduced-motion:no-preference){.details,.takeaway,dialog[open]{animation:appear .16s ease-out}@keyframes appear{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}}
 @media print{#app{display:block!important}#app .actions,#app button,#app .reportOptions,.footer{display:none!important}}
 
+
+.modes a,#langBtn{text-decoration:none}
+#langBtn{display:flex;align-items:center;color:inherit}
+.student-education .breadcrumbs{font-size:14px;margin:4px 0 12px}
+.footer a,.inline-cta,.breadcrumbs a{display:inline-flex;align-items:center;min-height:32px}
+[data-ad-slot][hidden]{display:none}
+[data-ad-slot]:not([hidden]){min-height:var(--ad-height,90px)}
+[data-ad-slot=sidebar]:not([hidden]){min-height:var(--ad-height,250px)}
+.page a:not(.inline-cta),.student-education .breadcrumbs a,.rate-note a,.student-education p a{color:var(--accent2);text-decoration:underline;text-underline-offset:3px}
+.breadcrumbs span:last-child{color:var(--text)}
+.page a,.rate-note a,.student-education p a{display:inline-flex;align-items:center;min-height:28px;max-width:100%;overflow-wrap:anywhere}
+
+.share-note summary,.faq-section summary,.tips summary{min-height:44px}
+@media print{#langBtn{display:none}}

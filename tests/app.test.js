@@ -68,10 +68,10 @@ test('monitor detects change, latches for review, handles outage and revisions',
 });
 test('all sitemap pages are routed, canonical and analytics preserved',()=>{
   const read=f=>fs.readFileSync(f,'utf8');
-  const routes=require('../vercel.json').rewrites.map(r=>r.source);
+  assert.equal(require('../vercel.json').cleanUrls,true);
   const links=Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>new URL(m[1]));
-  assert.equal(links.length,26);
-  for(const a of links){assert.equal(a.hostname,'www.checkmypayments.com');assert.ok(a.pathname==='/'||routes.includes(a.pathname))}
+  assert.equal(links.length,52);
+  for(const a of links){assert.equal(a.hostname,'www.checkmypayments.com');assert.ok(links.some(b=>b.pathname===(a.pathname.startsWith('/es')?(a.pathname.slice(3)||'/'):('/es'+(a.pathname==='/'?'':a.pathname)))))}
   assert.match(read('index.html'),/G-R3GM5FZB6T/);assert.match(read('robots.txt'),/www.checkmypayments.com/);
 });
 test('cron refuses requests without credentials',async()=>{

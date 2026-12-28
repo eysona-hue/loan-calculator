@@ -3,24 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Check My Payments | Simple Loan Calculator</title>
-  <meta name="description" content="Use Check My Payments to estimate monthly loan payments, compare loan terms, and understand how interest rates affect your total cost before you borrow." />
-  <meta name="robots" content="index, follow" />
-  <meta property="og:title" content="Check My Payments" />
-  <meta property="og:description" content="Estimate monthly loan payments, compare loan terms, and understand total loan cost before you borrow." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.checkmypayments.com/" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Check My Payments | Simple Loan Calculator" />
-  <meta name="twitter:description" content="Estimate monthly loan payments, compare terms and understand total cost before you borrow." />
-  <meta name="twitter:url" content="https://www.checkmypayments.com/" />
-  <meta name="theme-color" content="#071024" />
-  <link rel="canonical" href="https://www.checkmypayments.com/" />
+  <!--SEO-->
+  <meta name="theme-color" content="#071024">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="shortcut icon" href="/favicon.svg" />
-  <link rel="apple-touch-icon" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css" />
-  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png" />
+  <link rel="stylesheet" href="/site.css" />
   <meta name="referrer" content="strict-origin">
   <script>
     try{if(localStorage.getItem('cmp_color')==='light')document.documentElement.dataset.theme='light'}catch{}
@@ -48,10 +38,13 @@
 </script>
 </head>
 <body>
-  <div id="app"></div><div id="feedback" class="srOnly" aria-live="polite" aria-atomic="true"></div><div id="notice" role="status"></div>
-  <script src="/rates.js"></script>
-  <script src="/federal.js"></script>
-  <script src="/ui.js"></script>
-  <script src="/app.js"></script>
+  <noscript><p>Enable JavaScript to change the sample values. <span lang="es">Activa JavaScript para cambiar los valores de ejemplo.</span></p></noscript>
+  <div id="app"><!--CONTENT--></div><div id="feedback" class="srOnly" aria-live="polite" aria-atomic="true"></div><div id="notice" role="status"></div>
+  <script defer src="/rates.js"></script>
+  <script defer src="/federal.js"></script>
+  <script defer src="/seo.js"></script>
+  <script defer src="/ui.js"></script>
+  <script defer src="/app.js"></script>
+  <script defer src="/start.js"></script>
 </body>
 </html>
