@@ -119,7 +119,7 @@ function reconcile(node,next){
    else if(!fresh[i])old[i].remove();
    else reconcile(old[i],fresh[i]);
  }
- if(node.matches('select')&&next.querySelector('option[selected]'))node.value=next.querySelector('option[selected]').value;
+ if(node.matches('select')&&node.querySelector('option[selected]'))node.value=node.querySelector('option[selected]').value;
 }
 let previousRoute,previousLanguage;
 function paint(body){
@@ -138,6 +138,7 @@ function modelValue(k,n){
  return loanValue(k,n);
 }
 function setCore(k,n){
+ undoOffer=null;
  state.inputs[k]=modelValue(k,n);
  if(k==='price'&&!state.inputs.price)percentMode=false;
  dirty=true;
@@ -234,6 +235,9 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('#more')&&qs('#more'))qs('#more').open=false;
  if(!el)return;
  const d=el.dataset;
+ comparisonAction(el);
+ if('compareShare' in d)copyShareLink();
+ if('comparePdf' in d)comparisonPrint();
  if(d.nav!==undefined){
    if(e.ctrlKey||e.metaKey||e.shiftKey)return;
    e.preventDefault();qs('#more').open=false;
@@ -252,12 +256,14 @@ document.addEventListener('click',e=>{
    render();return;
  }
  if(d.quick){
+   undoOffer=null;
    const n=Number(el.value);
    if(d.quick==='years')state.inputs.years=state.loanType==='car'?n/12:n;
    else state.inputs.downPayment=+(state.inputs.price*n/100).toFixed(2);
    dirty=true;render();return
  }
  if(d.restore){
+   undoOffer=null;
    const k=d.restore,home=state.loanType==='home';
    state.inputs[k]=({price:home?450000:38000,downPayment:home?90000:5000,rate:home?6.75:7.25,years:home?30:5,taxes:home?5200:950,insurance:1800,pmiAnnualRate:home?.75:0})[k]??0;
    dirty=true;render();return
@@ -272,4 +278,116 @@ document.addEventListener('click',e=>{
  if(el.id==='studentPdfBtn')printStudentPdf();
  if(el.id==='shareBtn')copyShareLink();
 });
+
+
+function offerRows(a,b){
+ return [
+  [tr('Amount financed','Monto financiado'),a.principal,b.principal],
+  [tr('Interest rate','Tasa de interés'),a.rate,b.rate,'rate'],
+  [tr('Term in months','Plazo en meses'),a.months,b.months,'count'],
+  [tr('Required monthly','Cuota requerida'),a.requiredMonthlyPayment,b.requiredMonthlyPayment,'cost'],
+  [tr('Planned monthly','Cuota prevista'),a.monthlyTotal,b.monthlyTotal,'cost'],
+  [tr('Total interest','Interés total'),a.totalInterest,b.totalInterest,'cost'],
+  [tr('Payments to payoff','Cuotas al liquidar'),a.payoffMonth,b.payoffMonth,'months'],
+  [tr('Total through payoff','Total hasta liquidar'),a.totalPaidIncludingDownPayment,b.totalPaidIncludingDownPayment,'cost']
+ ];
+}
+function offerTable(a,b){
+ const rows=offerRows(a,b).map(([label,x,y,type])=>{
+   const fmt=v=>type==='rate'?v+'%':['count','months'].includes(type)?v:money2(v);
+   const highlight=['cost','months'].includes(type)&&fmt(x)!==fmt(y);
+   return `<tr><th scope="row">${label}</th><td class="${highlight&&x<y?'less':''}">${fmt(x)}</td><td class="${highlight&&y<x?'less':''}">${fmt(y)}</td></tr>`;
+ }).join('');
+ return `<table class="offers"><thead><tr><th>${tr('Compare','Comparar')}</th><th>${tr('Loan','Oferta')} A</th><th>${tr('Loan','Oferta')} B</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function explainOffers(a,b){
+ const diff=(x,y)=>Math.round(x*100)-Math.round(y*100);
+ const payment=diff(a.requiredMonthlyPayment,b.requiredMonthlyPayment);
+ const interest=diff(a.totalInterest,b.totalInterest);
+ const monthly=payment?`${payment>0?'B':'A'} · ${money2(Math.abs(payment)/100)} ${tr('less required per month','menos al mes de cuota obligatoria')}`:tr('Same required monthly payment','Misma cuota obligatoria');
+ const total=interest?`${interest>0?'B':'A'} · ${money2(Math.abs(interest)/100)} ${tr('less interest overall','menos de interés total')}`:tr('Same total interest','Mismo interés total');
+ return `<p class="takeaway">${monthly}.<br>${total}.</p><p class="note">${tr('Totals include the down payment and recurring costs until payoff. Taxes and insurance may continue. Compare interest separately.','El total incluye la inicial y los gastos hasta el último pago. Los impuestos y el seguro pueden continuar. Compara el interés por separado.')}</p>`;
+}
+function yearly(r){
+ const years=[];
+ for(const row of r.schedule){
+  if(!years[row.year-1])years.push({year:row.year,months:[],principalPaid:0,interestPaid:0,totalPayment:0,pmiPaid:0});
+  const y=years.at(-1);
+  for(const key of ['principalPaid','interestPaid','totalPayment','pmiPaid'])y[key]+=row[key];
+  y.months.push(row);y.endingBalance=row.endingBalance;
+ }
+ return years;
+}
+function ledger(r,rows,annual){
+ const head=annual?tr('Year','Año'):tr('Month','Mes');
+ return `<table class="ledger"><thead><tr><th>${head}</th><th>${tr('Principal','Capital')}</th><th>${tr('Interest','Interés')}</th><th>${tr('Balance','Saldo')}</th></tr></thead><tbody>${rows.map(x=>`<tr><th scope="row">${annual?x.year:x.month}</th><td>${money2(x.principalPaid)}</td><td>${money2(x.interestPaid)}</td><td>${money2(x.endingBalance)}</td></tr>`).join('')}</tbody></table>`;
+}
+function annualSchedule(L,r){
+ if(!r.schedule.length)return `<div class="card panel">${tr('Nothing to repay.','No hay saldo pendiente.')}</div>`;
+ const rows=yearly(r);
+ const y=tr('Year','Año');
+ const last=r.schedule.at(-1);
+ return `<section class="card panel annual"><h2>${L.scheduleTitle}</h2>
+ <p class="note">${tr('Annual principal and interest. Open a year for monthly detail.','Capital e interés por año. Abre un año para ver los meses.')}</p>
+ <p class="takeaway">${tr('Final month','Último mes')} ${last.month} · ${money2(last.totalPayment)}<br>${tr('Lifetime interest','Interés total')} · ${money2(last.totalInterest)}</p>
+ <div class="jumpYear"><label>${tr('Jump to year','Ir al año')} <select id="yearPick">${rows.map(x=>`<option>${x.year}</option>`).join('')}</select></label><button class="secondary-btn" data-jumpyear>${tr('Go','Ver')}</button></div>
+ ${ledger(r,rows,true)}
+ ${rows.map(x=>`<details class="year" id="year-${x.year}"><summary>${y} ${x.year} · ${tr('Months','Meses')} ${x.months[0].month}–${x.months.at(-1).month}</summary>
+ ${ledger(r,x.months,false)}
+ <p class="note">${tr('Interest to date','Interés acumulado')} · ${money2(x.months.at(-1).totalInterest)}<br>${tr('Total paid this year, including costs','Total anual con gastos')} · ${money2(x.totalPayment)}</p></details>`).join('')}
+ <details class="fullLedger"><summary>${tr('Full monthly schedule','Calendario mensual completo')}</summary>${scheduleTable(L,r,true)}</details>
+ </section>`;
+}
+
+
+function tryIdeas(r){
+ if(!r.principal)return '';
+ const plans=[
+   ['downPayment',Math.min(r.price,state.inputs.downPayment+r.price*.05),tr('5% more down','5% más de inicial')],
+   ['rate',Math.max(0,r.rate-.5),tr('Rate −0.50 pts','Tasa −0.50 puntos')],
+   ['price',r.price*.95,tr('Price −5%','Precio −5%')]
+ ];
+ const ideas=plans.filter(([key,n])=>n!==state.inputs[key]&&(key!=='rate'||r.rate>=.5)).map(([key,n,title])=>{
+   const value=+n.toFixed(2),next=loanCalc({...state.inputs,[key]:value},state.loanType,0);
+   if(!next.principal||next.requiredMonthlyPayment>=r.requiredMonthlyPayment)return '';
+   return `<button class="idea" data-idea="${key}" value="${value}"><span>${title}</span><b>${money2(next.requiredMonthlyPayment)} →</b></button>`;
+ }).join('');
+ return `<details class="tips"><summary>${tr('Explore lower payments','Explorar cuotas más bajas')}</summary><p class="note">${tr('Try a change to loan A. Values show the new required monthly payment.','Prueba un cambio en A. Verás la nueva cuota mensual requerida.')}</p>${ideas}</details>
+ ${undoOffer?`<button data-undo class="secondary-btn">${tr('Undo last scenario','Deshacer escenario')}</button>`:''}
+ <details class="tips"><summary>${tr('How the score works','Cómo se calcula el puntaje')}</summary><p class="note">${tr('Our estimate starts at 100 and deducts points for payments over 28% of gross income, total debts over 36%, smaller home down payments and higher lifetime interest. It is not a credit score or lender decision.','El estimado parte de 100. Resta puntos si la cuota supera el 28% de los ingresos brutos, las deudas pasan del 36%, la inicial de vivienda es baja o los intereses son altos. No es una calificación crediticia ni una decisión bancaria.')}</p></details>`;
+}
+let undoOffer=null;
+function comparisonAction(el){
+ const d=el.dataset;
+ if('swap' in d){
+   for(const k of shareFields)[state.inputs[k],state.compareB[k]]=[state.compareB[k],state.inputs[k]];
+   percentMode=false;dirty=true;undoOffer=null;render();notice(tr('Offers swapped','Ofertas intercambiadas'));
+ }
+ if('editA' in d)jump('#val-price');
+ if('jumpyear' in d){
+   const year=qs('#year-'+qs('#yearPick').value);if(year){year.open=true;jump('#'+year.id+' summary')}
+ }
+ if(d.idea){
+   undoOffer={key:d.idea,old:state.inputs[d.idea],mode:state.loanType};
+   state.inputs[d.idea]=+el.value;dirty=true;render();jump('#answer');
+ }
+ if('undo' in d&&undoOffer){
+   if(undoOffer.mode===state.loanType)state.inputs[undoOffer.key]=undoOffer.old;
+   undoOffer=null;render();jump('#answer');
+ }
+}
+function studentPath(r){
+ const items=[[tr('Amount borrowed','Monto solicitado'),r.principal],[tr('Fee withheld','Comisión retenida'),r.estimatedFee],[tr('Net funds','Desembolso neto'),r.net],[tr('Opening principal','Capital al iniciar'),r.repaymentPrincipal],[tr('Total repayment','Total a pagar'),r.totalRepaid]];
+ return `<div class="paylines">${items.map(([label,value])=>`<div><span>${label}</span><b>${money2(value)}</b></div>`).join('')}</div>`;
+}
+
+
+function comparisonPrint(){
+ const pop=window.open('','_blank');
+ if(!pop){notice(tr('Allow pop-ups to print.','Permite ventanas emergentes para imprimir.'));return}
+ const a=loanCalc(state.inputs,state.loanType),b=loanCalc(normalizeCompareB(),state.loanType);
+ const title=tr('Compare offers','Comparar ofertas');
+ pop.document.write(`<!doctype html><html lang="${state.lang}"><head><meta charset="utf-8"><title>${title}</title><style>${reportStyles()} .offers th,.offers td{font-size:12px;padding:10px;text-align:right}.offers th:first-child{text-align:left}.less{background:#c6f6ff;font-weight:bold}</style></head><body><main class="report-shell"><b>Check My Payments · ${state.loanType==='home'?currentText().homeLoan:currentText().carLoan}</b><h1>${title}</h1>${offerTable(a,b)}${explainOffers(a,b)}<p>${currentText().disclaimer}</p><small>${SITE_URL}</small></main></body></html>`);
+ pop.document.close();pop.focus();pop.print();
+}
 

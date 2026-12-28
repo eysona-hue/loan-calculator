@@ -1,6 +1,6 @@
 const CONTACT_EMAIL = 'loancal@altmail.kr';
 const SITE_URL = 'https://www.checkmypayments.com';
-const APP_VERSION = '27.0.0';
+const APP_VERSION = '27.1.0';
 
 const palette = ['#66e4f2', '#a78bfa', '#fbbf24', '#34d399', '#fb7185', '#60a5fa'];
 const state = {
@@ -2254,25 +2254,21 @@ function studentLoanPage() {
   const sim = FEDERAL_STUDENT_LOAN_CONFIG.loanSimulatorUrl;
   const L = state.lang === 'es' ? studentLoanTextEs() : studentLoanTextEn();
   return `${modes(true)}<main class="student-loan-page">
-    <section class="card page seo-page student-hero">
-      <nav class="breadcrumbs"><a href="/" data-nav="/">${state.lang === 'es' ? 'Inicio' : 'Home'}</a><span>›</span><span>${data.heading}</span></nav>
-      <div class="kicker">${icon('spark')} ${L.kicker}</div>
-      <h1>${data.heading}</h1>
-      <p class="page-intro">${data.intro}</p>
-      <div class="student-disclaimer"><strong>${L.disclaimerTitle}</strong><span>${L.disclaimer}</span></div>
-    </section>
     <section class="student-grid">
       <section class="card student-inputs">
-        <div class="student-form-heading"><h2>${L.estimateTitle}</h2><p class="copy">${L.estimateIntro}</p></div>
-        <div class="student-input-group"><h3>${L.groupLoanDetails}</h3>
+        <h1>${tr('Federal student loan','Préstamo estudiantil federal')}</h1>
+        <p class="note">${tr('Educational estimate · Confirm eligibility with your servicer.','Estimado educativo · Confirma tu elegibilidad con el administrador.')}</p>
+        <div class="student-input-group"><h3>1 · ${tr('Choose a loan','Elige un préstamo')}</h3>
+          ${studentSelect('loanType',L.loanType,studentLoanTypeOptions())}
           ${studentField('loanAmount', L.loanAmount, '$', '', 0, 10000000, .01)}
+        </div>
+        <div class="student-input-group"><h3>2 · ${tr('Check the details','Confirma los datos')}</h3>
           ${studentSelect('cohort',tr('First disbursement','Primer desembolso'),periods)}
-          ${studentSelect('loanType', L.loanType, studentLoanTypeOptions())}
           ${studentField('annualRate', L.annualRate, '', '%', 0, 30, .001, preset.rate===s.annualRate?tr('Federal preset','Tasa federal'):tr('Manual rate','Tasa manual'))}
           ${studentField('loanFeePercent', tr('Origination fee','Comisión de apertura'), '', '%', 0, 20, .001, preset.fee===s.loanFeePercent?tr('Withheld from funds','Se deduce del desembolso'):tr('Manual fee','Comisión manual'))}
           ${studentNotice(s,result)}
         </div>
-        <div class="student-input-group"><h3>${L.groupRepayment}</h3>
+        <div class="student-input-group"><h3>3 · ${L.groupRepayment}</h3>
           ${canAuto && Number(s.cohort)<2026?studentSelect('newer',tr('Also borrowed a Direct Loan since July 1, 2026?','¿Otro préstamo Direct desde julio de 2026?'),[['no','No'],['yes',tr('Yes','Sí')]]):''}
           ${canAuto && result.automatic ?studentField('otherPrincipal',tr('Other Direct Loan principal at plan entry','Otro capital Direct al iniciar el plan'),'$','',0,1e7,.01,tr('Excludes this loan','Excluye este préstamo')):''}
           ${studentSelect('repaymentYears', L.term, termOptions)}
@@ -2289,11 +2285,9 @@ function studentLoanPage() {
       </section>
       <aside class="student-results">
         ${!valid?`<div class="card payment" role="alert">${tr('Enter a positive loan amount, annual rate and fee. Enter 0 if none.','Ingresa un monto positivo, tasa y comisión. Escribe 0 si no aplica.')}</div>`:`
-        <div class="card payment student-payment" aria-live="polite"><p>${planInfo(s,result)} · ${result.termYears} ${tr('years','años')}</p><small>${L.monthlyPayment}</small><div class="amount">${money2(result.monthlyTotal)}</div><p>${L.requiredPayment}: <strong>${money2(result.requiredMonthlyPayment)}</strong>. ${L.extraPayment}: <strong>${money2(result.extraPayment)}</strong>.</p></div>
+        <div class="card payment student-payment" aria-live="polite"><p>${planInfo(s,result)} · ${result.termYears} ${tr('years','años')}</p><small>${requiredLabel()}</small><div class="amount">${money2(result.requiredMonthlyPayment)}</div><p>${tr("Planned","Previsto")} <strong>${money2(result.monthlyTotal)}</strong>. ${L.extraPayment}: <strong>${money2(result.extraPayment)}</strong>.</p></div>
+        <div class="card journey">${studentPath(result)}</div>
         <div class="student-metrics priority">
-          ${metric('piggy', L.totalRepaid, money2(result.totalRepaid))}
-          ${metric('calc',tr('Fee withheld','Comisión retenida'),money2(result.estimatedFee))}
-          ${metric('shield',tr('Net funds received','Desembolso neto'),money2(result.net))}
           ${metric('chart', L.totalInterest, money(result.totalInterest))}
           ${metric('clock', L.dailyInterest, money2(result.dailyInterest))}
           ${metric('shield', L.numberPayments, String(result.numberOfPayments))}
@@ -2305,7 +2299,9 @@ function studentLoanPage() {
         <div class="student-actions"><button class="primary-btn" id="studentPdfBtn">${L.pdfReport}</button></div>`}
       </aside>
     </section>
+    ${valid?dock(result.requiredMonthlyPayment,result.extraPayment,studentPath(result)+`<p>${L.extraPayment} · ${money2(result.extraPayment)} · ${tr("Planned","Previsto")} ${money2(result.monthlyTotal)}</p>`,true):''}
     <section class="card education student-education">
+    <p class="note">${L.disclaimer}</p>
       <h2>${L.howInterestTitle}</h2><p>${L.howInterestText}</p>
       <div class="formula-box"><strong>${L.dailyFormula}</strong><span>${L.dailyFormulaText}</span></div>
       <h2>${L.standardTitle}</h2><p>${tr('This estimate assumes a single disbursement and equal monthly intervals. The fee reduces funds received. The amount repaid includes interest accrued before repayment once. Actual day counts and payment allocation can differ. For Tiered Standard, balances below $25,000 have a 10-year term, then 15 years from $25,000, 20 from $50,000 and 25 from $100,000.','Se supone un desembolso único y meses iguales. La comisión reduce el monto recibido. Los intereses previos se cuentan una vez. Los días y la distribución de pagos pueden variar. En el plan por niveles, los saldos inferiores a $25,000 tienen un plazo de 10 años. Desde $25,000 son 15 años, desde $50,000 son 20 y desde $100,000 son 25.')}</p>
@@ -2469,7 +2465,7 @@ function tabs(L) { return `<div class="tabs">${['charts','breakdown','compare','
 function tabContent(L, r, noExtra, rateUp, housingRatio, totalDebtRatio) {
   if (state.activeTab === 'breakdown') return `<div class="card panel"><div class="stat-grid">${bigStat(L.bigStats.pi, money(r.basePayment))}${bigStat(state.loanType === 'home' ? L.bigStats.ti : L.bigStats.fi, money(r.taxesMonthly + r.insuranceMonthly))}${bigStat(L.bigStats.totalPaid, money(r.totalPaidIncludingDownPayment))}</div></div>`;
   if (state.activeTab === 'compare') return comparisonPanel(L, r, noExtra, rateUp, housingRatio, totalDebtRatio);
-  if (state.activeTab === 'schedule') return scheduleTable(L, r, true);
+  if (state.activeTab === 'schedule') return annualSchedule(L,r);
   return `<div class="panel-grid"><div class="card panel"><h2>${L.balance}</h2>${lineChart(r)}</div><div class="card panel"><h2>${L.breakdown}</h2>${donutChart(L, r)}</div></div>`;
 }
 function bigStat(label, value) { return `<div class="big-stat"><small>${label}</small><strong>${value}</strong></div>`; }
@@ -2494,7 +2490,7 @@ function comparisonPanel(L, r, noExtra, rateUp, housingRatio, totalDebtRatio) {
   const safeTotalDebtPayment = Math.max(monthlyIncome * 0.36 - Math.max(Number(state.inputs.monthlyDebt) || 0, 0), 0);
   const targetPayment = Math.min(safeHousingPayment, safeTotalDebtPayment);
   const estimatedRoom = Number.isFinite(targetPayment) ? targetPayment - r.requiredMonthlyPayment : 0;
-  return `<div class="card panel compare-panel">
+  return `<div class="card panel compare-panel">${manualLoanComparisonPanel()}
     <div class="compare-header">
       <div><h2>${state.lang === 'es' ? 'Comparador de escenarios' : 'Scenario comparison'}</h2><p class="copy">${state.lang === 'es' ? 'Compara el pago mensual, interés total, pago final y costo total para tomar una mejor decisión.' : 'Compare monthly payment, total interest, payoff timing, and total paid so visitors can make a clearer decision.'}</p></div>
 
@@ -2516,7 +2512,7 @@ function comparisonPanel(L, r, noExtra, rateUp, housingRatio, totalDebtRatio) {
         <strong>${state.lang === 'es' ? 'Espacio estimado frente a guía 28/36:' : 'Estimated room vs 28/36 guide:'}</strong> ${money(estimatedRoom)} ${state.lang === 'es' ? 'mensual' : 'per month'}
       </div>` : ""}
     </div>
-    ${manualLoanComparisonPanel()}
+
   </div>`;
 }
 function scenarioCard(item, bestMonthly, bestInterest) {
@@ -2542,50 +2538,25 @@ function manualLoanComparisonPanel() {
   const bInputs = normalizeCompareB();
   const a = loanCalc(aInputs, state.loanType);
   const b = loanCalc(bInputs, state.loanType);
-  const monthlyDiff = Math.round(b.monthlyTotal) - Math.round(a.monthlyTotal);
-  const interestDiff = Math.round(b.totalInterest) - Math.round(a.totalInterest);
-  const payoffDiff = b.payoffMonth - a.payoffMonth;
-  const totalDiff = Math.round(b.totalPaidIncludingDownPayment) - Math.round(a.totalPaidIncludingDownPayment);
-  const monthlyWinner = a.monthlyTotal <= b.monthlyTotal ? 'A' : 'B';
-  const interestWinner = a.totalInterest <= b.totalInterest ? 'A' : 'B';
-  const payoffWinner = a.payoffMonth <= b.payoffMonth ? 'A' : 'B';
+  const f=inputList(L,0).filter(x=>shareFields.includes(x.key));
   return `<section class="loan-ab-compare">
-    <div class="compare-header compact">
-      <div>
-        <h2>${state.lang === 'es' ? 'Comparar dos préstamos' : 'Compare two loans'}</h2>
-        <p class="copy">${state.lang === 'es' ? 'El préstamo A usa los valores principales de arriba. Puedes ajustar el préstamo B para comparar dos opciones reales lado a lado.' : 'Loan A uses the main values above. Adjust Loan B to compare two real options side by side.'}</p>
-      </div>
-      <button type="button" class="secondary-btn mini" data-copy-to-b>${state.lang === 'es' ? 'Copiar A a B' : 'Copy A to B'}</button>
-    </div>
-    <div class="ab-grid">
-      ${loanSummaryCard('A', state.lang === 'es' ? 'Préstamo A' : 'Loan A', a, state.lang === 'es' ? 'Tus valores principales' : 'Main calculator values')}
-      <div class="scenario-card loan-b-editor">
-        <div class="scenario-title"><strong>${state.lang === 'es' ? 'Préstamo B' : 'Loan B'}</strong><span>${state.lang === 'es' ? 'Editable' : 'Editable'}</span></div>
-        <div class="compare-input-grid">
-          ${compareInput('price', state.loanType === 'home' ? L.labels.priceHome : L.labels.priceCar, '$')}
-          ${compareInput('downPayment', L.labels.downPayment, '$')}${validation(state.compareB)}
-          ${compareInput('rate', L.labels.rate, '', '%')}
-          ${compareInput('years', L.labels.years, '', L.yearsUnit)}
-          ${compareInput('taxes', state.loanType === 'home' ? L.labels.taxesHome : L.labels.taxesCar, '$')}
-          ${compareInput('insurance', L.labels.insurance, '$')}
-          ${compareInput('hoa', state.loanType === 'home' ? L.labels.hoaHome : L.labels.hoaCar, '$')}
-          ${compareInput('extraPayment', L.labels.extra, '$')}
-          ${state.loanType === 'home' ? compareInput('pmiAnnualRate', L.labels.pmi, '', '%') : ''}
-        </div>
-      </div>
-      ${loanSummaryCard('B', state.lang === 'es' ? 'Resultado B' : 'Loan B result', b, state.lang === 'es' ? 'Resultado editable' : 'Editable result')}
-    </div>
-    <div class="ab-winner-grid">
-      ${winnerTile(state.lang === 'es' ? 'Pago mensual más bajo' : 'Lower monthly payment', monthlyWinner, Math.abs(monthlyDiff), state.lang === 'es' ? 'diferencia mensual' : 'monthly difference')}
-      ${winnerTile(state.lang === 'es' ? 'Menor interés total' : 'Lower total interest', interestWinner, Math.abs(interestDiff), state.lang === 'es' ? 'diferencia de interés' : 'interest difference')}
-      ${winnerTile(state.lang === 'es' ? 'Pago final más rápido' : 'Faster payoff', payoffWinner, Math.abs(payoffDiff), state.lang === 'es' ? 'meses de diferencia' : 'months difference', true)}
-      ${winnerTile(state.lang === 'es' ? 'Menor total pagado' : 'Lower total paid', totalDiff <= 0 ? 'B' : 'A', Math.abs(totalDiff), state.lang === 'es' ? 'diferencia total' : 'total difference')}
-    </div>
-    <p class="compare-explainer">${comparisonPlainLanguage(a, b)}</p>
-    <p class="copy">${tr('Total paid includes the down payment and recurring costs only until payoff. Taxes and insurance can continue after payoff. Compare interest to isolate financing savings.','El total incluye la inicial y los gastos recurrentes solo hasta saldar el préstamo. Los impuestos y seguros pueden continuar. Compara el interés para evaluar el ahorro financiero.')}</p>
+   <h2>${tr('Compare offers','Comparar ofertas')}</h2>
+   <p class="note">${tr('A is your current loan. Adjust B below. Highlighted amounts are lower.','A es tu préstamo actual. Ajusta B abajo. Se resaltan los importes menores.')}</p>
+   <div class="compareTools"><button data-edit-a>${tr('Edit A','Editar A')}</button><button data-copy-to-b>${tr('Copy A to B','Copiar A a B')}</button><button data-swap>${tr('Swap','Cambiar')} ⇄</button></div>
+   ${offerTable(a,b)}
+   ${explainOffers(a,b)}
+   <h3>${tr('Edit loan B','Editar préstamo B')}</h3>
+   <div class="compare-input-grid">${f.map(x=>compareInput(x.key,x.label,x.prefix,x.suffix)).join('')}</div>
+   ${validation(state.compareB)}
+   <div class="ab-winner-grid">${offerRows(a,b).filter(v=>['cost','months'].includes(v[3])&&v[0]!==tr('Planned monthly','Cuota prevista')).map(([label,x,y,kind])=>{
+     const months=kind==='months';
+     const delta=months?x-y:(Math.round(x*100)-Math.round(y*100))/100;
+     return winnerTile(label,delta<0?'A':'B',Math.abs(delta),months?tr('months','meses'):tr('difference','de diferencia'),months);
+   }).join('')}</div>
+   <div class="compareTools"><button data-compare-share>${tr('Copy both offers','Copiar ambas ofertas')}</button><button data-compare-pdf>${tr('Comparison PDF','PDF comparativo')}</button></div>
+   <p class="note">${tr('Links include both sets of loan terms. Income and other debts are excluded.','El enlace incluye ambas ofertas sin ingresos ni otras deudas.')}</p>
   </section>`;
 }
-
 function normalizeCompareB() {
   const base = { ...state.inputs, ...state.compareB };
   base.price = Math.max(Number(base.price) || 0, 0);
@@ -2601,40 +2572,18 @@ function compareInput(key, label, prefix = '', suffix = '') {
   return `<label class="compare-field"><span>${label}</span><div>${prefix ? `<em>${prefix}</em>` : ''}<input type="number" inputmode="decimal" autocomplete="off" data-compare-input="${key}" value="${value}">${suffix ? `<em>${suffix}</em>` : ''}</div></label>`;
 }
 
-function loanSummaryCard(letter, title, r, note) {
-  return `<article class="scenario-card loan-summary-card">
-    <div class="scenario-title"><strong>${title}</strong><span>${letter}</span></div>
-    <p>${note}</p>
-    <div class="scenario-numbers">
-      <div><small>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</small><b>${money(r.monthlyTotal)}</b></div>
-      <div><small>${state.lang === 'es' ? 'Monto del préstamo' : 'Loan amount'}</small><b>${money(r.principal)}</b></div>
-      <div><small>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</small><b>${money(r.totalInterest)}</b></div>
-      <div><small>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</small><b>${formatMonths(r.payoffMonth)}</b></div>
-      <div><small>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</small><b>${money(r.totalPaidIncludingDownPayment)}</b></div>
-    </div>
-  </article>`;
-}
-
 function winnerTile(title, winner, amount, note, months = false) {
   if(!amount) return `<div class="winner-tile"><small>${title}</small><strong>${state.lang==='es'?'Iguales':'Same'}</strong></div>`;
-  const value = months ? amount : money(amount);
+  const value = months ? amount : money2(amount);
   return `<div class="winner-tile"><small>${title}</small><strong>${state.lang === 'es' ? 'Gana' : 'Winner'} ${winner}</strong><span>${value} ${note}</span></div>`;
 }
 
-function comparisonPlainLanguage(a,b) {
-  const es=state.lang==='es';
-  const describe=(label,k)=>{
-    const diff=Math.round(b[k])-Math.round(a[k]);
-    return label+' · '+(diff===0 ? (es?'Iguales':'Same') : (diff>0?'A':'B')+' '+money(Math.abs(diff))+(es?' menos':' less'));
-  };
-  return describe(es?'Pago':'Payment','monthlyTotal')+' · '+describe(es?'Interés':'Interest','totalInterest');
-}
 function setCompareBValue(key,value,shouldRender=true) {
   setLoanField(state.compareB,key,value,shouldRender);
 }
 
 function copyCurrentToCompareB() {
-  state.compareB = { ...state.inputs };
+  for(const k of shareFields)state.compareB[k]=state.inputs[k];
   render();
 }
 function needsIncome() {
@@ -2719,6 +2668,7 @@ function smartSummaryCard(L, r, noExtra, housingRatio, totalDebtRatio, downPct) 
         <em>${scoreNote}</em>
       </div>`}
     </div>
+    ${tryIdeas(r)}
     <p class="share-note">${state.lang==='es'?'El enlace comparte las condiciones del préstamo y la vista actual. Al comparar incluye ambas ofertas. Excluye ingresos y otras deudas.':'The link includes loan terms and the current view, including both offers in Compare. Income and other debt stay private.'}</p>
     <details class="share-note"><summary>${tr("Preview shared values","Ver datos del enlace")}</summary>
       <p style="overflow-wrap:anywhere">${state.loanType==='home'?L.homeLoan:L.carLoan} · ${L.tabs[state.activeTab]} · ${state.lang.toUpperCase()}</p>
@@ -3148,7 +3098,7 @@ function loanValue(key,value) {
 
 function setMode(mode,show=true) {
   if(show) history.replaceState({},'',location.pathname);
-  dirty=false;monthMode=mode==='car';percentMode=false;state.activeTab='charts';
+  undoOffer=null;dirty=false;monthMode=mode==='car';percentMode=false;state.activeTab='charts';
   state.loanType = mode;
   state.selectedSlice = 0;
   if (mode === 'home') {
