@@ -1,6 +1,6 @@
 const CONTACT_EMAIL = 'loancal@altmail.kr';
 const SITE_URL = 'https://www.checkmypayments.com';
-const APP_VERSION = '26.0.0';
+const APP_VERSION = '27.0.0';
 
 const palette = ['#66e4f2', '#a78bfa', '#fbbf24', '#34d399', '#fb7185', '#60a5fa'];
 const state = {
@@ -17,10 +17,10 @@ const state = {
     taxes: 5200,
     insurance: 1800,
     hoa: 0,
-    extraPayment: 200,
+    extraPayment: 0,
     pmiAnnualRate: 0.75,
-    grossIncome: 90000,
-    monthlyDebt: 600
+    grossIncome: 0,
+    monthlyDebt: 0
   },
   compareB: {
     price: 450000,
@@ -32,8 +32,8 @@ const state = {
     hoa: 0,
     extraPayment: 0,
     pmiAnnualRate: 0.75,
-    grossIncome: 90000,
-    monthlyDebt: 600
+    grossIncome: 0,
+    monthlyDebt: 0
   },
   studentLoan: studentDefaults()
 };
@@ -2253,7 +2253,7 @@ function studentLoanPage() {
   if(canAuto)termOptions.unshift(['auto',`${tr('Automatic','Automático')} · ${result.tiered?tr('Tiered','Por niveles'):tr('Standard','Estándar')} · ${result.tiered?tierYears(result.repaymentPrincipal+s.otherPrincipal):10} ${tr('years','años')}`]);
   const sim = FEDERAL_STUDENT_LOAN_CONFIG.loanSimulatorUrl;
   const L = state.lang === 'es' ? studentLoanTextEs() : studentLoanTextEn();
-  return `<main class="student-loan-page">
+  return `${modes(true)}<main class="student-loan-page">
     <section class="card page seo-page student-hero">
       <nav class="breadcrumbs"><a href="/" data-nav="/">${state.lang === 'es' ? 'Inicio' : 'Home'}</a><span>›</span><span>${data.heading}</span></nav>
       <div class="kicker">${icon('spark')} ${L.kicker}</div>
@@ -2375,18 +2375,7 @@ function layout(content) {
   const L = currentText();
   return `
     <div class="container">
-      <div class="top-ad">${L.topAd}</div>
-      <nav class="nav">
-        <a class="brand" href="/" data-nav="/">
-          <span class="logo">${icon('calc')}</span>
-          <span><strong>Check My Payments</strong><span>${L.brandSub}</span></span>
-        </a>
-        <div class="navlinks">
-          ${navLink('/', L.calc)} ${navLink('/about', L.about)} ${navLink('/privacy', L.privacy)} ${navLink('/terms', L.terms)} ${navLink('/contact', L.contact)}
-          <button class="lang" id="langBtn">${state.lang === 'en' ? 'English' : 'Español'} ▾</button>
-          <button class="reset" id="resetBtn">${icon('refresh')} ${L.reset}</button>
-        </div>
-      </nav>
+      ${navBar(L)}
       ${content}
       <footer class="footer">
         <div><strong>Check My Payments</strong><br>${L.footerNote}</div>
@@ -2431,22 +2420,11 @@ function calcPage() {
   const noExtraPayoff = formatMonths(noExtra.payoffMonth);
   const inputs = inputList(L, downPct);
   return `
+    ${modes()}
     <main class="hero-grid">
-      <section>
-        <div class="kicker">${icon('spark')} ${L.kicker}</div>
-        <h1>${L.hero}</h1>
-        <p class="lead">${L.lead}</p>
-        <div class="mobile-start-note">${L.startNote}</div>
-        <div class="mode-toggle calculator-choice-grid">
-          <button class="mode-btn ${state.loanType === 'home' ? 'active' : ''}" data-mode="home"><strong>${icon('home')} ${L.homeLoan}</strong><span>${L.homeSub}</span></button>
-          <button class="mode-btn ${state.loanType === 'car' ? 'active' : ''}" data-mode="car"><strong>${icon('car')} ${L.carLoan}</strong><span>${L.carSub}</span></button>
-          <a class="mode-btn student-mode-link" href="/student-loan-calculator" data-nav="/student-loan-calculator"><strong>${icon('calc')} ${state.lang === 'es' ? 'Préstamo Estudiantil' : 'Student Loan'}</strong><span>${state.lang === 'es' ? 'Federal, interés diario y costo de repago' : 'Federal loans, daily interest and repayment cost'}</span></a>
-        </div>
-        <div class="card inputs">${inputs.map(field).join('')}${validation(state.inputs)}</div>
-      </section>
+      ${editor(inputs,r)}
       <aside class="results">
-        <div class="side-ad">${L.sideAd}</div>
-        <div class="card payment"><small>${L.firstPayment}</small><div class="amount">${money(r.monthlyTotal)}</div><p>${L.required}: <strong>${money(r.requiredMonthlyPayment)}</strong>. ${L.extra}: <strong>${money(r.appliedExtra)}</strong>.</p><p>${state.loanType==='car'?tr('Includes financing, recurring vehicle costs and optional extra payments.','Incluye financiamiento, gastos recurrentes del vehículo y pagos extra opcionales.'):L.paymentNote}</p></div>
+        ${heroPayment(L,r)}
         <div class="metrics">
           ${metric('home', L.metrics.amount, money(r.principal))}
           ${metric('piggy', L.metrics.saved, money(r.interestSaved))}
@@ -2455,16 +2433,17 @@ function calcPage() {
           ${metric('shield', state.loanType === 'home' ? L.metrics.ratioHome : L.metrics.ratioCar, monthlyIncome ? `${num(state.loanType === 'home' ? housingRatio : totalDebtRatio)}%` : '—')}
           ${metric('clock', L.metrics.noExtra, noExtraPayoff)}
         </div>
-        ${smartSummaryCard(L, r, noExtra, housingRatio, totalDebtRatio, downPct)}
+        <div hidden data-ad-slot="sidebar"></div>${smartSummaryCard(L, r, noExtra, housingRatio, totalDebtRatio, downPct)}
         <div class="actions"><button class="primary-btn" id="pdfBtn">${L.buttons.pdf}</button><button class="secondary-btn" id="csvBtn">${L.buttons.csv}</button></div>
       </aside>
     </main>
-    <section class="mid-ad">${L.midAd}</section>
+    ${dock(r.requiredMonthlyPayment,r.appliedExtra,payRows(L,r))}
+    <div hidden data-ad-slot="after-results"></div>
     ${tabs(L)}
     <section id="tabContent">${tabContent(L, r, noExtra, rateUp, housingRatio, totalDebtRatio)}</section>
-    ${education(L)}
+    <div hidden data-ad-slot="before-guides"></div>${education(L)}
     ${calculatorDirectory()}
-    <div class="print-report" id="printReport">${printReport(L, r, housingRatio, totalDebtRatio)}</div>
+
   `;
 }
 
@@ -2485,15 +2464,8 @@ function inputList(L, downPct) {
   list.push({ key:'grossIncome', label:labels.income, prefix:'$', min:0, max:500000, step:1000 }, { key:'monthlyDebt', label:labels.debt, prefix:'$', min:0, max:20000, step:50 });
   return list;
 }
-function field(f) {
-  const current = Number(state.inputs[f.key]) || 0;
-  const min = Number(f.min) || 0;
-  const max = Number(f.max) || 0;
-  const pct = max > min ? Math.min(Math.max(((current - min) / (max - min)) * 100, 0), 100) : 0;
-  return `<div class="field"><label>${f.label}${f.help ? `<span class="help">${f.help}</span>` : ''}</label><div class="input-wrap">${f.prefix ? `<span>${f.prefix}</span>` : ''}<input type="number" inputmode="decimal" autocomplete="off" aria-label="${f.label}" data-input="${f.key}" value="${state.inputs[f.key]}" step="${f.step}">${f.suffix ? `<span>${f.suffix}</span>` : ''}</div><div class="custom-slider" data-slider="${f.key}" data-min="${f.min}" data-max="${f.max}" data-step="${f.step}" aria-hidden="false"><div class="custom-slider-track"><div class="custom-slider-fill" data-slider-fill="${f.key}" style="width:${pct}%"></div></div><button type="button" class="custom-slider-thumb" role="slider" data-range="${f.key}" aria-label="${f.label}" aria-valuemin="${f.min}" aria-valuemax="${f.max}" aria-valuenow="${state.inputs[f.key]}" style="left:${pct}%"></button></div></div>`;
-}
 function metric(i, label, value) { return `<div class="card metric"><span class="icon">${icon(i)}</span><small>${label}</small><strong>${value}</strong></div>`; }
-function tabs(L) { return `<div class="tabs">${['charts','breakdown','compare','schedule'].map(k => `<button class="tab ${state.activeTab === k ? 'active' : ''}" data-tab="${k}">${L.tabs[k]}</button>`).join('')}</div>`; }
+function tabs(L) { return `<div class="tabs">${['charts','breakdown','compare','schedule'].map(k => `<button class="tab ${state.activeTab === k ? 'active' : ''}" aria-pressed="${state.activeTab===k}" data-tab="${k}">${L.tabs[k]}</button>`).join('')}</div>`; }
 function tabContent(L, r, noExtra, rateUp, housingRatio, totalDebtRatio) {
   if (state.activeTab === 'breakdown') return `<div class="card panel"><div class="stat-grid">${bigStat(L.bigStats.pi, money(r.basePayment))}${bigStat(state.loanType === 'home' ? L.bigStats.ti : L.bigStats.fi, money(r.taxesMonthly + r.insuranceMonthly))}${bigStat(L.bigStats.totalPaid, money(r.totalPaidIncludingDownPayment))}</div></div>`;
   if (state.activeTab === 'compare') return comparisonPanel(L, r, noExtra, rateUp, housingRatio, totalDebtRatio);
@@ -2794,7 +2766,7 @@ function applyUrlParams() {
     if(params.has(k)) state.inputs[k]=loanValue(k,params.get(k));
     if(params.has('b_'+k)) state.compareB[k]=loanValue(k,params.get('b_'+k));
   }
-  state.inputs.grossIncome=state.inputs.monthlyDebt=0;
+  state.inputs.grossIncome=state.inputs.monthlyDebt=0;dirty=params.has('price');
 }
 
 function ratioBar(label, value, guide) {
@@ -3162,190 +3134,34 @@ function printPdf() {
   win.document.close();
 }
 
-function attachEvents() {
-  document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); navigate(a.getAttribute('data-nav')); if(a.classList.contains('inline-cta') && state.activeTab!=='charts')document.querySelector('.tabs')?.scrollIntoView(); }));
-  document.getElementById('langBtn')?.addEventListener('click', () => { state.lang = state.lang === 'en' ? 'es' : 'en'; try{localStorage.setItem('check_my_payments_lang', state.lang)}catch{} document.documentElement.lang = state.lang; render(); });
-  document.getElementById('resetBtn')?.addEventListener('click', reset);
-  document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => { setMode(btn.dataset.mode); }));
-
-  document.querySelectorAll('[data-input]').forEach(input => {
-    input.addEventListener('focus', () => { state.isTyping = true; });
-    input.addEventListener('input', () => {
-      // Important mobile fix: do not re-render while a user is typing.
-      // Re-rendering destroys and recreates the input, which closes the phone keyboard
-      // and makes values appear to disappear. Store the value, sync the matching slider,
-      // and recalculate only when the user finishes editing.
-      setInputValue(input.dataset.input, input.value, false);
-      syncMatchingRangeOnly(input.dataset.input);
-    });
-    input.addEventListener('change', () => { state.isTyping = false; setInputValue(input.dataset.input, input.value, true); });
-    input.addEventListener('blur', () => { state.isTyping = false; setInputValue(input.dataset.input, input.value, true); });
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        state.isTyping = false;
-        input.blur();
-        setInputValue(input.dataset.input, input.value, true);
-      }
-    });
-  });
-
-  document.querySelectorAll('[data-compare-input]').forEach(input => {
-    input.addEventListener('focus', () => { state.isTyping = true; });
-    input.addEventListener('input', () => { setCompareBValue(input.dataset.compareInput, input.value, false); });
-    input.addEventListener('change', () => { state.isTyping = false; setCompareBValue(input.dataset.compareInput, input.value, true); });
-    input.addEventListener('blur', () => { state.isTyping = false; setCompareBValue(input.dataset.compareInput, input.value, true); });
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { state.isTyping = false; input.blur(); setCompareBValue(input.dataset.compareInput, input.value, true); }
-    });
-  });
-  document.querySelector('[data-copy-to-b]')?.addEventListener('click', copyCurrentToCompareB);
-
-  document.querySelectorAll('[data-student-input]').forEach(input => {
-    input.addEventListener('input', () => setStudentValue(input.dataset.studentInput, input.value, false));
-    input.addEventListener('change', () => setStudentValue(input.dataset.studentInput, input.value, true));
-    input.addEventListener('blur', () => setStudentValue(input.dataset.studentInput, input.value, true));
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') { input.blur(); setStudentValue(input.dataset.studentInput, input.value, true); } });
-  });
-  document.querySelectorAll('[data-student-select]').forEach(select => select.addEventListener('change', () => setStudentValue(select.dataset.studentSelect, select.value, true)));
-
-  document.querySelectorAll('.custom-slider-track').forEach(track => {
-    // Intentional mobile safety: touching the line/track does nothing.
-    // Only the circular thumb can change the value, preventing accidental changes while scrolling.
-    track.addEventListener('pointerdown', e => e.preventDefault());
-    track.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
-  });
-
-  document.querySelectorAll('.custom-slider-thumb[data-range]').forEach(thumb => {
-    const key = thumb.dataset.range;
-    const slider = thumb.closest('.custom-slider');
-    if (!slider) return;
-    const min = Number(slider.dataset.min) || 0;
-    const max = Number(slider.dataset.max) || 0;
-    const step = Number(slider.dataset.step) || 1;
-    let dragging = false;
-    let raf = null;
-
-    const valueFromPointer = (clientX) => {
-      const rect = slider.getBoundingClientRect();
-      const ratio = rect.width ? Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1) : 0;
-      const raw = min + ratio * (max - min);
-      const snapped = min + Math.round((raw - min) / step) * step;
-      const decimals = String(step).includes('.') ? String(step).split('.')[1].length : 0;
-      return Number(Math.min(Math.max(snapped, min), max).toFixed(decimals));
-    };
-
-    const updateFromClientX = (clientX, shouldRender) => {
-      const value = valueFromPointer(clientX);
-      setInputValue(key, value, shouldRender);
-      syncVisibleControl(key);
-    };
-
-    const move = (e) => {
-      if (!dragging) return;
-      e.preventDefault();
-      if (raf) cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => updateFromClientX(e.clientX, false));
-    };
-
-    const finish = (e) => {
-      if (!dragging) return;
-      dragging = false;
-      state.isSliding = false;
-      if (raf) cancelAnimationFrame(raf);
-      updateFromClientX(e.clientX ?? 0, true);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', finish);
-      window.removeEventListener('pointercancel', finish);
-    };
-
-    thumb.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      dragging = true;
-      state.isSliding = true;
-      thumb.focus({ preventScroll: true });
-      try { thumb.setPointerCapture(e.pointerId); } catch (_) {}
-      updateFromClientX(e.clientX, false);
-      window.addEventListener('pointermove', move, { passive: false });
-      window.addEventListener('pointerup', finish);
-      window.addEventListener('pointercancel', finish);
-    });
-
-    thumb.addEventListener('keydown', e => {
-      const current = Number(state.inputs[key]) || 0;
-      let next = current;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = current - step;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = current + step;
-      if (e.key === 'Home') next = min;
-      if (e.key === 'End') next = max;
-      if (next !== current) {
-        e.preventDefault();
-        setInputValue(key, Math.min(Math.max(next, min), max), true);
-      }
-    });
-  });
-
-  document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => { state.activeTab = tab.dataset.tab; render(); }));
-  document.querySelectorAll('[data-slice]').forEach(slice => slice.addEventListener('click', () => { state.selectedSlice = Number(slice.dataset.slice); }));
-  document.getElementById('csvBtn')?.addEventListener('click', exportCsv);
-  document.getElementById('pdfBtn')?.addEventListener('click', printPdf);
-  document.getElementById('studentPdfBtn')?.addEventListener('click', printStudentPdf);
-  document.getElementById('shareBtn')?.addEventListener('click', copyShareLink);
-}
-
-function sliderPercent(key) {
-  const slider = document.querySelector(`[data-slider="${key}"]`);
-  if (!slider) return 0;
-  const min = Number(slider.dataset.min) || 0;
-  const max = Number(slider.dataset.max) || 0;
-  const value = Number(state.inputs[key]) || 0;
-  return max > min ? Math.min(Math.max(((value - min) / (max - min)) * 100, 0), 100) : 0;
-}
-function syncSliderOnly(key) {
-  const value = state.inputs[key];
-  const pct = sliderPercent(key);
-  document.querySelectorAll(`[data-range="${key}"]`).forEach(el => {
-    el.setAttribute('aria-valuenow', value);
-    el.style.left = `${pct}%`;
-  });
-  document.querySelectorAll(`[data-slider-fill="${key}"]`).forEach(el => { el.style.width = `${pct}%`; });
-}
-function syncVisibleControl(key) {
-  const value = state.inputs[key];
-  document.querySelectorAll(`[data-input="${key}"]`).forEach(el => { el.value = value; });
-  syncSliderOnly(key);
-}
-function syncMatchingRangeOnly(key) {
-  syncSliderOnly(key);
-}
-
-function setLoanField(obj,key,value,commit) {
+function setLoanField(obj,key,value,commit){
   obj[key]=loanValue(key,value);
-  if(commit) render();
-}
-function setInputValue(key,value,shouldRender=true){
-  setLoanField(state.inputs,key,value,shouldRender);
+  if(commit)render();
 }
 function loanValue(key,value) {
   const max={rate:100,pmiAnnualRate:100,years:50}[key]||1e10;
-  const min=key==='years'?1:0;
+  const min=key==='years'?1/12:0;
   const n=Number(value);
-  return Number.isFinite(n)?Math.max(min,Math.min(n,max)):min;
+  const valid=Number.isFinite(n)?Math.max(min,Math.min(n,max)):min;
+  return key==='years'?Math.round(valid*12)/12:valid;
 }
 
 function setMode(mode,show=true) {
   if(show) history.replaceState({},'',location.pathname);
+  dirty=false;monthMode=mode==='car';percentMode=false;state.activeTab='charts';
   state.loanType = mode;
   state.selectedSlice = 0;
   if (mode === 'home') {
-    Object.assign(state.inputs, { price:450000, downPayment:90000, rate:6.75, years:30, taxes:5200, insurance:1800, hoa:0, extraPayment:200, pmiAnnualRate:.75, grossIncome:90000, monthlyDebt:600 });
-    Object.assign(state.compareB, { price:450000, downPayment:90000, rate:6.25, years:15, taxes:5200, insurance:1800, hoa:0, extraPayment:0, pmiAnnualRate:.75, grossIncome:90000, monthlyDebt:600 });
+    Object.assign(state.inputs, { price:450000, downPayment:90000, rate:6.75, years:30, taxes:5200, insurance:1800, hoa:0, extraPayment:0, pmiAnnualRate:.75, grossIncome:0, monthlyDebt:0 });
+    Object.assign(state.compareB, { price:450000, downPayment:90000, rate:6.25, years:15, taxes:5200, insurance:1800, hoa:0, extraPayment:0, pmiAnnualRate:.75, grossIncome:0, monthlyDebt:0 });
   } else {
-    Object.assign(state.inputs, { price:38000, downPayment:5000, rate:7.25, years:5, taxes:950, insurance:1800, hoa:0, extraPayment:50, pmiAnnualRate:0, grossIncome:65000, monthlyDebt:400 });
-    Object.assign(state.compareB, { price:38000, downPayment:5000, rate:6.95, years:4, taxes:950, insurance:1800, hoa:0, extraPayment:0, pmiAnnualRate:0, grossIncome:65000, monthlyDebt:400 });
+    Object.assign(state.inputs, { price:38000, downPayment:5000, rate:7.25, years:5, taxes:950, insurance:1800, hoa:0, extraPayment:0, pmiAnnualRate:0, grossIncome:0, monthlyDebt:0 });
+    Object.assign(state.compareB, { price:38000, downPayment:5000, rate:6.95, years:4, taxes:950, insurance:1800, hoa:0, extraPayment:0, pmiAnnualRate:0, grossIncome:0, monthlyDebt:0 });
   }
   if(show) render();
 }
 function reset() {
+  delete drafts[state.loanType];
   history.replaceState({},'',location.pathname);
   state.activeTab='charts';
   if(state.route==='/student-loan-calculator'){state.studentLoan=studentDefaults();render();}
@@ -3355,17 +3171,14 @@ function render() {
   const path = window.location.pathname;
   state.route = path;
   let body = '';
-  const seoBody = seoPage(path);
+  const seoBody = path==='/student-loan-calculator'?null:seoPage(path);
   if (seoBody) body = seoBody;
   if (path === '/student-loan-calculator') body = studentLoanPage();
   if (path === '/about') body = page('about');
   if (path === '/privacy') body = page('privacy');
   if (path === '/terms') body = page('terms');
   if (path === '/contact') body = page('contact');
-  document.getElementById('app').innerHTML = layout(body||calcPage());
-  updateSeo(path);
-  document.documentElement.lang = state.lang;
-  attachEvents();
+  paint(body||calcPage());
 }
 function setMeta(name, value, property = false) {
   const selector = property ? `meta[property="${name}"]` : `meta[name="${name}"]`;

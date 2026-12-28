@@ -1,6 +1,10 @@
-# Check My Payments v26.0.0
+# Check My Payments v27.0.0
 
-Release candidate prepared December 28, 2026. Built from [v25.12 on main](https://github.com/eysona-hue/loan-calculator/commit/2de47bc3492cb99d926b4b63fe91c8d41ed4842d). The public site is [www.checkmypayments.com](https://www.checkmypayments.com/).
+The public site is [www.checkmypayments.com](https://www.checkmypayments.com/).
+
+## Mobile calculator
+
+v27.0 uses a four-field editor, optional expense and affordability groups, in-memory mode drafts, a mobile payment breakdown and explicit required and planned payments. Extra payments, income and other debt start at zero. The tests retain the v26 estimates with explicit additional payments. The comparison form uses years, including fractional years for auto loans.
 
 ## Release changes
 
@@ -11,22 +15,22 @@ Release candidate prepared December 28, 2026. Built from [v25.12 on main](https:
 ## How to preview a version
 
 1. Sign in to [GitHub](https://github.com/eysona-hue/loan-calculator) and [Vercel](https://vercel.com/dashboard). Open the existing Vercel project for the www domain. Check that its connected repository is `eysona-hue/loan-calculator`, production branch is `main`, and the root folder is the repository root. Note the current Production deployment and commit for rollback. Do not create a new project or change DNS.
-2. Check the latest commit on GitHub. If `main` has changed since `2de47bc`, compare the changes before replacing any files. Save a backup with **Code → Download ZIP**.
-3. In the branch menu, start from `main`, type `preview-v26`, and create that branch. Verify the branch label at the top before uploading. Anyone can see a branch on a public repository. Keep passwords, tokens and customer details out of it.
+2. Check the latest commit on GitHub. If `main` has changed since `21aada9`, compare the changes before replacing any files. Save a backup with **Code → Download ZIP**.
+3. In the branch menu, start from `main`, type `phase-four`, and create that branch. Verify the branch label at the top before uploading. Anyone can see a branch on a public repository. Keep passwords, tokens and customer details out of it.
 4. Extract the release ZIP on your computer. Open the extracted folder. In GitHub choose **Add file → Upload files**. Drag the contents, including the folders, into the upload area. The first level should show `package.json`, `app.js`, `api/`, `scripts/`, `tests/` and `vercel.json`. Do not upload the ZIP, a wrapper folder or the separate offline HTML demo.
-5. Choose **Commit changes** on `preview-v26`. Use a message such as “Preview v26.0.0 calculator and student loan updates”. A commit saves a version. When the Vercel Git integration is enabled, that branch gets its own Preview link. Open **Vercel → Deployments** and check the branch, commit and Preview label. Verify access protection before sharing a preview link.
+5. Choose **Commit changes** on `phase-four`. Use a message such as “Preview v27.0.0 calculator and student loan updates”. A commit saves a version. When the Vercel Git integration is enabled, that branch gets its own Preview link. Open **Vercel → Deployments** and check the branch, commit and Preview label. Verify access protection before sharing a preview link.
 6. Test the preview below. Check the Federal student loan source check in GitHub Actions on the preview branch. The offline file and the local static server intentionally show no confirmed live check.
 
 ## What to test before launch
 
-- With the default examples, type 500000 into Home Price. Confirm $90,000 down and $3,699 a month including the sample extra payment. Switch to Car and type 42000. Confirm $5,000 down and $1,016 a month.
+- With the default examples, type 500000 into Home Price. Confirm $90,000 down and $3,499 required and $3,699 planned after entering $200 extra. Switch to Car and type 42000. Confirm $5,000 down and $966 required and $1,016 planned after entering $50 extra.
 - Clear income. The affordability score disappears. Copy A to B and check four ties. Change B to 5.55%, preview the shared fields, copy the link and open in another tab. It should reopen Compare and exclude income and other debt. Reset and refresh.
 - Use $30,000 as a hypothetical 2026–27 undergraduate amount with no other Direct Loans. Confirm the annual limit warning. At 6.52% it should estimate $261.66 per month over 15 years. Confirm that Parent PLUS hides RAP. Choose a manual period and confirm the calculator asks for a rate and fee.
 - Check English and Spanish, mobile and desktop, paper or PDF preview and CSV. Confirm the links, /robots.txt, /sitemap.xml, /student-loan-calculator and www canonical tags. Google Analytics G-R3GM5FZB6T loads only on production hostnames. Verify real traffic and URL privacy after publishing. Search Console and ad settings were left alone.
 
 ## Daily verification
 
-GitHub Actions runs the read-only [federal source check](https://github.com/eysona-hue/loan-calculator/actions/workflows/federal-sources.yml) after a push to main or preview-v26 and requests a daily check at 12:23 UTC, around 8:23 a.m. in Santo Domingo. Check the Actions tab and GitHub notification preferences for failed runs. A failed job never replaces the published rates or rules. Scheduled workflows may be delayed or paused after 60 days of public repository inactivity. Re-enable the schedule in Actions if needed.
+GitHub Actions runs the read-only [federal source check](https://github.com/eysona-hue/loan-calculator/actions/workflows/federal-sources.yml) after a push to main or phase-four and requests a daily check at 12:23 UTC, around 8:23 a.m. in Santo Domingo. Check the Actions tab and GitHub notification preferences for failed runs. A failed job never replaces the published rates or rules. Scheduled workflows may be delayed or paused after 60 days of public repository inactivity. Re-enable the schedule in Actions if needed.
 
 The student calculator reads only a timestamp and success flag from /api/loan-status. Unavailable or old results prompt visitors to verify. The separate last reviewed date refers to manual review. The checker compares headlines, text fingerprints, years and percentages. It can flag editing changes and miss news outside these sources. A passing check cannot guarantee legal correctness.
 
@@ -36,8 +40,8 @@ The GitHub schedule needs no extra services. The optional private webhook implem
 
 ## Publish or restore a version
 
-1. Once the preview and monitoring setup are approved, choose **Compare & pull request** on GitHub. Verify base `main` and compare `preview-v26`. Review the files, create the pull request, then merge only when ready to publish. With the normal Vercel integration, that merge starts a production deployment. Check that the deployment is Ready and www shows v26.0.0. Repeat the smoke tests and confirm monitoring. No domain transfer or Google re-registration is needed.
-2. Record the working commit and optionally tag it `v26.0.0`. For the next small correction, create another branch from current `main`, such as `preview-v26-0-1`. Update `APP_VERSION` in `app.js`, the package and lock file versions and release notes. Rebuild `dist` from source before committing. A version label alone does not deploy anything.
+1. Once the preview and monitoring setup are approved, choose **Compare & pull request** on GitHub. Verify base `main` and compare `phase-four`. Review the files, create the pull request, then merge only when ready to publish. With the normal Vercel integration, that merge starts a production deployment. Check that the deployment is Ready and www shows v27.0.0. Repeat the smoke tests and confirm monitoring. No domain transfer or Google re-registration is needed.
+2. Record the working commit and optionally tag it `v27.0.0`. For the next small correction, create another branch from current `main`, such as `phase-four-0-1`. Update `APP_VERSION` in `app.js`, the package and lock file versions and release notes. Rebuild `dist` from source before committing. A version label alone does not deploy anything.
 3. If the release fails, use **Instant Rollback** on the previous good production deployment in Vercel. Confirm www and verify the schedule. Revert or fix the change in GitHub too. After a rollback, Vercel pauses automatic domain assignment. Restore it by promoting the corrected deployment once tested.
 
 [GitHub uploads](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [Vercel Git integration](https://vercel.com/docs/git/vercel-for-github) · [Scheduled checks](https://vercel.com/docs/cron-jobs/manage-cron-jobs) · [Rollback](https://vercel.com/docs/instant-rollback)
