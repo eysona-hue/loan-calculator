@@ -213,3 +213,37 @@ input.rail{height:42px}
 
 .share-note summary,.faq-section summary,.tips summary{min-height:44px}
 @media print{#langBtn{display:none}}
+
+/* Dedicated calculators */
+.toolHead{margin:16px 0 22px}
+.toolHead .breadcrumbs{margin-bottom:12px}
+.toolHead h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.045em;line-height:1.1;margin:0}
+.toolHead p,.focusResult span{color:var(--hint);line-height:1.45;font-size:15px;margin:8px 0 0}
+.toolPage .sectionTitle h2,.termGrid h2{font-size:21px;margin:0;letter-spacing:-.03em}
+.focusResult{display:grid;gap:4px;background:var(--glow);border:1px solid var(--line);border-radius:18px;padding:18px;overflow-wrap:anywhere}
+.focusResult small{color:var(--accent);font-weight:700;font-size:14px}
+.focusResult strong{font-size:25px;letter-spacing:-.04em}
+.focusResult span{margin:0;font-size:14px}
+.termGrid,.toolGuide,.scheduleJump{margin-top:20px}
+.termGrid{padding:22px}
+.termGrid table{min-width:0;width:100%;font-variant-numeric:tabular-nums;table-layout:fixed}
+.termGrid :is(td,th){text-align:right;font-size:15px;padding:5px 10px;white-space:normal;overflow-wrap:anywhere}
+.termGrid th:first-child{text-align:left;width:27%}
+.termGrid button{color:inherit;font:inherit;border:1px solid var(--line);background:var(--well);border-radius:10px;padding:6px 12px;min-height:44px}
+.termGrid .chosen{background:var(--glow);font-weight:700}
+.termGrid .chosen button,.termGrid button:hover{background:var(--accent);color:#052436}
+#group-deal .note{grid-column:1/-1}
+.optional summary b{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .toolHead{margin:12px 0}
+ .toolHead p{font-size:14px}
+ .toolHead .breadcrumbs{margin:0 0 7px}
+ .toolPage .sectionTitle h2{font-size:18px}
+ .termGrid{padding:14px}
+ .termGrid :is(td,th){font-size:13px;padding:4px 2px}
+ .termGrid button{padding:4px;min-width:48px}
+}
+.editor .termGrid{border-top:1px solid var(--line);padding:20px 0 0}
+[data-theme=light] .focusResult small{color:var(--accent2)}
+.termGrid tr.chosen>*{background:var(--glow)}
+.termGrid button:focus-visible{outline:3px solid var(--accent)}

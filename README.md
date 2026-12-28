@@ -1,4 +1,10 @@
-# Check My Payments v27.2.1
+# Check My Payments v28.0.0
+
+## Interactive landing pages
+
+The shared renderer in `landing.js` supplies bilingual defaults for eight tools. The federal student calculator keeps its own model and now exports a monthly CSV. Vehicle price excludes financed sales tax and one-time fees. Use dollar amounts from a quote. Trade equity equals allowance less payoff. Interest comparisons hold the principal and rate fixed and omit optional monthly expenses and extra principal.
+
+Run `npm test` and rebuild with `npm run build`. Start the preview with `npm start`. In a Playwright environment run the browser, mobile, insights, reports, landing and seo scripts in `tests/` with Node. Set `CHROME_PATH` to a Chromium executable when needed. Rebuild before committing so the checked-in static pages match the source.
 
 ## Bilingual SEO release
 
@@ -31,7 +37,7 @@ Run the site locally and use tests/browser.cjs, tests/mobile.cjs, tests/insights
 2. Check the latest commit on GitHub. If `main` has changed since `b8ae56f`, compare the changes before replacing any files. Save a backup with **Code → Download ZIP**.
 3. In the branch menu, start from `main`, type `seo-v27-2-1`, and create that branch. Verify the branch label at the top before uploading. Anyone can see a branch on a public repository. Keep passwords, tokens and customer details out of it.
 4. Extract the release ZIP on your computer. Open the extracted folder. In GitHub choose **Add file → Upload files**. Drag the contents, including the folders, into the upload area. The first level should show `package.json`, `app.js`, `api/`, `scripts/`, `tests/` and `vercel.json`. Do not upload the ZIP, a wrapper folder or the separate offline HTML demo.
-5. Choose **Commit changes** on `seo-v27-2-1`. Use a message such as “Preview v27.2.1 calculator and student loan updates”. A commit saves a version. When the Vercel Git integration is enabled, that branch gets its own Preview link. Open **Vercel → Deployments** and check the branch, commit and Preview label. Verify access protection before sharing a preview link.
+5. Choose **Commit changes** on `seo-v27-2-1`. Use a message such as “Preview v28.0.0 calculator and student loan updates”. A commit saves a version. When the Vercel Git integration is enabled, that branch gets its own Preview link. Open **Vercel → Deployments** and check the branch, commit and Preview label. Verify access protection before sharing a preview link.
 6. Test the preview below. Run node scripts/verify-sources.js locally before merging and check the automated workflow on main after publication. The offline file and the local static server intentionally show no confirmed live check.
 
 ## What to test before launch
@@ -53,8 +59,8 @@ The GitHub schedule needs no extra services. The optional private webhook implem
 
 ## Publish or restore a version
 
-1. Once the preview and monitoring setup are approved, choose **Compare & pull request** on GitHub. Verify base `main` and compare `seo-v27-2-1`. Review the files, create the pull request, then merge only when ready to publish. With the normal Vercel integration, that merge starts a production deployment. Check that the deployment is Ready and www shows v27.2.1. Repeat the smoke tests and confirm monitoring. No domain transfer or Google re-registration is needed.
-2. Record the working commit and optionally tag it `v27.2.1`. For the next small correction, create another branch from current `main`, such as `next-release`. Update `APP_VERSION` in `app.js`, the package and lock file versions and release notes. Rebuild `dist` from source before committing. A version label alone does not deploy anything.
+1. Once the preview and monitoring setup are approved, choose **Compare & pull request** on GitHub. Verify base `main` and compare `seo-v27-2-1`. Review the files, create the pull request, then merge only when ready to publish. With the normal Vercel integration, that merge starts a production deployment. Check that the deployment is Ready and www shows v28.0.0. Repeat the smoke tests and confirm monitoring. No domain transfer or Google re-registration is needed.
+2. Record the working commit and optionally tag it `v28.0.0`. For the next small correction, create another branch from current `main`, such as `next-release`. Update `APP_VERSION` in `app.js`, the package and lock file versions and release notes. Rebuild `dist` from source before committing. A version label alone does not deploy anything.
 3. If the release fails, use **Instant Rollback** on the previous good production deployment in Vercel. Confirm www and verify the schedule. Revert or fix the change in GitHub too. After a rollback, Vercel pauses automatic domain assignment. Restore it by promoting the corrected deployment once tested.
 
 [GitHub uploads](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [Vercel Git integration](https://vercel.com/docs/git/vercel-for-github) · [Scheduled checks](https://vercel.com/docs/cron-jobs/manage-cron-jobs) · [Rollback](https://vercel.com/docs/instant-rollback)

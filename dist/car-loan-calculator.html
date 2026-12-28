@@ -25,7 +25,7 @@
   <meta data-seo name="twitter:image:alt" content="Check My Payments loan calculators">
   <meta data-seo name="twitter:url" content="https://www.checkmypayments.com/car-loan-calculator">
   <meta data-seo name="description" content="Estimate a monthly car loan payment with vehicle price, down payment, interest rate, term, insurance, fees, extra payments and amortization.">
-  <script data-seo type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","@id":"https://www.checkmypayments.com/car-loan-calculator#page","url":"https://www.checkmypayments.com/car-loan-calculator","name":"Car Loan Calculator | Estimate Your Monthly Auto Payment","description":"Estimate a monthly car loan payment with vehicle price, down payment, interest rate, term, insurance, fees, extra payments and amortization.","inLanguage":"en","isPartOf":{"@id":"https://www.checkmypayments.com/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.checkmypayments.com/"},{"@type":"ListItem","position":2,"name":"Car Loan Calculator","item":"https://www.checkmypayments.com/car-loan-calculator"}]},"mainEntity":[{"@type":"Question","name":"How is a car loan payment calculated?","acceptedAnswer":{"@type":"Answer","text":"The principal and interest payment uses the same fixed-rate amortization logic as other installment loans. Fees and insurance are shown as separate monthly planning costs."}},{"@type":"Question","name":"Does a longer car loan term lower the payment?","acceptedAnswer":{"@type":"Answer","text":"Yes, a longer term usually lowers the monthly payment, but it can increase total interest and may keep you in debt longer."}},{"@type":"Question","name":"Should I include insurance in a car loan calculation?","acceptedAnswer":{"@type":"Answer","text":"Including insurance helps estimate the real monthly cost of owning the vehicle, even though insurance is usually not part of the loan principal."}}]}]}</script>
+  <script data-seo type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","@id":"https://www.checkmypayments.com/car-loan-calculator#page","url":"https://www.checkmypayments.com/car-loan-calculator","name":"Car Loan Calculator | Estimate Your Monthly Auto Payment","description":"Estimate a monthly car loan payment with vehicle price, down payment, interest rate, term, insurance, fees, extra payments and amortization.","inLanguage":"en","isPartOf":{"@id":"https://www.checkmypayments.com/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.checkmypayments.com/"},{"@type":"ListItem","position":2,"name":"Car Loan Calculator","item":"https://www.checkmypayments.com/car-loan-calculator"}]},"about":{"@type":"WebApplication","name":"Car Loan Calculator","url":"https://www.checkmypayments.com/car-loan-calculator","inLanguage":"en","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"}},"mainEntity":[{"@type":"Question","name":"How is a car loan payment calculated?","acceptedAnswer":{"@type":"Answer","text":"The principal and interest payment uses the same fixed-rate amortization logic as other installment loans. Fees and insurance are shown as separate monthly planning costs."}},{"@type":"Question","name":"Does a longer car loan term lower the payment?","acceptedAnswer":{"@type":"Answer","text":"Yes, a longer term usually lowers the monthly payment, but it can increase total interest and may keep you in debt longer."}},{"@type":"Question","name":"Should I include insurance in a car loan calculation?","acceptedAnswer":{"@type":"Answer","text":"Including insurance helps estimate the real monthly cost of owning the vehicle, even though insurance is usually not part of the loan principal."}}]}]}</script>
   <meta name="theme-color" content="#071024">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
@@ -70,18 +70,212 @@
       <details id="more"><summary aria-label="Menu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h18M2 11h18M2 17h18"/></svg></summary>
       <nav><button data-theme-switch aria-pressed="false">Light mode </button><a href="/" data-nav="/" class="navlink ">Calculator</a><a href="/student-loan-calculator" data-nav="/student-loan-calculator" class="navlink ">Student loans</a><a href="/about" data-nav="/about" class="navlink ">About</a><a href="/privacy" data-nav="/privacy" class="navlink ">Privacy</a><a href="/terms" data-nav="/terms" class="navlink ">Terms</a><a href="/contact" data-nav="/contact" class="navlink ">Contact</a></nav></details>
     </div></header>
-      <main class="card page seo-page">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/" data-nav="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Car Loan Calculator</span></nav>
-    <div class="kicker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg> Calculator Guide</div>
-    <h1>Car Loan Calculator</h1>
-    <p class="page-intro">Use this car loan calculator to estimate a monthly auto payment before visiting a dealer or comparing financing options. It helps you see how vehicle price, down payment, term, interest rate, insurance and fees affect total cost.</p>
-    <a class="inline-cta" href="/#calc=type=car&tab=charts&lang=en" data-nav="/#calc=type=car&tab=charts&lang=en">Open calculator</a>
 
+
+    <main class="toolPage">
+    <div class="toolHead"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/" data-nav="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Car Loan Calculator</span></nav><h1>Car Loan Calculator</h1><p>Compare five terms and see how your trade-in changes the amount financed.</p></div>
+    <div class="hero-grid">
+      <section class="editor">
+  <div class="sectionTitle"><h2>Loan details</h2><span>Example · USD</span></div>
+  <div class="fields core"><div class="control" id="field-price">
+   <div class="clabel"><label for="val-price">Vehicle Price</label><button class="restore" data-restore="price" aria-label="Reset · Vehicle Price" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-price" type="text" inputmode="decimal" autocomplete="off" data-input="price" aria-label="Vehicle Price (USD)" value="38,000">
+   </div>
+   <label class="srOnly" for="range-price">Vehicle Price</label><input id="range-price" type="range" class="rail" data-range="price" min="0" max="250000" step="any" data-step="500" value="38000" aria-label="Vehicle Price · USD" style="--fill:15.2%" >
+
+
+
+ </div><div class="control" id="field-downPayment">
+   <div class="clabel"><label for="val-downPayment">Down Payment</label><button class="restore" data-restore="downPayment" aria-label="Reset · Down Payment" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-downPayment" type="text" inputmode="decimal" autocomplete="off" data-input="downPayment" aria-label="Down Payment (USD)" value="5,000">
+   <button data-unit="downPayment" aria-label="Change down payment unit" >%</button></div>
+   <label class="srOnly" for="range-downPayment">Down Payment</label><input id="range-downPayment" type="range" class="rail" data-range="downPayment" min="0" max="38000" step="any" data-step="250" value="5000" aria-label="Down Payment · USD" style="--fill:13.157894736842104%" >
+   <small>13.16%</small>
+   <div class="options"><button data-quick="downPayment" value="0" aria-pressed="false">0%</button><button data-quick="downPayment" value="5" aria-pressed="false">5%</button><button data-quick="downPayment" value="10" aria-pressed="false">10%</button><button data-quick="downPayment" value="20" aria-pressed="false">20%</button></div>
+
+ </div><div class="control" id="field-rate">
+   <div class="clabel"><label for="val-rate">Interest rate</label><button class="restore" data-restore="rate" aria-label="Reset · Interest rate" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><input id="val-rate" type="text" inputmode="decimal" autocomplete="off" data-input="rate" aria-label="Interest rate (%)" value="7.25"><span>%</span>
+   </div>
+   <label class="srOnly" for="range-rate">Interest rate</label><input id="range-rate" type="range" class="rail" data-range="rate" min="0" max="25" step="any" data-step="0.05" value="7.25" aria-label="Interest rate · %" style="--fill:29%" >
+
+
+
+ </div><div class="control" id="field-years">
+   <div class="clabel"><label for="val-years">Term</label><button class="restore" data-restore="years" aria-label="Reset · Term" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><input id="val-years" type="text" inputmode="decimal" autocomplete="off" data-input="years" aria-label="Term (mo)" value="60"><span>mo</span>
+   <button data-unit="years" aria-label="Change term unit" >yr</button></div>
+   <label class="srOnly" for="range-years">Term</label><input id="range-years" type="range" class="rail" data-range="years" min="1" max="96" step="any" data-step="1" value="60" aria-label="Term · mo" style="--fill:62.10526315789474%" >
+
+   <div class="options"><button data-quick="years" value="36" aria-pressed="false">36</button><button data-quick="years" value="48" aria-pressed="false">48</button><button data-quick="years" value="60" aria-pressed="true">60</button><button data-quick="years" value="72" aria-pressed="false">72</button><button data-quick="years" value="84" aria-pressed="false">84</button></div>
+   <small>Presets in months</small>
+ </div></div>
+  <div id="warning"></div>
+  <details  id="group-deal" class="optional"><summary>Trade-in, tax & fees<b>$0.00</b></summary><div class="fields"><div class="control" id="field-tradeValue">
+   <div class="clabel"><label for="val-tradeValue">Trade-in value</label><button class="restore" data-restore="tradeValue" aria-label="Reset · Trade-in value" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-tradeValue" type="text" inputmode="decimal" autocomplete="off" data-input="tradeValue" aria-label="Trade-in value (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-tradeValue">Trade-in value</label><input id="range-tradeValue" type="range" class="rail" data-range="tradeValue" min="0" max="60000" step="any" data-step="100" value="0" aria-label="Trade-in value · USD" style="--fill:0%" >
+
+
+
+ </div><div class="control" id="field-tradePayoff">
+   <div class="clabel"><label for="val-tradePayoff">Trade-in payoff</label><button class="restore" data-restore="tradePayoff" aria-label="Reset · Trade-in payoff" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-tradePayoff" type="text" inputmode="decimal" autocomplete="off" data-input="tradePayoff" aria-label="Trade-in payoff (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-tradePayoff">Trade-in payoff</label><input id="range-tradePayoff" type="range" class="rail" data-range="tradePayoff" min="0" max="60000" step="any" data-step="100" value="0" aria-label="Trade-in payoff · USD" style="--fill:0%" >
+
+
+
+ </div><div class="control" id="field-salesTax">
+   <div class="clabel"><label for="val-salesTax">Sales tax (total)</label><button class="restore" data-restore="salesTax" aria-label="Reset · Sales tax (total)" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-salesTax" type="text" inputmode="decimal" autocomplete="off" data-input="salesTax" aria-label="Sales tax (total) (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-salesTax">Sales tax (total)</label><input id="range-salesTax" type="range" class="rail" data-range="salesTax" min="0" max="10000" step="any" data-step="100" value="0" aria-label="Sales tax (total) · USD" style="--fill:0%" >
+
+
+
+ </div><div class="control" id="field-dealerFees">
+   <div class="clabel"><label for="val-dealerFees">Dealer & title fees</label><button class="restore" data-restore="dealerFees" aria-label="Reset · Dealer & title fees" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-dealerFees" type="text" inputmode="decimal" autocomplete="off" data-input="dealerFees" aria-label="Dealer & title fees (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-dealerFees">Dealer & title fees</label><input id="range-dealerFees" type="range" class="rail" data-range="dealerFees" min="0" max="10000" step="any" data-step="100" value="0" aria-label="Dealer & title fees · USD" style="--fill:0%" >
+
+
+
+ </div><div class="control" id="field-rebate">
+   <div class="clabel"><label for="val-rebate">Cash rebate</label><button class="restore" data-restore="rebate" aria-label="Reset · Cash rebate" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-rebate" type="text" inputmode="decimal" autocomplete="off" data-input="rebate" aria-label="Cash rebate (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-rebate">Cash rebate</label><input id="range-rebate" type="range" class="rail" data-range="rebate" min="0" max="10000" step="any" data-step="100" value="0" aria-label="Cash rebate · USD" style="--fill:0%" >
+
+
+
+ </div><p class="note">Use the dollar amounts on your quote. Tax and fees are financed once. Exclude them from vehicle price and yearly costs. Enter any rebate only once.</p></div></details>
+  <details  id="group-costs" class="optional"><summary>Monthly costs<b>$0.00</b></summary><div class="fields"><div class="control" id="field-taxes">
+   <div class="clabel"><label for="val-taxes">Annual Registration / Fees</label><button class="restore" data-restore="taxes" aria-label="Reset · Annual Registration / Fees" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-taxes" type="text" inputmode="decimal" autocomplete="off" data-input="taxes" aria-label="Annual Registration / Fees (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-taxes">Annual Registration / Fees</label><input id="range-taxes" type="range" class="rail" data-range="taxes" min="0" max="5000" step="any" data-step="50" value="0" aria-label="Annual Registration / Fees · USD" style="--fill:0%" >
+
+
+
+ </div><div class="control" id="field-insurance">
+   <div class="clabel"><label for="val-insurance">Annual Insurance</label><button class="restore" data-restore="insurance" aria-label="Reset · Annual Insurance" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-insurance" type="text" inputmode="decimal" autocomplete="off" data-input="insurance" aria-label="Annual Insurance (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-insurance">Annual Insurance</label><input id="range-insurance" type="range" class="rail" data-range="insurance" min="0" max="10000" step="any" data-step="100" value="0" aria-label="Annual Insurance · USD" style="--fill:0%" >
+
+
+
+ </div><div class="control" id="field-hoa">
+   <div class="clabel"><label for="val-hoa">Monthly Warranty / Add Ons</label><button class="restore" data-restore="hoa" aria-label="Reset · Monthly Warranty / Add Ons" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-hoa" type="text" inputmode="decimal" autocomplete="off" data-input="hoa" aria-label="Monthly Warranty / Add Ons (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-hoa">Monthly Warranty / Add Ons</label><input id="range-hoa" type="range" class="rail" data-range="hoa" min="0" max="1000" step="any" data-step="25" value="0" aria-label="Monthly Warranty / Add Ons · USD" style="--fill:0%" >
+
+
+
+ </div><p class="note">Registration and insurance are annual. Add-ons are monthly.</p></div></details>
+  <details  id="group-extra" class="optional"><summary>Extra payment<b>$0.00</b></summary><div class="fields"><div class="control" id="field-extraPayment">
+   <div class="clabel"><label for="val-extraPayment">Extra Monthly Payment</label><button class="restore" data-restore="extraPayment" aria-label="Reset · Extra Monthly Payment" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-extraPayment" type="text" inputmode="decimal" autocomplete="off" data-input="extraPayment" aria-label="Extra Monthly Payment (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-extraPayment">Extra Monthly Payment</label><input id="range-extraPayment" type="range" class="rail" data-range="extraPayment" min="0" max="5000" step="any" data-step="25" value="0" aria-label="Extra Monthly Payment · USD" style="--fill:0%" >
+
+
+
+ </div><p class="note">Optional monthly principal. Estimated interest saved · $0.00</p></div></details>
+  <details  id="group-budget" class="optional"><summary>Can I afford it?<b>Optional</b></summary><div class="fields"><div class="control" id="field-grossIncome">
+   <div class="clabel"><label for="val-grossIncome">Gross Annual Income</label><button class="restore" data-restore="grossIncome" aria-label="Reset · Gross Annual Income" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-grossIncome" type="text" inputmode="decimal" autocomplete="off" data-input="grossIncome" aria-label="Gross Annual Income (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-grossIncome">Gross Annual Income</label><input id="range-grossIncome" type="range" class="rail" data-range="grossIncome" min="0" max="500000" step="any" data-step="1000" value="0" aria-label="Gross Annual Income · USD" style="--fill:0%" >
+
+
+
+ </div><div class="control" id="field-monthlyDebt">
+   <div class="clabel"><label for="val-monthlyDebt">Other Monthly Debt</label><button class="restore" data-restore="monthlyDebt" aria-label="Reset · Other Monthly Debt" title="Reset"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg></button></div>
+   <div class="numberline"><span>$</span><input id="val-monthlyDebt" type="text" inputmode="decimal" autocomplete="off" data-input="monthlyDebt" aria-label="Other Monthly Debt (USD)" value="0">
+   </div>
+   <label class="srOnly" for="range-monthlyDebt">Other Monthly Debt</label><input id="range-monthlyDebt" type="range" class="rail" data-range="monthlyDebt" min="0" max="20000" step="any" data-step="50" value="0" aria-label="Other Monthly Debt · USD" style="--fill:0%" >
+
+
+
+ </div><p class="note">Enter annual income above zero to see affordability.</p></div></details>
+ <section class="termGrid"><h2>Compare loan terms</h2>
+ <p class="note">$33,000.00 · 7.25% · Choose a term to update your loan. These payments exclude recurring expenses and extra principal.</p>
+ <table><thead><tr><th>Term</th><th>Per month</th><th>Total interest</th></tr></thead><tbody><tr class=""><th scope="row"><button data-quick="years" value="36" aria-pressed="false">36 mo</button></th><td>$1,022.72</td><td>$3,817.94</td></tr><tr class=""><th scope="row"><button data-quick="years" value="48" aria-pressed="false">48 mo</button></th><td>$794.06</td><td>$5,114.85</td></tr><tr class="chosen"><th scope="row"><button data-quick="years" value="60" aria-pressed="true">60 mo</button></th><td>$657.34</td><td>$6,440.34</td></tr><tr class=""><th scope="row"><button data-quick="years" value="72" aria-pressed="false">72 mo</button></th><td>$566.59</td><td>$7,794.27</td></tr><tr class=""><th scope="row"><button data-quick="years" value="84" aria-pressed="false">84 mo</button></th><td>$502.10</td><td>$9,176.49</td></tr></tbody></table></section>
+ </section>
+      <aside class="results">
+        <section class="card payment" id="answer"><small>Required per month</small><div class="amount">$657</div>
+ <div class="detailSum">Includes monthly costs · $0.00</div>
+ <div class="paylines"><div><span>Principal and Interest</span><b>$657.34</b></div><div><strong>Planned total</strong><b>$657.34</b></div></div>
+ <button class="primary-btn compareNow" data-compare>Compare offers <span>→</span></button>
+ </section>
+        <div class="focusResult"><small>Amount financed</small><strong>$33,000.00</strong><span>Principal + interest · $39,440.34</span></div>
+        <div class="metrics">
+          <div class="card metric"><span class="icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M6 17l1.5-6h9L18 17"/><path d="M8 17v2M16 17v2M8 13h8"/></svg></span><small>Net trade value</small><strong>$0</strong></div>
+          <div class="card metric"><span class="icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a7 7 0 0 1 7-5h4a5 5 0 0 1 5 5v3a5 5 0 0 1-5 5H8l-2 3v-4a6 6 0 0 1-3-5v-1"/><path d="M16 10h.01"/></svg></span><small>Interest Saved</small><strong>$0</strong></div>
+          <div class="card metric"><span class="icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-7"/></svg></span><small>Total Interest</small><strong>$6,440</strong></div>
+          <div class="card metric"><span class="icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg></span><small>Final Payment</small><strong>5y 0m</strong></div>
+          <div class="card metric"><span class="icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-5"/></svg></span><small>Debt Ratio</small><strong>—</strong></div>
+          <div class="card metric"><span class="icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><small>No Extra Payoff</small><strong>5y 0m</strong></div>
+        </div>
+        <div hidden data-ad-slot="sidebar"></div><div class="card smart-summary pending">
+    <div class="summary-main">
+      <div><small>Smart summary</small><p>Required payment · $657. Enter annual income above zero to see affordability.</p><em>Educational guide only. Not a loan approval or lender quote.</em></div>
+
+    </div>
+    <details class="tips"><summary>Explore lower payments</summary><p class="note">Try a change to loan A. Values show the new required monthly payment.</p><button class="idea" data-idea="downPayment" value="6900"><span>Down +5 points</span><b>$619.49 →</b></button><button class="idea" data-idea="rate" value="6.75"><span>Rate −0.50 pts</span><b>$649.55 →</b></button><button class="idea" data-idea="price" value="36100"><span>Price −5%</span><b>$619.49 →</b></button></details>
+
+ <details class="tips"><summary>How the score works</summary><p class="note">Our estimate starts at 100 and deducts points for payments over 28% of gross income, total debts over 36%, smaller home down payments and higher lifetime interest. It is not a credit score or lender decision.</p></details>
+    <p class="share-note">Shared links include trade-in value, outstanding payoff, tax, fees and rebate.</p>
+    <p class="share-note">The link includes loan terms and the current view, including both offers in Compare. Income and other debt stay private.</p>
+    <details class="share-note"><summary>Preview shared values</summary>
+      <p style="overflow-wrap:anywhere">Car Loan · Charts · EN</p>
+      <p>Vehicle Price · $38000<br>Down Payment · $5000<br>Interest Rate · 7.25 %<br>Loan Term · 5 years<br>Annual Registration / Fees · $0<br>Annual Insurance · $0<br>Monthly Warranty / Add Ons · $0<br>Extra Monthly Payment · $0<br>Trade-in value · $0<br>Trade-in payoff · $0<br>Sales tax (total) · $0<br>Dealer & title fees · $0<br>Cash rebate · $0</p>
+    </details>
+    <button data-native class="primary-btn share-btn">Share estimate</button>
+    <button class="secondary-btn share-btn" id="shareBtn" type="button">Copy calculation link</button>
+  </div>
+        <div class="reportOptions">
+  <label for="standardFormat">Report format</label>
+  <select id="standardFormat">
+    <option value="summary">One-page summary</option>
+    <option value="details">Detailed analysis</option>
+    <option value="full">Full monthly schedule</option>
+  </select>
+  <div class="actions"><button id="pdfBtn" class="primary-btn">Print / save PDF</button>
+   <button id="csvBtn" class="secondary-btn">Monthly CSV</button>
+  </div>
+  <small>Review the report before sharing. Detailed analysis may include affordability ratios.</small>
+ </div>
+      </aside>
+    </div>
+
+
+    <div class="dock"><button data-details aria-haspopup="dialog"><span>Required per month<strong id="liveDue">$657.34</strong></span><span>Details ↑</span></button></div>
+ <dialog id="paymentSheet" aria-labelledby="sheetTitle"><form method="dialog"><button class="secondary-btn" aria-label="Close">✕</button></form>
+ <h2 id="sheetTitle">Required per month</h2><strong>$657.34</strong><div class="paylines"><div><span>Principal and Interest</span><b>$657.34</b></div><div><strong>Planned total</strong><b>$657.34</b></div></div>
+ <button class="primary-btn compareNow" data-compare>Compare offers →</button></dialog>
+    <div hidden data-ad-slot="after-results"></div>
+    <div class="tabs"><button class="tab active" aria-pressed="true" data-tab="charts">Charts</button><button class="tab " aria-pressed="false" data-tab="breakdown">Breakdown</button><button class="tab " aria-pressed="false" data-tab="compare">Compare</button><button class="tab " aria-pressed="false" data-tab="schedule">Schedule</button></div>
+    <section id="tabContent"><div class="panel-grid"><div class="card panel"><h2>Balance over time</h2><div class="chart-wrap"><svg width="760" height="330" viewBox="0 0 760 330" role="img" aria-label="Balance over time"><defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#66e4f2" stop-opacity=".35"/><stop offset="1" stop-color="#66e4f2" stop-opacity="0"/></linearGradient></defs>
+  <line class="grid" x1="52" x2="734" y1="278" y2="278"/><text class="tick" x="10" y="283">$0</text><line class="grid" x1="52" x2="734" y1="216.3" y2="216.3"/><text class="tick" x="10" y="221.3">$8,250</text><line class="grid" x1="52" x2="734" y1="154.6" y2="154.6"/><text class="tick" x="10" y="159.6">$16,500</text><line class="grid" x1="52" x2="734" y1="92.89999999999998" y2="92.89999999999998"/><text class="tick" x="10" y="97.89999999999998">$24,750</text><line class="grid" x1="52" x2="734" y1="31.19999999999999" y2="31.19999999999999"/><text class="tick" x="10" y="36.19999999999999">$33,000</text>
+  <line class="grid" y1="26" y2="278" x1="52" x2="52"/><text class="tick" text-anchor="middle" x="52" y="316">1</text><line class="grid" y1="26" y2="278" x1="191.76949152542375" x2="191.76949152542375"/><text class="tick" text-anchor="middle" x="191.76949152542375" y="316">13</text><line class="grid" y1="26" y2="278" x1="331.5389830508475" x2="331.5389830508475"/><text class="tick" text-anchor="middle" x="331.5389830508475" y="316">25</text><line class="grid" y1="26" y2="278" x1="471.30847457627124" x2="471.30847457627124"/><text class="tick" text-anchor="middle" x="471.30847457627124" y="316">37</text><line class="grid" y1="26" y2="278" x1="611.077966101695" x2="611.077966101695"/><text class="tick" text-anchor="middle" x="611.077966101695" y="316">49</text><line class="grid" y1="26" y2="278" x1="739.2" x2="739.2"/><text class="tick" text-anchor="middle" x="739.2" y="316">60</text>
+  <line class="axis" x1="52" y1="26" x2="52" y2="278"/><line class="axis" x1="52" y1="278" x2="734" y2="278"/><polygon class="chart-area" points="52,278 52,34.62501504850877 63.64745762711864,38.07072289626893 75.29491525423728,41.53724856227598 86.94237288135594,45.02471782084851 98.58983050847458,48.533257206191564 110.23728813559322,52.062994016987744 121.88474576271187,55.614056321015795 133.5322033898305,59.18657295979736 145.17966101694915,62.78067355327158 156.8271186440678,66.39648850449805 168.47457627118644,70.0341490043881 180.1220338983051,73.6937870364651 191.76949152542375,77.3755353816525 203.41694915254237,81.0795276230921 215.06440677966103,84.80589815099037 226.71186440677965,88.5547821674947 238.3593220338983,92.32631569159875 250.00677966101696,96.12063556407756 261.6542372881356,99.93787945245265 273.30169491525425,103.77818585598666 284.9491525423729,107.64169411070867 296.59661016949156,111.5285443944696 308.2440677966102,115.43887773202835 319.89152542372887,119.37283600016809 331.5389830508475,123.33056193284455 343.1864406779661,127.31219912636428 354.83389830508474,131.3178920445948 366.4813559322034,135.34778602420633 378.12881355932205,139.40202727994466 389.77627118644074,143.48076290993643 401.4237288135593,147.5841409010261 413.07118644067805,151.71231013414518 424.7186440677966,155.86542038971442 436.36610169491524,160.04362235307772 448.0135593220339,164.2470676199697 459.66101694915255,168.47590870201572 471.30847457627124,172.73029903226586 482.95593220338986,177.01039297076125 494.6033898305085,181.31634581013503 506.2508474576272,185.64831378124669 517.8983050847457,190.00645405885047 529.5457627118644,194.39092476729815 541.1932203389831,198.80188498627598 552.8406779661017,203.23949475657685 564.4881355932204,207.7039150859066 576.135593220339,212.19530795472605 587.7830508474577,216.71383632212795 599.4305084745763,221.25966413174956 611.077966101695,225.83295631772097 622.7254237288136,230.43387881064933 634.3728813559322,235.0625985436391 646.0203389830509,239.71928345834903 657.6677966101695,244.40410251108528 669.3152542372882,249.11722567893187 680.9627118644069,253.8588239659175 692.6101694915254,258.6290694092204 704.2576271186441,263.42813508540985 715.9050847457628,268.2561951167263 727.5525423728815,273.1134246773986 739.2,278 739.2,278"/><polyline class="chart-line" points="52,34.62501504850877 63.64745762711864,38.07072289626893 75.29491525423728,41.53724856227598 86.94237288135594,45.02471782084851 98.58983050847458,48.533257206191564 110.23728813559322,52.062994016987744 121.88474576271187,55.614056321015795 133.5322033898305,59.18657295979736 145.17966101694915,62.78067355327158 156.8271186440678,66.39648850449805 168.47457627118644,70.0341490043881 180.1220338983051,73.6937870364651 191.76949152542375,77.3755353816525 203.41694915254237,81.0795276230921 215.06440677966103,84.80589815099037 226.71186440677965,88.5547821674947 238.3593220338983,92.32631569159875 250.00677966101696,96.12063556407756 261.6542372881356,99.93787945245265 273.30169491525425,103.77818585598666 284.9491525423729,107.64169411070867 296.59661016949156,111.5285443944696 308.2440677966102,115.43887773202835 319.89152542372887,119.37283600016809 331.5389830508475,123.33056193284455 343.1864406779661,127.31219912636428 354.83389830508474,131.3178920445948 366.4813559322034,135.34778602420633 378.12881355932205,139.40202727994466 389.77627118644074,143.48076290993643 401.4237288135593,147.5841409010261 413.07118644067805,151.71231013414518 424.7186440677966,155.86542038971442 436.36610169491524,160.04362235307772 448.0135593220339,164.2470676199697 459.66101694915255,168.47590870201572 471.30847457627124,172.73029903226586 482.95593220338986,177.01039297076125 494.6033898305085,181.31634581013503 506.2508474576272,185.64831378124669 517.8983050847457,190.00645405885047 529.5457627118644,194.39092476729815 541.1932203389831,198.80188498627598 552.8406779661017,203.23949475657685 564.4881355932204,207.7039150859066 576.135593220339,212.19530795472605 587.7830508474577,216.71383632212795 599.4305084745763,221.25966413174956 611.077966101695,225.83295631772097 622.7254237288136,230.43387881064933 634.3728813559322,235.0625985436391 646.0203389830509,239.71928345834903 657.6677966101695,244.40410251108528 669.3152542372882,249.11722567893187 680.9627118644069,253.8588239659175 692.6101694915254,258.6290694092204 704.2576271186441,263.42813508540985 715.9050847457628,268.2561951167263 727.5525423728815,273.1134246773986 739.2,278"/></svg></div></div><div class="card panel"><h2>Monthly payment breakdown</h2><div class="breakdown-summary"><span>Total estimated first monthly payment</span><strong>$657</strong></div><div class="donut-area"><div><div class="donut"><svg width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="Monthly payment breakdown"><circle cx="150" cy="150" r="98" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="40"/><circle class="donut-seg" cx="150" cy="150" r="78" fill="none" stroke="#66e4f2" stroke-width="40"/></svg></div><div class="donut-center"><div><strong>$657</strong><span>Total estimated first monthly payment</span></div></div></div><div class="legend"><div class="legend-row"><span class="legend-left"><span class="dot" style="background:#66e4f2"></span><span>Principal and Interest<em>100%</em></span></span><strong>$657</strong></div></div></div><p class="chart-note">The chart total matches the payment card above. Category amounts are rounded for display.</p></div></div></section>
+    </main><div hidden data-ad-slot="before-guides"></div><section class="card page seo-page toolGuide">
+ <h2>How to use your estimate</h2>
+ <p>Use this car loan calculator to estimate a monthly auto payment before visiting a dealer or comparing financing options. It helps you see how vehicle price, down payment, term, interest rate, insurance and fees affect total cost.</p>    <p class="guide-note">Example: $30,000 plus $2,000 tax and fees, less $3,000 cash and $4,000 trade credit, plus a $5,000 payoff leaves $30,000 to finance.</p>
     <section><h2>Who should use it</h2><ul><li>Car buyers comparing different vehicle prices and loan terms.</li><li>Drivers deciding whether a larger down payment makes sense.</li><li>Anyone who wants to see the total interest cost before financing a vehicle.</li></ul></section><section><h2>Inputs that matter most</h2><ul><li>Vehicle price and down payment determine the amount financed.</li><li>Interest rate and term determine the monthly principal and interest payment.</li><li>Insurance, registration fees and add ons can make the real monthly cost higher than the loan payment alone.</li></ul></section><section><h2>How to read the result</h2><ul><li>The monthly payment estimate includes financing plus optional monthly costs.</li><li>The amortization table shows each month of principal and interest.</li><li>The comparison tools help evaluate cash flow versus total cost.</li></ul></section>
-    <section class="trust-box"><h2>Calculation transparency</h2><p>For a fixed rate, P is the principal, r is the annual rate as a decimal divided by 12 and n is the number of monthly payments. At zero interest, M = P ÷ n. Otherwise, monthly principal and interest are M = P × [ r(1+r)^n / ((1+r)^n − 1) ]. Enter applicable taxes, insurance and association dues separately. Include any financed fees in the principal.</p><p>Estimates are for planning purposes only. Actual lender quotes may vary because of APR, credit score, closing costs, escrow rules, taxes, insurance, dealer fees, local regulations, loan type, and payment timing.</p></section>
+    <section class="trust-box"><h2>Calculation transparency</h2><p>For a fixed rate, P is the principal, r is the annual rate as a decimal divided by 12 and n is the number of monthly payments. At zero interest, M = P ÷ n. Otherwise, monthly principal and interest are M = P × [ r(1+r)^n / ((1+r)^n − 1) ]. Financed amount = price + sales tax + fees + old payoff − cash down − trade-in value − rebate.</p><p>Estimates are for planning purposes only. Actual lender quotes may vary because of APR, credit score, closing costs, escrow rules, taxes, insurance, dealer fees, local regulations, loan type, and payment timing.</p></section>
     <section class="faq-section"><h2>Frequently asked questions</h2><details><summary>How is a car loan payment calculated?</summary><p>The principal and interest payment uses the same fixed-rate amortization logic as other installment loans. Fees and insurance are shown as separate monthly planning costs.</p></details><details><summary>Does a longer car loan term lower the payment?</summary><p>Yes, a longer term usually lowers the monthly payment, but it can increase total interest and may keep you in debt longer.</p></details><details><summary>Should I include insurance in a car loan calculation?</summary><p>Including insurance helps estimate the real monthly cost of owning the vehicle, even though insurance is usually not part of the loan principal.</p></details></section>
     <section class="internal-links"><h2>Related calculators and guides</h2><div class="directory-grid"><a href="/amortization-calculator" data-nav="/amortization-calculator">Amortization Calculator</a><a href="/extra-payment-calculator" data-nav="/extra-payment-calculator">Extra Payment Calculator</a><a href="/" data-nav="/">Simple Loan Calculator</a><a href="/personal-loan-calculator" data-nav="/personal-loan-calculator">Personal Loan Calculator</a></div></section>
-  </main>
+</section>
+    <section class="card education calculator-directory"><h2>Explore more calculators and guides</h2><p>Find focused pages for different questions: mortgage, car loans, amortization, extra payments, PMI, affordability, APR and loan education guides.</p><div class="directory-grid"><a href="/monthly-payment-calculator" data-nav="/monthly-payment-calculator">Monthly Payment</a><a href="/mortgage-calculator" data-nav="/mortgage-calculator">Mortgage</a><a href="/car-loan-calculator" data-nav="/car-loan-calculator">Car Loan</a><a href="/amortization-calculator" data-nav="/amortization-calculator">Amortization</a><a href="/extra-payment-calculator" data-nav="/extra-payment-calculator">Extra Payments</a><a href="/affordability-calculator" data-nav="/affordability-calculator">Affordability</a><a href="/pmi-calculator" data-nav="/pmi-calculator">PMI</a><a href="/personal-loan-calculator" data-nav="/personal-loan-calculator">Personal Loan</a><a href="/student-loan-calculator" data-nav="/student-loan-calculator">Federal Student Loan</a><a href="/apr-vs-interest-rate" data-nav="/apr-vs-interest-rate">APR vs Rate</a><a href="/how-to-calculate-monthly-loan-payments" data-nav="/how-to-calculate-monthly-loan-payments">How to Calculate Payments</a><a href="/how-extra-payments-reduce-interest" data-nav="/how-extra-payments-reduce-interest">Extra Payments and Interest</a><a href="/how-amortization-works" data-nav="/how-amortization-works">How Amortization Works</a><a href="/how-interest-rates-affect-payments" data-nav="/how-interest-rates-affect-payments">Interest Rates and Payments</a><a href="/30-year-vs-15-year-mortgage" data-nav="/30-year-vs-15-year-mortgage">30 vs 15 Year Mortgage</a><a href="/what-is-pmi" data-nav="/what-is-pmi">What Is PMI</a><a href="/how-much-car-loan-can-i-afford" data-nav="/how-much-car-loan-can-i-afford">Auto budget</a><a href="/loan-term-vs-monthly-payment" data-nav="/loan-term-vs-monthly-payment">Term and payment</a><a href="/principal-vs-interest" data-nav="/principal-vs-interest">Principal and interest</a><a href="/how-to-estimate-total-loan-cost" data-nav="/how-to-estimate-total-loan-cost">Total loan cost</a><a href="/how-to-compare-loan-offers" data-nav="/how-to-compare-loan-offers">Compare Loan Offers</a></div></section>
+
+
       <footer class="footer">
         <div><strong>Check My Payments</strong><br>© 2026 Check My Payments. All rights reserved. Planning estimates only.</div>
         <div class="footer-links"><a href="/about" data-nav="/about" class="navlink ">About</a> <a href="/privacy" data-nav="/privacy" class="navlink ">Privacy</a> <a href="/terms" data-nav="/terms" class="navlink ">Terms</a> <a href="/contact" data-nav="/contact" class="navlink ">Contact</a></div><div class="footer-guides"><a href="/monthly-payment-calculator" data-nav="/monthly-payment-calculator">Monthly Payment</a><a href="/mortgage-calculator" data-nav="/mortgage-calculator">Mortgage</a><a href="/car-loan-calculator" data-nav="/car-loan-calculator">Car Loan</a><a href="/amortization-calculator" data-nav="/amortization-calculator">Amortization</a><a href="/extra-payment-calculator" data-nav="/extra-payment-calculator">Extra Payments</a><a href="/affordability-calculator" data-nav="/affordability-calculator">Affordability</a><a href="/pmi-calculator" data-nav="/pmi-calculator">PMI</a><a href="/personal-loan-calculator" data-nav="/personal-loan-calculator">Personal Loan</a><a href="/student-loan-calculator" data-nav="/student-loan-calculator">Federal Student Loan</a><a href="/apr-vs-interest-rate" data-nav="/apr-vs-interest-rate">APR vs Rate</a><a href="/how-to-calculate-monthly-loan-payments" data-nav="/how-to-calculate-monthly-loan-payments">How to Calculate Payments</a><a href="/how-extra-payments-reduce-interest" data-nav="/how-extra-payments-reduce-interest">Extra Payments and Interest</a><a href="/how-amortization-works" data-nav="/how-amortization-works">How Amortization Works</a><a href="/how-interest-rates-affect-payments" data-nav="/how-interest-rates-affect-payments">Interest Rates and Payments</a><a href="/30-year-vs-15-year-mortgage" data-nav="/30-year-vs-15-year-mortgage">30 vs 15 Year Mortgage</a><a href="/what-is-pmi" data-nav="/what-is-pmi">What Is PMI</a><a href="/how-much-car-loan-can-i-afford" data-nav="/how-much-car-loan-can-i-afford">Auto budget</a><a href="/loan-term-vs-monthly-payment" data-nav="/loan-term-vs-monthly-payment">Term and payment</a><a href="/principal-vs-interest" data-nav="/principal-vs-interest">Principal and interest</a><a href="/how-to-estimate-total-loan-cost" data-nav="/how-to-estimate-total-loan-cost">Total loan cost</a><a href="/how-to-compare-loan-offers" data-nav="/how-to-compare-loan-offers">Compare Loan Offers</a></div>
@@ -92,6 +286,7 @@
   <script defer src="/seo.js"></script>
   <script defer src="/ui.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/landing.js"></script>
   <script defer src="/start.js"></script>
 </body>
 </html>

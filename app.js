@@ -1,6 +1,6 @@
 const CONTACT_EMAIL = 'loancal@altmail.kr';
 const SITE_URL = 'https://www.checkmypayments.com';
-const APP_VERSION = '27.2.1';
+const APP_VERSION = '28.0.0';
 
 const palette = ['#66e4f2', '#a78bfa', '#fbbf24', '#34d399', '#fb7185', '#60a5fa'];
 const state = {
@@ -878,7 +878,7 @@ const seoPages = {
         [
           "How to use the estimate",
           [
-            "Test several prices, rates and terms.",
+            "Test several loan amounts, rates and terms.",
             "Compare the required payment with your income and other debts.",
             "Download a report or CSV to review the numbers later."
           ]
@@ -887,7 +887,7 @@ const seoPages = {
       "faq": [
         [
           "What is a monthly payment calculator?",
-          "It estimates the amount due each month based on loan amount, interest rate and term, plus optional planning costs."
+          "It estimates the amount due each month based on loan amount, interest rate and term. Any extra principal is shown separately."
         ],
         [
           "Why does term length matter?",
@@ -922,7 +922,7 @@ const seoPages = {
         [
           "Cómo usar el estimado",
           [
-            "Prueba varios precios, tasas y plazos.",
+            "Prueba varios montos, tasas y plazos.",
             "Compara el pago requerido con ingreso y otras deudas.",
             "Descarga un reporte o CSV para revisar luego."
           ]
@@ -931,7 +931,7 @@ const seoPages = {
       "faq": [
         [
           "¿Qué es una calculadora de pago mensual?",
-          "Estima cuánto se paga cada mes según monto, tasa y plazo, más costos opcionales de planificación."
+          "Estima cuánto se paga cada mes según monto, tasa y plazo. Los abonos extra se muestran por separado."
         ],
         [
           "¿Por qué importa el plazo?",
@@ -2115,8 +2115,14 @@ function csvNum(value) { return (Number.isFinite(value) ? value : 0).toFixed(2);
 
 function loanCalc(inputs, loanType, extraOverride = null, rateOverride = null) {
   const price = Math.max(Number(inputs.price) || 0, 0);
-  const down = Math.min(Math.max(Number(inputs.downPayment) || 0, 0), price);
-  const principal = Math.max(price - down, 0);
+  const cash = Math.max(Number(inputs.downPayment) || 0, 0);
+  const car=loanType==='car';
+  const cost=k=>car?Math.max(0,Number(inputs[k])||0):0;
+  const equity=cost('tradeValue')-cost('tradePayoff');
+  const adjustment=cost('salesTax')+cost('dealerFees')-cost('rebate')-equity;
+  const down=Math.min(cash,Math.max(0,price+adjustment));
+  const net=price-cash+adjustment;
+  const principal=Math.max(net,0),surplus=Math.max(-net,0);
   const years = Math.max(Number(inputs.years) || 0, 0.01);
   const months = Math.min(600,Math.max(Math.round(years * 12), 1));
   const rate = Math.max(rateOverride ?? (Number(inputs.rate) || 0), 0);
@@ -2128,7 +2134,7 @@ function loanCalc(inputs, loanType, extraOverride = null, rateOverride = null) {
   const originalLtv = price > 0 ? principal / price : 0;
   const includePmi = loanType === 'home' && originalLtv > 0.8;
   const monthlyPmiEstimate = includePmi ? principal * (Math.max(Number(inputs.pmiAnnualRate) || 0, 0) / 100) / 12 : 0;
-  const basePayment = monthlyRate === 0 ? principal / months : principal * monthlyRate / -Math.expm1(-months * Math.log1p(monthlyRate));
+  const basePayment = installment(principal,monthlyRate,months);
   let balance = principal;
   let totalInterest = 0;
   let totalPrincipal = 0;
@@ -2175,12 +2181,15 @@ function loanCalc(inputs, loanType, extraOverride = null, rateOverride = null) {
   const noExtraInterest = extraOverride === 0 ? totalInterest : loanCalc(inputs, loanType, 0, rate).totalInterest;
   const totalRecurring = (taxesMonthly + insuranceMonthly + hoaMonthly) * payoffMonth;
   return {
-    price, down, principal, rate, years, months, basePayment, taxesMonthly, insuranceMonthly, hoaMonthly, monthlyPmiEstimate, requiredMonthlyPayment, monthlyTotal, appliedExtra,
+    price, down, equity, adjustment, surplus, principal, rate, years, months, basePayment, taxesMonthly, insuranceMonthly, hoaMonthly, monthlyPmiEstimate, requiredMonthlyPayment, monthlyTotal, appliedExtra,
     totalInterest, totalPrincipal, totalPmi, totalFinancedCost: principal + totalInterest + totalPmi, totalPaidIncludingDownPayment: down + principal + totalInterest + totalPmi + totalRecurring,
     payoffMonth, schedule, interestSaved: Math.max(noExtraInterest - totalInterest, 0)
   };
 }
 
+function installment(principal,monthlyRate,months){
+  return monthlyRate===0?principal/months:principal*monthlyRate/-Math.expm1(-months*Math.log1p(monthlyRate));
+}
 function currentText() { return t[state.lang]; }
 function icon(name) {
   const paths = {
@@ -2425,28 +2434,33 @@ function calcPage() {
   const noExtraPayoff = formatMonths(noExtra.payoffMonth);
   const inputs = inputList(L, downPct);
   return `
-    ${modes()}
-    <main class="hero-grid">
+    ${landing()?'':modes()}
+    <main class="${landing()?'toolPage':'calcMain'}">
+    ${landing()?landingHeader():''}
+    <div class="hero-grid">
       ${editor(inputs,r)}
       <aside class="results">
         ${heroPayment(L,r)}
+        ${focusResult(r,noExtra,housingRatio,totalDebtRatio)}
         <div class="metrics">
-          ${metric('home', L.metrics.amount, money(r.principal))}
+          ${state.loanType==='car'?metric('car',tr('Net trade value','Valor neto de entrega'),money(r.equity)):metric('home', L.metrics.amount, money(r.principal))}
           ${metric('piggy', L.metrics.saved, money(r.interestSaved))}
           ${metric('chart', L.metrics.interest, money(r.totalInterest))}
           ${metric('calc', L.metrics.payoff, payoff)}
-          ${metric('shield', state.loanType === 'home' ? L.metrics.ratioHome : L.metrics.ratioCar, monthlyIncome ? `${num(state.loanType === 'home' ? housingRatio : totalDebtRatio)}%` : '—')}
-          ${metric('clock', L.metrics.noExtra, noExtraPayoff)}
+          ${simpleLoan()?'':metric('shield', state.loanType === 'home' ? L.metrics.ratioHome : L.metrics.ratioCar, monthlyIncome ? `${num(state.loanType === 'home' ? housingRatio : totalDebtRatio)}%` : '—')}
+          ${simpleLoan()?'':metric('clock', L.metrics.noExtra, noExtraPayoff)}
         </div>
         <div hidden data-ad-slot="sidebar"></div>${smartSummaryCard(L, r, noExtra, housingRatio, totalDebtRatio, downPct)}
         ${reportOptions()}
       </aside>
-    </main>
+    </div>
+
+    ${state.route==='/amortization-calculator'?`<button class="primary-btn scheduleJump" data-schedule>${L.scheduleTitle} ↓</button>`:''}
     ${dock(r.requiredMonthlyPayment,r.appliedExtra,payRows(L,r))}
     <div hidden data-ad-slot="after-results"></div>
     ${tabs(L)}
     <section id="tabContent">${tabContent(L, r, noExtra, rateUp, housingRatio, totalDebtRatio)}</section>
-    <div hidden data-ad-slot="before-guides"></div>${education(L)}
+    </main><div hidden data-ad-slot="before-guides"></div>${landing()?toolGuide():education(L)}
     ${calculatorDirectory()}
 
   `;
@@ -2467,11 +2481,17 @@ function inputList(L, downPct) {
   ];
   if (!isCar) list.push({ key:'pmiAnnualRate', label:labels.pmi, suffix:'%', min:0, max:2.5, step:.05, help: downPct < 20 ? L.pmiNeeded : L.noPmi });
   list.push({ key:'grossIncome', label:labels.income, prefix:'$', min:0, max:500000, step:1000 }, { key:'monthlyDebt', label:labels.debt, prefix:'$', min:0, max:20000, step:50 });
+  if(isCar)list.push(...autoFields());
+  if(simpleLoan()){
+    list[0].label=tr('Loan amount','Monto del préstamo');list[0].step=100;list[0].max=100000;
+    return list.filter(i=>['price','rate','years','extraPayment'].includes(i.key));
+  }
   return list;
 }
 function metric(i, label, value) { return `<div class="card metric"><span class="icon">${icon(i)}</span><small>${label}</small><strong>${value}</strong></div>`; }
 function tabs(L) { return `<div class="tabs">${['charts','breakdown','compare','schedule'].map(k => `<button class="tab ${state.activeTab === k ? 'active' : ''}" aria-pressed="${state.activeTab===k}" data-tab="${k}">${L.tabs[k]}</button>`).join('')}</div>`; }
 function tabContent(L, r, noExtra, rateUp, housingRatio, totalDebtRatio) {
+  if(simpleLoan()&&state.activeTab==='breakdown')return `<div class="card panel"><div class="stat-grid">${bigStat(L.metrics.amount,money2(r.principal))}${bigStat(L.metrics.interest,money2(r.totalInterest))}${bigStat(tr('Total repayment','Total a pagar'),money2(r.totalFinancedCost))}</div></div>`;
   if (state.activeTab === 'breakdown') return `<div class="card panel"><div class="stat-grid">${bigStat(L.bigStats.pi, money(r.basePayment))}${bigStat(state.loanType === 'home' ? L.bigStats.ti : L.bigStats.fi, money(r.taxesMonthly + r.insuranceMonthly))}${bigStat(L.bigStats.totalPaid, money(r.totalPaidIncludingDownPayment))}</div></div>`;
   if (state.activeTab === 'compare') return comparisonPanel(L, r, noExtra, rateUp, housingRatio, totalDebtRatio);
   if (state.activeTab === 'schedule') return annualSchedule(L,r);
@@ -2480,6 +2500,7 @@ function tabContent(L, r, noExtra, rateUp, housingRatio, totalDebtRatio) {
 function bigStat(label, value) { return `<div class="big-stat"><small>${label}</small><strong>${value}</strong></div>`; }
 
 function comparisonPanel(L, r, noExtra, rateUp, housingRatio, totalDebtRatio) {
+  if(simpleLoan())return manualLoanComparisonPanel();
   const shortYears = state.loanType === 'home'
     ? Math.min(Math.max(15, 1), Math.max(Number(state.inputs.years) || 30, 1))
     : Math.max(1, Math.min((Number(state.inputs.years) || 5) - 1, Number(state.inputs.years) || 5));
@@ -2556,7 +2577,7 @@ function manualLoanComparisonPanel() {
    ${explainOffers(a,b)}
    <h2>${tr('Edit loan B','Editar préstamo B')}</h2>
    <div class="compare-input-grid">${f.map(x=>compareInput(x.key,x.label,x.prefix,x.suffix)).join('')}</div>
-   ${validation(state.compareB)}
+   ${validation(state.compareB)}${state.loanType==='car'?dealWarning(b):''}
    <div class="ab-winner-grid">${offerRows(a,b).filter(v=>['cost','months'].includes(v[3])&&v[0]!==tr('Planned monthly','Cuota prevista')).map(([label,x,y,kind])=>{
      const months=kind==='months';
      const delta=months?x-y:(Math.round(x*100)-Math.round(y*100))/100;
@@ -2569,7 +2590,7 @@ function manualLoanComparisonPanel() {
 function normalizeCompareB() {
   const base = { ...state.inputs, ...state.compareB };
   base.price = Math.max(Number(base.price) || 0, 0);
-  base.downPayment = Math.min(Math.max(Number(base.downPayment) || 0, 0), base.price);
+  base.downPayment = Math.max(Number(base.downPayment) || 0, 0);
   ['rate','years','taxes','insurance','hoa','extraPayment','pmiAnnualRate','grossIncome','monthlyDebt'].forEach(k => { base[k] = Math.max(Number(base[k]) || 0, 0); });
   if (base.years <= 0) base.years = 1;
 
@@ -2662,7 +2683,7 @@ function smartSummaryText(L, r, noExtra, housingRatio, totalDebtRatio, downPct) 
 
 function smartSummaryCard(L, r, noExtra, housingRatio, totalDebtRatio, downPct) {
   const score = comfortScore(r, housingRatio, totalDebtRatio, downPct);
-  const text = smartSummaryText(L, r, noExtra, housingRatio, totalDebtRatio, downPct);
+  const text = simpleLoan()?tr('Fixed-rate estimate before fees. Total interest','Estimado a tasa fija sin comisiones. Interés total')+' · '+money2(r.totalInterest):smartSummaryText(L, r, noExtra, housingRatio, totalDebtRatio, downPct);
   const title = state.lang === 'es' ? 'Resumen inteligente' : 'Smart summary';
   const scoreLabel = state.lang === 'es' ? 'Puntaje de comodidad' : 'Comfort score';
   const scoreNote = state.lang === 'es' ? 'Más alto es mejor' : 'Higher is better';
@@ -2677,10 +2698,11 @@ function smartSummaryCard(L, r, noExtra, housingRatio, totalDebtRatio, downPct) 
         <em>${scoreNote}</em>
       </div>`}
     </div>
-    ${tryIdeas(r)}
+    ${simpleLoan()?'':tryIdeas(r)}
+    ${state.loanType==='car'?`<p class="share-note">${tr('Shared links include trade-in value, outstanding payoff, tax, fees and rebate.','El enlace incluye el valor del auto entregado, saldo por cancelar, impuesto, cargos y reembolso.')}</p>`:''}
     <p class="share-note">${state.lang==='es'?'El enlace comparte las condiciones del préstamo y la vista actual. Al comparar incluye ambas ofertas. Excluye ingresos y otras deudas.':'The link includes loan terms and the current view, including both offers in Compare. Income and other debt stay private.'}</p>
     <details class="share-note"><summary>${tr("Preview shared values","Ver datos del enlace")}</summary>
-      <p style="overflow-wrap:anywhere">${state.loanType==='home'?L.homeLoan:L.carLoan} · ${L.tabs[state.activeTab]} · ${state.lang.toUpperCase()}</p>
+      <p style="overflow-wrap:anywhere">${loanName(L)} · ${L.tabs[state.activeTab]} · ${state.lang.toUpperCase()}</p>
       <p>${inputList(L,downPct).filter(f=>shareFields.includes(f.key)).map(f=>{
         const fmt=v=>(f.prefix||'')+v[f.key]+(f.suffix?' '+f.suffix:'');
         return f.label+' · '+(state.activeTab==='compare'?'A '+fmt(state.inputs)+' / B '+fmt(state.compareB):fmt(state.inputs));
@@ -2692,21 +2714,24 @@ function smartSummaryCard(L, r, noExtra, housingRatio, totalDebtRatio, downPct) 
 }
 
 function validation(v) {
-  if(v.downPayment<=v.price) return '';
+  if(state.loanType==='car'||v.downPayment<=v.price) return '';
   return `<p class="input-warning" role="alert">${state.lang==='es'?'La inicial excede el precio. El estimado supone una compra al contado. Corrige los valores.':'Down payment exceeds the price. The estimate assumes a cash purchase. Check both values.'}</p>`;
 }
-const shareFields=['price','downPayment','rate','years','taxes','insurance','hoa','extraPayment','pmiAnnualRate'];
+const shareFields=['tradeValue','tradePayoff','dealerFees','salesTax','rebate','price','downPayment','rate','years','taxes','insurance','hoa','extraPayment','pmiAnnualRate'];
+function sharedKeys(){
+ return inputList(currentText(),0).map(f=>f.key).filter(k=>shareFields.includes(k));
+}
 function buildShareUrl() {
   const params = new URLSearchParams();
   params.set('type', state.loanType);
   params.set('lang', state.lang);
   params.set('tab',state.activeTab);
-  for(const k of shareFields) {
+  for(const k of sharedKeys()) {
     if(state.loanType==='car'&&k==='pmiAnnualRate')continue;
     params.set(k,state.inputs[k]);
     if(state.activeTab==='compare') params.set('b_'+k,state.compareB[k]);
   }
-  return `${location.origin}${localized("/")}#calc=${params}`;
+  return `${location.origin}${localized(state.route)}#calc=${params}`;
 }
 async function copyShareLink() {
   const url=buildShareUrl();
@@ -2717,15 +2742,17 @@ async function copyShareLink() {
 }
 function applyUrlParams() {
   const params=new URLSearchParams(location.hash.startsWith('#calc=')?location.hash.slice(6):location.search);
-  if(!params.has('type') && !params.has('price') && !params.has('tab'))return;
-  setMode(params.get('type')==='car'?'car':'home',false);
+  const hasParams=params.has('type')||params.has('price')||params.has('tab');
+  loadRoute(logical(location.pathname),hasParams);
+  if(!hasParams||(!landing()&&state.route!=='/'))return;
+  if(!landing())setMode(params.get('type')==='car'?'car':'home',false);
   const lang=params.get('lang');
   if(['es','en'].includes(lang)&&lang!==state.lang&&logical(location.pathname)==='/'){
     state.lang=lang;
     history.replaceState({},'',localized('/')+location.search+location.hash);
   }
   state.activeTab=['breakdown','charts','compare','schedule'].includes(params.get('tab'))?params.get('tab'):'charts';
-  for(const k of shareFields){
+  for(const k of sharedKeys()){
     if(params.has(k)) state.inputs[k]=loanValue(k,params.get(k));
     if(params.has('b_'+k)) state.compareB[k]=loanValue(k,params.get('b_'+k));
   }
@@ -2773,7 +2800,8 @@ function donutChart(L, r) {
   // The donut is based on the exact first-month payment components.
   // Center total uses r.monthlyTotal, the same value shown in the main payment card.
   let cumulative = -90;
-  const segs = items.map((it, idx) => {
+  // A single SVG arc with coincident endpoints is invisible.
+  const segs = items.length===1?`<circle class="donut-seg" cx="150" cy="150" r="78" fill="none" stroke="${palette[0]}" stroke-width="40"/>`:items.map((it, idx) => {
     const angle = Math.max((it.value / total) * 360, 0.001);
     const start = cumulative;
     const end = cumulative + angle;
@@ -2800,7 +2828,7 @@ function polar(cx, cy, r, angle) { const rad = (angle - 90) * Math.PI / 180; ret
 
 function scheduleTable(L, r, full = false) {
   const rows = full ? r.schedule : r.schedule.slice(0, 24);
-  return `<div class="card panel"><h2>${L.scheduleTitle}</h2><p class="copy">${state.loanType==='car'?tr('Includes monthly vehicle costs.','Incluye los gastos mensuales del auto.'):L.scheduleSub}</p><div class="table-wrap"><table><thead><tr>${[...L.table.slice(0,-1).filter(h=>state.loanType==='home'||!h.includes('PMI')),tr("Recurring costs","Gastos recurrentes"),...L.table.slice(-1)].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr><td>${row.month}</td><td>${row.year}</td><td>${money2(row.startBalance)}</td><td>${money2(row.totalPayment)}</td><td>${money2(row.principalPaid)}</td><td>${money2(row.interestPaid)}</td>${state.loanType==='home'?`<td>${money2(row.pmiPaid)}</td>`:''}<td>${money2(r.taxesMonthly+r.insuranceMonthly+r.hoaMonthly)}</td><td>${money2(row.endingBalance)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="card panel"><h2>${L.scheduleTitle}</h2><p class="copy">${simpleLoan()?reportDisclaimer():state.loanType==='car'?tr('Includes monthly vehicle costs.','Incluye los gastos mensuales del auto.'):L.scheduleSub}</p><div class="table-wrap"><table><thead><tr>${[...L.table.slice(0,-1).filter(h=>state.loanType==='home'||!h.includes('PMI')),tr("Recurring costs","Gastos recurrentes"),...L.table.slice(-1)].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr><td>${row.month}</td><td>${row.year}</td><td>${money2(row.startBalance)}</td><td>${money2(row.totalPayment)}</td><td>${money2(row.principalPaid)}</td><td>${money2(row.interestPaid)}</td>${state.loanType==='home'?`<td>${money2(row.pmiPaid)}</td>`:''}<td>${money2(r.taxesMonthly+r.insuranceMonthly+r.hoaMonthly)}</td><td>${money2(row.endingBalance)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function education(L) { const faqs = homeFaq(); return `<section class="card education"><h2>${L.eduTitle}</h2><ul>${L.edu.map(x=>`<li>${x}</li>`).join('')}</ul><h2>${L.factorsTitle}</h2><ul>${L.factors.map(x=>`<li>${x}</li>`).join('')}</ul><h2>${L.formulaTitle}</h2><p>${L.formulaText}</p><p><strong>${L.disclaimer}</strong></p>${visibleFaq(faqs)}</section>`; }
 function homeFaq() { return state.lang === 'es' ? [["¿Cómo se calcula el pago mensual?","El pago de principal e interés usa la fórmula estándar de amortización fija. Costos como impuestos, seguro, PMI y HOA se agregan como estimados separados."],["¿Los resultados son una cotización?","No. Los resultados son estimados educativos y no sustituyen una cotización de un prestamista."],["¿Puedo compartir mi cálculo?","Sí. Puedes copiar un enlace del cálculo, descargar CSV o generar un reporte PDF."]] : [["How is the monthly payment calculated?","The principal and interest payment uses the standard fixed-rate amortization formula. Costs such as taxes, insurance, PMI and HOA are added as separate estimates."],["Are the results a lender quote?","No. Results are educational estimates and do not replace a lender quote."],["Can I share my calculation?","Yes. You can copy a calculation link, download CSV or generate a PDF report."]]; }
@@ -2890,9 +2918,12 @@ function guideNote(path){
   let note;
   if(path.includes('pmi'))note=tr('The example uses the original loan amount times the annual PMI percentage divided by 12. It stops charging PMI once the opening monthly balance is at or below 80% of the original price. Confirm cancellation with your servicer.','El ejemplo multiplica el monto inicial del préstamo por la tasa anual del PMI y divide entre 12. Deja de sumarlo cuando el saldo al comenzar el mes es el 80 % del precio original o menos. Confirma la cancelación con tu administrador.');
   if(path.includes('afford'))note=tr('Divide your required monthly payment plus other monthly debts by gross monthly income. For example, $1,000 divided by $5,000 is 20%. Treat the score as a planning guide.','Divide la cuota obligatoria más otras deudas mensuales entre el ingreso bruto mensual. Por ejemplo, $1,000 entre $5,000 equivale al 20 %. La puntuación solo sirve de orientación.');
-  if(path.includes('personal-loan'))note=tr('This opens the home loan form as a fixed-rate example. Use the price field for the loan amount. Keep the down payment, housing costs and PMI at zero.','Se abre el formulario de vivienda como ejemplo a tasa fija. Usa el campo de precio para el monto del préstamo. Deja la inicial, los gastos de vivienda y el PMI en cero.');
+  if(path.includes('personal-loan'))note=tr('For example, a $10,000 loan over 36 months at 9% costs about $318 per month. Fees may reduce your net proceeds.','Por ejemplo, $10,000 a 36 meses al 9% cuestan cerca de $318 al mes. Las comisiones pueden reducir el desembolso neto.');
+  if(path==='/monthly-payment-calculator')note=tr('A $12,000 balance at 6% over 36 months gives a $365.06 payment before fees.','Un saldo de $12,000 al 6% a 36 meses da una cuota de $365.06 antes de cargos.');
+  if(path==='/car-loan-calculator')note=tr('Example: $30,000 plus $2,000 tax and fees, less $3,000 cash and $4,000 trade credit, plus a $5,000 payoff leaves $30,000 to finance.','Ejemplo: $30,000 más $2,000 de impuestos y cargos, menos $3,000 de inicial y $4,000 por el auto entregado, más $5,000 pendientes dejan $30,000 por financiar.');
+
   if(path.includes('30-year'))note=tr('Both examples start at 6.75% so you can see the effect of the term alone. Replace the sample rates with your quotes.','Ambos ejemplos empiezan al 6.75 % para aislar el efecto del plazo. Sustituye las tasas del ejemplo por las de tus ofertas.');
-  if(path==='/extra-payment-calculator')note=tr('The second offer adds $200 a month to principal. Keep the rate and term the same to isolate the savings.','La segunda oferta agrega $200 al mes al capital. Mantén la misma tasa y el mismo plazo para aislar el ahorro.');
+  if(path==='/extra-payment-calculator')note=tr('The first offer adds $200 a month to principal. Keep the rate and term the same to isolate the savings.','La primera oferta agrega $200 al mes al capital. Mantén la misma tasa y el mismo plazo para aislar el ahorro.');
   if(path.includes('apr-vs')||path.includes('compare-loan'))note=`<a href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/">${tr('CFPB guide to mortgage interest rates and APR','Guía del CFPB sobre la tasa hipotecaria y la APR (en inglés)')}</a>`;
   if(/amortization|principal-vs|mortgage-calculator/.test(path))note=`<a href="https://www.consumerfinance.gov/ask-cfpb/how-does-paying-down-a-mortgage-work-en-1943/">${tr('How mortgage payments reduce a balance (CFPB)','Cómo se reduce el saldo de una hipoteca (CFPB, en inglés)')}</a>`;
   if(path==='/how-to-calculate-monthly-loan-payments')note=tr('For a $12,000 loan at 6% over three years, use P = 12,000, r = 0.005 and n = 36. The fixed payment is $365.06 before fees.','Para $12,000 al 6 % a tres años, usa P = 12,000, r = 0.005 y n = 36. La cuota fija es de $365.06 antes de cargos.');
@@ -2924,12 +2955,16 @@ function seoPage(path) {
     <h1>${data.heading}</h1>
     <p class="page-intro">${data.intro}</p>
     <a class="inline-cta" href="${localized(dest)}" data-nav="${dest}">${state.lang === 'es' ? 'Abrir calculadora' : 'Open calculator'}</a>
-    ${guideNote(path)}
+    ${guideSections(data,path)}
+  </main>`;
+}
+function guideSections(data,path){
+  return `    ${guideNote(path)}
     ${data.sections.map(([title, items]) => `<section><h2>${title}</h2><ul>${items.map(item => `<li>${item}</li>`).join('')}</ul></section>`).join('')}
-    <section class="trust-box"><h2>${state.lang === 'es' ? 'Transparencia de cálculo' : 'Calculation transparency'}</h2><p>${currentText().formulaText}</p><p>${currentText().disclaimer}</p></section>
+    <section class="trust-box"><h2>${state.lang === 'es' ? 'Transparencia de cálculo' : 'Calculation transparency'}</h2><p>${formulaForTool()}</p><p>${currentText().disclaimer}</p></section>
     ${visibleFaq(data.faq)}
     ${relatedLinks(data.related)}
-  </main>`;
+`;
 }
 
 
@@ -2986,22 +3021,46 @@ function printReport(L, r, housingRatio, totalDebtRatio) {
   const nextTitle = state.lang === 'es' ? 'Próximos pasos recomendados' : 'Recommended next steps';
   const scheduleTitle = state.lang === 'es' ? 'Calendario mensual de amortización' : 'Monthly amortization schedule';
   const promo = state.lang === 'es' ? `Crea tu propio reporte gratis en https://www.checkmypayments.com` : `Create your own free loan report at https://www.checkmypayments.com`;
-  return `<section class="report-cover"><div><small>${generated}</small><h1>${title}</h1><p>${state.lang === 'es' ? 'Un resumen claro para comparar pagos, interés, capacidad de pago y amortización mensual.' : 'A clear summary for comparing payments, interest, affordability, and monthly amortization.'}</p></div><div class="report-cover-box"><strong>${money(r.monthlyTotal)}</strong><span>${L.firstPayment}</span></div></section><p class="report-disclaimer">${reportDisclaimer()}</p><h2>${state.lang === 'es' ? 'Resumen inteligente' : 'Smart summary'}</h2><p class="report-smart">${smartSummaryText(L, r, loanCalc(state.inputs, state.loanType, 0), housingRatio, totalDebtRatio, r.price ? (r.down / r.price) * 100 : 0)}</p><h2>${summaryTitle}</h2><div class="report-grid">${bigStat(state.lang === 'es' ? 'Tipo' : 'Loan Type', state.loanType === 'home' ? L.homeLoan : L.carLoan)}${bigStat(L.metrics.amount, money(r.principal))}${bigStat(L.metrics.interest, money(r.totalInterest))}${bigStat(L.metrics.saved, money(r.interestSaved))}${bigStat(L.metrics.payoff, formatMonths(r.payoffMonth))}${bigStat(L.bigStats.totalPaid, money(r.totalPaidIncludingDownPayment))}</div><h2>${paymentTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Categoría' : 'Category'}</th><th>${state.lang === 'es' ? 'Monto' : 'Amount'}</th><th>%</th></tr></thead><tbody>${reportPaymentRows(L, r)}</tbody></table><h2>${state.lang === 'es' ? 'Lectura de capacidad de pago' : 'Affordability reading'}</h2><p><strong>${score.title}.</strong> ${score.message} ${state.inputs.grossIncome ? `${state.lang==='es'?'Pago / ingreso':'Payment / income'} ${num(housingRatio)}% · ${state.lang==='es'?'Deuda total':'Total debt'} ${num(totalDebtRatio)}%.` : ''}</p><h2>${scenarioTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportScenarioRows()}</tbody></table><h2>${state.lang === 'es' ? 'Comparación préstamo A vs B' : 'Loan A vs Loan B comparison'}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportManualComparisonRows()}</tbody></table><h2>${nextTitle}</h2>${reportNextSteps(score)}<h2>${scheduleTitle}</h2><table><thead><tr><th>${tr('Month','Mes')}</th><th>${tr('Starting balance','Saldo inicial')}</th><th>${tr('Payment','Pago')}</th><th>${tr('Principal','Capital')}</th><th>${tr('Interest','Interés')}</th>${state.loanType==='home'?'<th>PMI</th>':''}<th>${tr("Recurring costs","Gastos recurrentes")}</th><th>${tr('Ending balance','Saldo final')}</th></tr></thead><tbody>${rows}</tbody></table><p class="report-note"><strong>${promo}</strong><br>${SITE_URL} | ${CONTACT_EMAIL}</p>`;
+  return `<section class="report-cover"><div><small>${generated}</small><h1>${title}</h1><p>${state.lang === 'es' ? 'Un resumen claro para comparar pagos, interés, capacidad de pago y amortización mensual.' : 'A clear summary for comparing payments, interest, affordability, and monthly amortization.'}</p></div><div class="report-cover-box"><strong>${money(r.monthlyTotal)}</strong><span>${L.firstPayment}</span></div></section><p class="report-disclaimer">${reportDisclaimer()}</p><h2>${state.lang === 'es' ? 'Resumen inteligente' : 'Smart summary'}</h2><p class="report-smart">${smartSummaryText(L, r, loanCalc(state.inputs, state.loanType, 0), housingRatio, totalDebtRatio, r.price ? (r.down / r.price) * 100 : 0)}</p><h2>${summaryTitle}</h2><div class="report-grid">${bigStat(state.lang === 'es' ? 'Tipo' : 'Loan Type', loanName(L))}${bigStat(L.metrics.amount, money(r.principal))}${bigStat(L.metrics.interest, money(r.totalInterest))}${bigStat(L.metrics.saved, money(r.interestSaved))}${bigStat(L.metrics.payoff, formatMonths(r.payoffMonth))}${bigStat(L.bigStats.totalPaid, money(r.totalPaidIncludingDownPayment))}</div><h2>${paymentTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Categoría' : 'Category'}</th><th>${state.lang === 'es' ? 'Monto' : 'Amount'}</th><th>%</th></tr></thead><tbody>${reportPaymentRows(L, r)}</tbody></table><h2>${state.lang === 'es' ? 'Lectura de capacidad de pago' : 'Affordability reading'}</h2><p><strong>${score.title}.</strong> ${score.message} ${state.inputs.grossIncome ? `${state.lang==='es'?'Pago / ingreso':'Payment / income'} ${num(housingRatio)}% · ${state.lang==='es'?'Deuda total':'Total debt'} ${num(totalDebtRatio)}%.` : ''}</p><h2>${scenarioTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportScenarioRows()}</tbody></table><h2>${state.lang === 'es' ? 'Comparación préstamo A vs B' : 'Loan A vs Loan B comparison'}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportManualComparisonRows()}</tbody></table><h2>${nextTitle}</h2>${reportNextSteps(score)}<h2>${scheduleTitle}</h2><table><thead><tr><th>${tr('Month','Mes')}</th><th>${tr('Starting balance','Saldo inicial')}</th><th>${tr('Payment','Pago')}</th><th>${tr('Principal','Capital')}</th><th>${tr('Interest','Interés')}</th>${state.loanType==='home'?'<th>PMI</th>':''}<th>${tr("Recurring costs","Gastos recurrentes")}</th><th>${tr('Ending balance','Saldo final')}</th></tr></thead><tbody>${rows}</tbody></table><p class="report-note"><strong>${promo}</strong><br>${SITE_URL} | ${CONTACT_EMAIL}</p>`;
 }
 function formatMonths(m) { const L = currentText(); const y = Math.floor(m / 12); const mo = m % 12; return state.lang === 'es' ? `${y}a ${mo}m` : `${y}y ${mo}m`; }
 
+function exportStudentCsv(){
+  const r=studentLoanCalc(state.studentLoan);
+  const rows=[
+    [tr('Federal student loan estimate','Estimado de préstamo estudiantil federal')],
+    [tr('Loan amount','Monto del préstamo'),csvNum(r.principal)],
+    [tr('Annual rate (%)','Tasa anual (%)'),r.annualRate],
+    [tr('Fee withheld','Comisión retenida'),csvNum(r.estimatedFee)],
+    [tr('Interest before repayment','Intereses previos al pago'),csvNum(r.interestBeforeRepayment)],
+    [tr('Total repayment','Total a pagar'),csvNum(r.totalRepaid)],
+    [tr('Fixed monthly estimate. Excludes RAP.','Estimado mensual fijo. Excluye RAP.')],[],
+    state.lang==='es'?['Mes','Capital inicial','Cuota','Capital pagado','Interés pagado','Capital final']:
+      ['Month','Opening principal','Payment','Principal paid','Interest paid','Closing principal'],
+    ...r.schedule.map(m=>[m.month,...[m.startBalance,m.payment,m.principalPaid,m.interest,m.endingBalance].map(csvNum)])
+  ];
+  saveMonthlyCsv(rows,'student');
+}
 function exportCsv() {
   const L = currentText();
   const r = loanCalc(state.inputs, state.loanType);
   const header = state.lang === 'es' ? ['Mes','Año','Balance Inicial','Pago Total','Principal Pagado','Interés Pagado','PMI Pagado','Gastos recurrentes','Balance Final'] : ['Month','Year','Starting Balance','Total Payment','Principal Paid','Interest Paid','PMI Paid','Recurring costs','Ending Balance'];
   const summary = state.lang === 'es' ? [
-    ['Reporte Check My Payments'], ['Sitio web', SITE_URL], ['Tipo de préstamo', state.loanType === 'home' ? L.homeLoan : L.carLoan], ['Precio', csvNum(r.price)], ['Inicial', csvNum(r.down)], ['Monto del préstamo', csvNum(r.principal)], ['Tasa', String(r.rate)], ['Plazo en meses', r.months],['Cuota requerida',csvNum(r.requiredMonthlyPayment)], ['Primer pago mensual estimado', csvNum(r.monthlyTotal)], ['Interés total', csvNum(r.totalInterest)], [''], header
+    ['Reporte Check My Payments'], ['Sitio web', SITE_URL], ['Tipo de préstamo', loanName(L)], ['Precio', csvNum(r.price)], ['Inicial', csvNum(r.down)], ['Monto del préstamo', csvNum(r.principal)], ['Tasa', String(r.rate)], ['Plazo en meses', r.months],['Cuota requerida',csvNum(r.requiredMonthlyPayment)], ['Primer pago mensual estimado', csvNum(r.monthlyTotal)], ['Interés total', csvNum(r.totalInterest)], [''], header
   ] : [
-    ['Check My Payments Report'], ['Website', SITE_URL], ['Loan type', state.loanType === 'home' ? L.homeLoan : L.carLoan], ['Price', csvNum(r.price)], ['Down payment', csvNum(r.down)], ['Loan amount', csvNum(r.principal)], ['Rate', String(r.rate)], ['Term in months', r.months],['Required payment',csvNum(r.requiredMonthlyPayment)], ['Estimated first monthly payment', csvNum(r.monthlyTotal)], ['Total interest', csvNum(r.totalInterest)], [''], header
+    ['Check My Payments Report'], ['Website', SITE_URL], ['Loan type', loanName(L)], ['Price', csvNum(r.price)], ['Down payment', csvNum(r.down)], ['Loan amount', csvNum(r.principal)], ['Rate', String(r.rate)], ['Term in months', r.months],['Required payment',csvNum(r.requiredMonthlyPayment)], ['Estimated first monthly payment', csvNum(r.monthlyTotal)], ['Total interest', csvNum(r.totalInterest)], [''], header
   ];
+  if(state.loanType==='car')summary.splice(5,0,...autoFields().map(f=>[f.label,csvNum(state.inputs[f.key])]));
+  if(simpleLoan())summary.splice(3,2);
   const rows = r.schedule.map(row => [row.month, row.year, csvNum(row.startBalance), csvNum(row.totalPayment), csvNum(row.principalPaid), csvNum(row.interestPaid), csvNum(row.pmiPaid), csvNum(r.taxesMonthly+r.insuranceMonthly+r.hoaMonthly), csvNum(row.endingBalance)]);
-  const csv = '\ufeffsep=,\r\n' + [...summary, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(',')).join('\r\n');
-  downloadBlob(csv, `check-my-payments-${state.loanType}-monthly-amortization.csv`, 'text/csv;charset=utf-8;');
+  if(simpleLoan()){
+    for(const row of [header,...rows])row.splice(6,2);
+  }
+  saveMonthlyCsv([...summary,...rows],state.loanType);
+}
+function saveMonthlyCsv(rows,kind){
+  const csv = '\ufeffsep=,\r\n' + rows.map(row => row.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  downloadBlob(csv, `check-my-payments-${kind}-monthly-amortization.csv`, 'text/csv;charset=utf-8;');
 }
 function downloadBlob(content, filename, type) { const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
 function reportStyles() {
@@ -3146,7 +3205,9 @@ function loanValue(key,value) {
 function setMode(mode,show=true) {
   if(show) history.replaceState({},'',location.pathname);
   undoOffer=null;dirty=false;monthMode=mode==='car';percentMode=false;state.activeTab='charts';
+  state.inputs={};state.compareB={};
   state.loanType = mode;
+  for(const key of autoKeys)state.inputs[key]=state.compareB[key]=0;
   state.selectedSlice = 0;
   if (mode === 'home') {
     Object.assign(state.inputs, { price:450000, downPayment:90000, rate:6.75, years:30, taxes:5200, insurance:1800, hoa:0, extraPayment:0, pmiAnnualRate:.75, grossIncome:0, monthlyDebt:0 });
@@ -3162,6 +3223,7 @@ function reset() {
   history.replaceState({},'',location.pathname);
   state.activeTab='charts';
   if(state.route==='/student-loan-calculator'){state.studentLoan=studentDefaults();render();}
+  else if(landing()){prepareLanding(state.route);render();}
   else setMode(state.loanType);
 }
 function render() {

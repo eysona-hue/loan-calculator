@@ -160,3 +160,24 @@ test('public source status uses only completed checks of the deployed revision',
   run.conclusion='failure';assert.equal((await status()).ok,false);
   run.head_sha='old';assert.equal(await status(),null);
 });
+
+test('vehicle purchase credits, cash and one-time costs reconcile against independent payments',()=>{
+ const src=fs.readFileSync('app.js','utf8');
+ const calc=vm.runInNewContext(src.slice(src.indexOf('function loanCalc('),src.indexOf('function currentText('))+';loanCalc');
+ const deal={price:30000,downPayment:3000,tradeValue:4000,tradePayoff:5000,salesTax:1650,dealerFees:550,rebate:200,rate:6,years:5};
+ for(const n of [36,48,60,72,84]){
+   const r=calc({...deal,years:n/12},'car');
+   const due=150/(1-Math.pow(1.005,-n));
+   near(r.principal,30000);near(r.equity,-1000);near(r.basePayment,due);
+   near(r.totalInterest,n*due-30000);near(r.totalPrincipal,30000);
+   near(r.totalPaidIncludingDownPayment,n*due+3000);
+ }
+ const withCosts=calc({...deal,insurance:1200,taxes:240,hoa:10,rate:0},'car');
+ near(withCosts.monthlyTotal,630);near(withCosts.totalInterest,0);
+ near(calc({...deal,tradeValue:9000},'car').principal,25000);
+ near(calc({...deal,downPayment:32000},'car').principal,1000);
+ const over=calc({...deal,tradeValue:40000},'car');
+ near(over.surplus,6000);near(over.principal,0);near(over.down,0);
+ near(calc(deal,'home').principal,27000);
+ near(calc({...deal,extraPayment:99999},'car').monthlyTotal,30150);
+});

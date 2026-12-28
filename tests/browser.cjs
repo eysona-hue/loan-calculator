@@ -45,7 +45,10 @@ const fs=require('fs'),assert=require('node:assert/strict');
  const [report]=await Promise.all([p.waitForEvent('popup'),click('#pdfBtn')]);assert((await report.locator('body').innerText()).includes('$3,118.29'));await report.close();
  console.log('Home, car, A/B, share, privacy, reset, schedule, CSV and print passed');
  for(const [path,sel] of [['car-loan-calculator',f('price')],['how-to-compare-loan-offers','.winner-tile'],['amortization-calculator','#tabContent table']]){
-   await p.goto(base+'/'+path);await click('.inline-cta');assert(await at(sel).count());if(path.startsWith('car'))assert.equal(await val(sel),'38000');
+   await p.goto(base+'/'+path);
+   if(path.startsWith('how-'))await click('.inline-cta');
+   if(path.startsWith('amortization'))await click('[data-schedule]');
+   assert(await at(sel).count());if(path.startsWith('car'))assert.equal(await val(sel),'38000');
  }
  await p.goto(base+'/student-loan-calculator');
  assert.equal(await val(sf('annualRate')),'6.52');

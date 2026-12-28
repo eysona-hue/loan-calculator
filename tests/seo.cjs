@@ -40,7 +40,7 @@ const base='http://127.0.0.1:4173',publicOrigin='https://www.checkmypayments.com
     const g=JSON.parse(one('script[type="application/ld+json"]').textContent)['@graph'],entry=g[0];
     check(entry.url===url&&entry.name===title&&entry.description===desc,'page schema');
     check(enPath==='/'?g.some(x=>x['@type']==='Organization')&&g.some(x=>x['@type']==='WebSite'):entry.breadcrumb?.itemListElement.at(-1).item===url&&one('.breadcrumbs'),'breadcrumbs');
-    check((entry.about?.['@type']==='WebApplication')===['/','/student-loan-calculator'].includes(enPath),'tool schema');
+    check((entry.about?.['@type']==='WebApplication')===(enPath==='/'||enPath.endsWith('-calculator')),'tool schema');
     const faq=all('.faq-section details').map(d=>[d.querySelector('summary').textContent,d.querySelector('p').textContent]);
     check(JSON.stringify(faq)===JSON.stringify((entry.mainEntity||[]).map(q=>[q.name,q.acceptedAnswer.text])),'FAQ mismatch');
     check(all('[id]').length===new Set(all('[id]').map(e=>e.id)).size,'duplicate id');
@@ -76,7 +76,14 @@ const base='http://127.0.0.1:4173',publicOrigin='https://www.checkmypayments.com
  await live.click('.student-mode-link');assert.equal(new URL(live.url()).pathname,'/es/student-loan-calculator');
  await live.click('#langBtn');assert.equal(await live.locator('link[rel=canonical]').getAttribute('href'),publicOrigin+'/student-loan-calculator');
  for(const [guide,field,value] of [['extra-payment-calculator','extraPayment','200'],['30-year-vs-15-year-mortgage','rate','6.75'],['how-interest-rates-affect-payments','years','30']]){
-   await live.goto(base+'/es/'+guide);await live.click('.inline-cta');
+   await live.goto(base+'/es/'+guide);
+   if(guide==='extra-payment-calculator'){
+     assert.equal(await live.locator('#val-extraPayment').inputValue(),'200');
+     await live.click('[data-tab=compare]');
+     assert.equal(await live.locator('[data-compare-input=extraPayment]').inputValue(),'0');
+     continue;
+   }
+   await live.click('.inline-cta');
    assert.equal(await live.locator('[data-compare-input="'+field+'"]').inputValue(),value);
    assert.equal(new URL(live.url()).pathname,'/es');
  }

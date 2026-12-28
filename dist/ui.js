@@ -48,10 +48,10 @@ function displayValue(k){
 }
 function usdDigits(value){return Number(value).toLocaleString('en-US',{maximumFractionDigits:2})}
 function field(f){
- const k=f.key,car=state.loanType==='car',down=k==='downPayment',term=k==='years',pct=down&&percentMode;
+ const k=f.key,car=state.loanType!=='home',down=k==='downPayment',term=k==='years',pct=down&&percentMode;
  const val=displayValue(k), dollars=f.prefix==='$'&&!pct;
  const unit=pct?'%':term?(monthMode?tr('mo','meses'):tr('yr','años')):f.suffix||'';
- const choices=down?[0,5,10,20]:term?(car?[36,48,60,72,84]:[10,15,20,30]):[];
+ const choices=down?[0,5,10,20]:term?(simpleLoan()?[12,24,36,48,60]:car?[36,48,60,72,84]:[10,15,20,30]):[];
  const min=term?(monthMode?1:Math.min(1,val)):0, max=Math.max(val,pct?100:term&&monthMode?96:f.max);
  const step=pct||term?1:f.step;
  const label=term?tr('Term','Plazo'):k==='rate'?tr('Interest rate','Tasa de interés'):f.label;
@@ -68,17 +68,19 @@ function field(f){
  </div>`;
 }
 function section(key,label,amount,html){
- return `<details id="group-${key}" class="optional"><summary>${label}<b>${amount}</b></summary><div class="fields">${html}</div></details>`;
+ return `<details ${landing()?.open===key?'open':''} id="group-${key}" class="optional"><summary>${label}<b>${amount}</b></summary><div class="fields">${html}</div></details>`;
 }
 function editor(inputs,r){
  const costs=r.requiredMonthlyPayment-r.basePayment,car=state.loanType==='car';
  return `<section class="editor">
-  <div class="sectionTitle"><h1>${car?tr('Auto loan','Préstamo de auto'):tr('Home loan','Hipoteca')}</h1><span>${dirty?tr('Your estimate','Tu estimado'):tr('Example · USD','Ejemplo · USD')}</span></div>
-  <div class="fields core">${inputs.slice(0,4).map(field).join('')}</div>
+  <div class="sectionTitle">${landing()?`<h2>${tr('Loan details','Datos del préstamo')}</h2>`:`<h1>${car?tr('Auto loan','Préstamo de auto'):tr('Home loan','Hipoteca')}</h1>`}<span>${dirty?tr('Your estimate','Tu estimado'):tr('Example · USD','Ejemplo · USD')}</span></div>
+  <div class="fields core">${inputs.slice(0,simpleLoan()?3:4).map(field).join('')}</div>
   <div id="warning">${validation(state.inputs)}</div>
-  ${section('costs',tr('Monthly costs','Gastos mensuales'),money2(costs),inputs.slice(4).filter(i=>['taxes','insurance','hoa','pmiAnnualRate'].includes(i.key)).map(field).join('')+`<p class="note">${car?tr('Registration and insurance are annual. Add-ons are monthly.','Registro y seguro anuales. Extras mensuales.'):tr('Taxes and insurance are yearly. HOA is monthly. PMI is estimated until 80% loan-to-value.','Impuestos y seguro anuales. HOA mensual. PMI estimado hasta el 80% del valor.')}</p>`)}
+  ${car?dealEditor(r):''}
+  ${simpleLoan()?'':section('costs',tr('Monthly costs','Gastos mensuales'),money2(costs),inputs.filter(i=>['taxes','insurance','hoa','pmiAnnualRate'].includes(i.key)).map(field).join('')+`<p class="note">${car?tr('Registration and insurance are annual. Add-ons are monthly.','Registro y seguro anuales. Extras mensuales.'):tr('Taxes and insurance are yearly. HOA is monthly. PMI is estimated until 80% loan-to-value.','Impuestos y seguro anuales. HOA mensual. PMI estimado hasta el 80% del valor.')}</p>`)}
   ${section('extra',tr('Extra payment','Pago extra'),money2(r.appliedExtra),field(inputs.find(f=>f.key==='extraPayment'))+`<p class="note">${tr('Optional monthly principal. Estimated interest saved','Capital mensual opcional. Ahorro estimado en intereses')} · ${money2(r.interestSaved)}</p>`)}
-  ${section('budget',tr('Can I afford it?','¿Puedo pagarlo?'),tr('Optional','Opcional'),inputs.slice(-2).map(field).join('')+`<p class="note">${needsIncomeIfEmpty()}</p>`)}
+  ${simpleLoan()?'':section('budget',tr('Can I afford it?','¿Puedo pagarlo?'),tr('Optional','Opcional'),inputs.filter(i=>['grossIncome','monthlyDebt'].includes(i.key)).map(field).join('')+`<p class="note">${needsIncomeIfEmpty()}</p>`)}
+ ${car?autoTerms(r):''}
  </section>`;
 }
 function needsIncomeIfEmpty(){return state.inputs.grossIncome?tr('See your affordability summary below.','Consulta el resumen de capacidad de pago.'):needsIncome()}
@@ -88,7 +90,7 @@ function payRows(L,r){
 }
 function heroPayment(L,r){
  return `<section class="card payment" id="answer"><small>${requiredLabel()}</small><div class="amount">${money(r.requiredMonthlyPayment)}</div>
- <div class="detailSum">${tr('Includes monthly costs','Incluye gastos mensuales')} · ${money2(r.requiredMonthlyPayment-r.basePayment)}</div>
+ <div class="detailSum">${simpleLoan()?reportDisclaimer():tr('Includes monthly costs','Incluye gastos mensuales')+' · '+money2(r.requiredMonthlyPayment-r.basePayment)}</div>
  ${payRows(L,r)}
  <button class="primary-btn compareNow" data-compare>${tr('Compare offers','Comparar ofertas')} <span>→</span></button>
  </section>`;
@@ -108,10 +110,10 @@ function reconcile(node,next){
    node.replaceWith(next);return;
  }
  if(node.nodeType!==1){if(node.nodeValue!==next.nodeValue)node.nodeValue=next.nodeValue;return}
- if(node.matches('.footer,.education,.calculator-directory')&&node.isEqualNode(next))return;
+ if(node.matches('.footer,.education,.calculator-directory,.toolGuide')&&node.isEqualNode(next))return;
  const keepOpen=node.matches('details,dialog');
  for(const a of [...node.attributes])if(!next.hasAttribute(a.name)&&!(keepOpen&&a.name==='open'))node.removeAttribute(a.name);
- for(const {name,value} of next.attributes)if(node.getAttribute(name)!==value)node.setAttribute(name,value);
+ for(const {name,value} of next.attributes)if(!(keepOpen&&name==='open')&&node.getAttribute(name)!==value)node.setAttribute(name,value);
  if(node.matches('input')&&node!==document.activeElement)node.value=next.value;
  const old=[...node.childNodes],fresh=[...next.childNodes];
  for(let i=0;i<Math.max(old.length,fresh.length);i++){
@@ -267,16 +269,17 @@ document.addEventListener('click',e=>{
    signal('calculator_started');signal('calculation_completed');
    undoOffer=null;
    const n=Number(el.value);
-   if(d.quick==='years')state.inputs.years=state.loanType==='car'?n/12:n;
+   if(d.quick==='years')state.inputs.years=state.loanType!=='home'?n/12:n;
    else state.inputs.downPayment=+(state.inputs.price*n/100).toFixed(2);
    dirty=true;render();return
  }
  if(d.restore){
    undoOffer=null;
    const k=d.restore,home=state.loanType==='home';
-   state.inputs[k]=({price:home?450000:38000,downPayment:home?90000:5000,rate:home?6.75:7.25,years:home?30:5,taxes:home?5200:950,insurance:1800,pmiAnnualRate:home?.75:0})[k]??0;
+   state.inputs[k]=landing()?.inputs?.[k]??({price:home?450000:38000,downPayment:home?90000:5000,rate:home?6.75:7.25,years:home?30:5,taxes:home?5200:950,insurance:1800,pmiAnnualRate:home?.75:0})[k]??0;
    dirty=true;render();return
  }
+ if('schedule' in d){state.activeTab='schedule';render();jump('.tabs');return}
  if('details' in d){qs('#paymentSheet').showModal();return}
  if('compare' in d){signal('comparison_opened');qs('#paymentSheet')?.close();state.activeTab='compare';render();jump('.loan-ab-compare');return}
  if('copyToB' in d){copyCurrentToCompareB();return}
@@ -284,6 +287,7 @@ document.addEventListener('click',e=>{
  if(d.slice)state.selectedSlice=Number(d.slice);
  if(el.id==='csvBtn'){exportCsv();signal('csv_downloaded')}
  if(el.id==='pdfBtn')printPdf();
+ if(el.id==='studentCsvBtn'){exportStudentCsv();signal('csv_downloaded')}
  if(el.id==='studentPdfBtn')printStudentPdf();
  if(el.id==='shareBtn')copyShareLink();
 });
@@ -411,17 +415,18 @@ function reportOptions(student=false){
     <option value="full">${tr('Full monthly schedule','Calendario mensual completo')}</option>
   </select>
   <div class="actions"><button id="${student?'studentPdfBtn':'pdfBtn'}" class="primary-btn">${tr('Print / save PDF','Imprimir / PDF')}</button>
-   ${student?'':`<button id="csvBtn" class="secondary-btn">${tr('Monthly CSV','CSV mensual')}</button>`}
+   <button id="${student?'studentCsvBtn':'csvBtn'}" class="secondary-btn">${tr('Monthly CSV','CSV mensual')}</button>
   </div>
   <small>${tr('Review the report before sharing. Detailed analysis may include affordability ratios.','Revisa el reporte antes de compartirlo. El análisis puede incluir porcentajes de capacidad de pago.')}</small>
  </div>`;
 }
 function reportDisclaimer(){
+ if(simpleLoan())return tr('Fixed rate and equal monthly periods. Lender fees are excluded.','Tasa fija y períodos mensuales iguales. Se excluyen comisiones.');
  return state.loanType==='car'?tr('Planning estimate only. Confirm the rate, registration, insurance, fees and timing with your lender.','Solo para planificación. Confirma la tasa, matrícula, seguro, cargos y fechas con tu prestamista.'):tr('Planning estimate only. Confirm property taxes, insurance, fees and timing with your lender.','Solo para planificación. Confirma impuestos, seguro, cargos y fechas con tu prestamista.');
 }
 function snapshot(student,r){
  const L=currentText(),s=state.studentLoan;
- const label=student?studentLoanTypeOptions().find(([k])=>s.loanType===k)[1]:state.loanType==='home'?L.homeLoan:L.carLoan;
+ const label=student?studentLoanTypeOptions().find(([k])=>s.loanType===k)[1]:loanName(L);
  const info=student?[
   [tr('Amount borrowed','Monto solicitado'),money2(r.principal)],
   [tr('First disbursement','Primer desembolso'),s.cohort==='manual'?tr('Manual','Manual'):`Jul ${s.cohort} – Jun ${Number(s.cohort)+1}`],
@@ -432,11 +437,12 @@ function snapshot(student,r){
   [tr('Payments','Cuotas'),r.numberOfPayments],
   [tr('Total repayment','Total a pagar'),money2(r.totalRepaid)]
  ]:[
-  [tr('Price','Precio'),money2(r.price)],[L.labels.downPayment,money2(r.down)],
+  ...(simpleLoan()?[]:[[tr('Price','Precio'),money2(r.price)],[L.labels.downPayment,money2(r.down)]]),
+  ...(state.loanType==='car'?[[tr('Tax + fees − rebate − trade equity','Impuesto + cargos − reembolso − valor neto'),money2(r.adjustment)]]:[]),
   [L.metrics.amount,money2(r.principal)],[L.pi,money2(r.basePayment)],
-  [state.loanType==='car'?tr('Monthly vehicle costs','Gastos mensuales del auto'):tr('Monthly costs incl. initial PMI if applicable','Gastos mensuales con PMI inicial si aplica'),money2(r.requiredMonthlyPayment-r.basePayment)],
+  ...(simpleLoan()?[]:[[state.loanType==='car'?tr('Monthly vehicle costs','Gastos mensuales del auto'):tr('Monthly costs incl. initial PMI if applicable','Gastos mensuales con PMI inicial si aplica'),money2(r.requiredMonthlyPayment-r.basePayment)]]),
   [tr('Payments','Cuotas'),r.payoffMonth],
-  [tr('Total through payoff incl. down payment','Total hasta liquidar con inicial'),money2(r.totalPaidIncludingDownPayment)]
+  [simpleLoan()?tr('Total repayment','Total a pagar'):tr('Total through payoff incl. down payment','Total hasta liquidar con inicial'),money2(r.totalPaidIncludingDownPayment)]
  ];
  const fields=[
   [tr('Annual rate','Tasa anual'),(student?r.annualRate:r.rate)+'%'],
@@ -447,7 +453,7 @@ function snapshot(student,r){
  ];
  return `<section class="brief"><h1>${label}</h1><p>${requiredLabel()}</p><strong>${money2(r.requiredMonthlyPayment)}</strong>
  <table><tbody>${fields.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
- <p>${student?tr('One loan only. Check eligibility, annual limits and actual dates with your servicer.','Un solo préstamo. Confirma elegibilidad, límites anuales y fechas de pago.'):tr('Recurring expenses are included through payoff and can continue afterward.','Los gastos recurrentes se incluyen hasta liquidar y pueden continuar después.')}</p>
+ <p>${student?tr('One loan only. Check eligibility, annual limits and actual dates with your servicer.','Un solo préstamo. Confirma elegibilidad, límites anuales y fechas de pago.'):simpleLoan()?'':tr('Recurring expenses are included through payoff and can continue afterward.','Los gastos recurrentes se incluyen hasta liquidar y pueden continuar después.')}</p>
  ${student?`<p>${sourceStatus()}</p>`:''}
  <p>${student?(state.lang==='es'?studentLoanTextEs():studentLoanTextEn()).disclaimer:reportDisclaimer()}</p></section>`;
 }
@@ -463,8 +469,8 @@ const allowedActions=new Set(['calculator_started','calculation_completed','comp
 const actionFlags=new Set();
 function signal(action){
  if(!allowedActions.has(action)||typeof gtag!=='function')return;
- const tool=state.route==='/student-loan-calculator'?'student':state.loanType==='home'?'home':'car';
- const key=tool+action;
+ const tool=state.route==='/student-loan-calculator'?'student':state.loanType;
+ const key=state.route+tool+action;
  if(['calculator_started','calculation_completed'].includes(action)){
    if(actionFlags.has(key))return;
    actionFlags.add(key);
@@ -497,12 +503,13 @@ function announce(){
 function composeReport(student,mode,r,L,housing,debt){
  const brief=snapshot(student,r);
  if(mode==='summary')return brief;
+ if(!student&&simpleLoan())return brief+reportChart(false,r)+(mode==='full'?simpleSchedule(r):'');
  const details=student?studentReportHtml(L,r):printReport(L,r,housing,debt);
  const start=tr('<h2>Estimated monthly schedule','<h2>Calendario mensual estimado');
  const split=details.indexOf(student?start:tr('<h2>Monthly amortization schedule','<h2>Calendario mensual de amortización'));
  const analysis=split<0?details:details.slice(0,split);
  const schedule=split<0?'':details.slice(split);
  const assumption=student?`<p>${sourceStatus()}</p>`:`<p>${tr('Annual rate','Tasa anual')} ${r.rate}% · ${r.months} ${tr('months','meses')} · ${requiredLabel()} ${money2(r.requiredMonthlyPayment)}</p>`;
- return analysis+assumption+reportChart(student,r)+(mode==='full'?schedule:'');
+ return analysis+(!student&&state.loanType==='car'?dealReport():'' )+assumption+reportChart(student,r)+(mode==='full'?schedule:'');
 }
 

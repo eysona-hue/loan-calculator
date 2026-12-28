@@ -7,7 +7,7 @@ function localized(path,lang=state.lang) {
 }
 function publicPaths(){return ['/',...Object.keys(seoPages),'/about','/privacy','/terms','/contact'];}
 function pageBody(path){
-  if(path==='/')return calcPage();
+  if(path==='/'||landingTools[path])return calcPage();
   if(path==='/student-loan-calculator')return studentLoanPage();
   if(Object.hasOwn(seoPages,path))return seoPage(path);
   return page(path.slice(1));
@@ -48,7 +48,7 @@ function seoHead(path){
       {'@type':'ListItem',position:1,name:tr('Home','Inicio'),item:home},
       {'@type':'ListItem',position:2,name:label,item:url}]};
   }
-  if(path==='/'||path==='/student-loan-calculator'){
+  if(path==='/'||landingTools[path]||path==='/student-loan-calculator'){
     entry.about={'@type':'WebApplication',name:path==='/'?'Check My Payments':label,url,
       inLanguage:state.lang,applicationCategory:'FinanceApplication',operatingSystem:'Any',
       offers:{'@type':'Offer',price:0,priceCurrency:'USD'}};
