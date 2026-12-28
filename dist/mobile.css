@@ -113,3 +113,51 @@ dialog h2{font-size:20px;margin:0 0 8px}
 input[aria-invalid=true]{outline:2px solid #ffb986}
 
 #notice{pointer-events:none}
+
+/* Comparison, schedule and student tools */
+.ledger,.offers{min-width:0;width:100%;table-layout:fixed;font-size:15px;margin:14px 0;font-variant-numeric:tabular-nums}
+.ledger :is(td,th),.offers :is(td,th){padding:12px 8px;color:var(--soft);text-align:right;font-size:inherit;white-space:normal;overflow-wrap:anywhere;letter-spacing:0;text-transform:none;border-bottom:1px solid var(--line)}
+.ledger th:first-child,.offers th:first-child{text-align:left}
+.ledger th:first-child{width:14%}
+.ledger thead th,.offers thead th,.offers .less{color:var(--accent2);font-weight:750}
+.ledger tbody tr:last-child,.offers .less,.takeaway{background:var(--glow)}
+.compareTools,.jumpYear{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.compareTools button,.idea,.jumpYear select{border-radius:12px;color:var(--soft);background:var(--well);border:1px solid var(--line);font-weight:600;font-size:14px;min-height:44px;padding:8px 12px}
+.compareTools button:hover,.idea:hover{border-color:var(--accent)}
+.takeaway{font-size:16px;line-height:1.65;font-weight:650;padding:14px;border-radius:14px;color:var(--accent2)}
+.loan-ab-compare{border-top:0;margin:0 0 30px;padding:0 0 16px}
+.compare-input-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.compare-field input{min-width:0;font-size:16px}
+.year,.fullLedger,.tips{border-top:1px solid var(--line)}
+.year summary,.fullLedger summary,.tips summary{color:var(--accent2);font-size:15px;padding:15px 0;font-weight:650}
+.fullLedger .card{padding:0;border:0}
+.fullLedger tbody tr:last-child{font-weight:750;color:var(--accent)}
+.fullLedger :is(td,th):first-child{position:sticky;left:0;background:var(--surface)}
+.idea{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:8px 0;text-align:left}
+.idea b{color:var(--accent2)}
+.student-loan-page .student-inputs{padding:22px;gap:14px;align-content:start}
+.student-inputs h1{font-size:30px;letter-spacing:-.04em;line-height:1.12;margin:0}
+.student-loan-page .student-input-group{padding:16px;gap:14px}
+.student-inputs .note,.journey .paylines{margin:0}
+.student-inputs .student-select select{font-size:16px;min-height:48px}
+.journey{padding:12px 20px}
+.student-loan-page .student-results{align-content:start;gap:14px}
+.student-inputs .student-input-group h3{font-size:18px;margin:0}
+#source-status{font-weight:700;display:block;color:var(--accent2)}
+@media(max-width:720px){
+ .annual,.compare-panel{padding:12px}
+ .annual .ledger,.offers{font-size:clamp(11px,3.18vw,15px)}
+ .offers{font-size:clamp(12px,3.5vw,15px)}
+ .ledger :is(td,th),.offers :is(td,th){padding:11px 2px}
+ .compare-input-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .compareTools button{flex:auto;padding:8px;font-size:13px}
+ .student-loan-page .student-inputs{padding:14px;gap:10px}
+ .student-loan-page .student-input-group{padding:10px;gap:8px}
+ .student-inputs h1{font-size:23px}
+ .student-inputs .field label,.student-inputs .student-select .student-select-label{font-size:14px}
+ .student-inputs .student-input-group h3{font-size:16px}
+ .student-inputs .input-wrap,.student-inputs .student-select-control{margin:0}
+ .student-inputs .input-wrap input{min-width:0}
+ .student-loan-page .student-input-group .field{gap:0}
+}
+

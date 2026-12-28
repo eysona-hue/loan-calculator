@@ -1,4 +1,4 @@
-# Check My Payments v27.0.0
+# Check My Payments v27.1.0
 
 The public site is [www.checkmypayments.com](https://www.checkmypayments.com/).
 
@@ -18,7 +18,7 @@ v27.0 uses a four-field editor, optional expense and affordability groups, in-me
 2. Check the latest commit on GitHub. If `main` has changed since `21aada9`, compare the changes before replacing any files. Save a backup with **Code → Download ZIP**.
 3. In the branch menu, start from `main`, type `phase-four`, and create that branch. Verify the branch label at the top before uploading. Anyone can see a branch on a public repository. Keep passwords, tokens and customer details out of it.
 4. Extract the release ZIP on your computer. Open the extracted folder. In GitHub choose **Add file → Upload files**. Drag the contents, including the folders, into the upload area. The first level should show `package.json`, `app.js`, `api/`, `scripts/`, `tests/` and `vercel.json`. Do not upload the ZIP, a wrapper folder or the separate offline HTML demo.
-5. Choose **Commit changes** on `phase-four`. Use a message such as “Preview v27.0.0 calculator and student loan updates”. A commit saves a version. When the Vercel Git integration is enabled, that branch gets its own Preview link. Open **Vercel → Deployments** and check the branch, commit and Preview label. Verify access protection before sharing a preview link.
+5. Choose **Commit changes** on `phase-four`. Use a message such as “Preview v27.1.0 calculator and student loan updates”. A commit saves a version. When the Vercel Git integration is enabled, that branch gets its own Preview link. Open **Vercel → Deployments** and check the branch, commit and Preview label. Verify access protection before sharing a preview link.
 6. Test the preview below. Check the Federal student loan source check in GitHub Actions on the preview branch. The offline file and the local static server intentionally show no confirmed live check.
 
 ## What to test before launch
@@ -40,15 +40,15 @@ The GitHub schedule needs no extra services. The optional private webhook implem
 
 ## Publish or restore a version
 
-1. Once the preview and monitoring setup are approved, choose **Compare & pull request** on GitHub. Verify base `main` and compare `phase-four`. Review the files, create the pull request, then merge only when ready to publish. With the normal Vercel integration, that merge starts a production deployment. Check that the deployment is Ready and www shows v27.0.0. Repeat the smoke tests and confirm monitoring. No domain transfer or Google re-registration is needed.
-2. Record the working commit and optionally tag it `v27.0.0`. For the next small correction, create another branch from current `main`, such as `phase-four-0-1`. Update `APP_VERSION` in `app.js`, the package and lock file versions and release notes. Rebuild `dist` from source before committing. A version label alone does not deploy anything.
+1. Once the preview and monitoring setup are approved, choose **Compare & pull request** on GitHub. Verify base `main` and compare `phase-four`. Review the files, create the pull request, then merge only when ready to publish. With the normal Vercel integration, that merge starts a production deployment. Check that the deployment is Ready and www shows v27.1.0. Repeat the smoke tests and confirm monitoring. No domain transfer or Google re-registration is needed.
+2. Record the working commit and optionally tag it `v27.1.0`. For the next small correction, create another branch from current `main`, such as `phase-four-0-1`. Update `APP_VERSION` in `app.js`, the package and lock file versions and release notes. Rebuild `dist` from source before committing. A version label alone does not deploy anything.
 3. If the release fails, use **Instant Rollback** on the previous good production deployment in Vercel. Confirm www and verify the schedule. Revert or fix the change in GitHub too. After a rollback, Vercel pauses automatic domain assignment. Restore it by promoting the corrected deployment once tested.
 
 [GitHub uploads](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [Vercel Git integration](https://vercel.com/docs/git/vercel-for-github) · [Scheduled checks](https://vercel.com/docs/cron-jobs/manage-cron-jobs) · [Rollback](https://vercel.com/docs/instant-rollback)
 
 ## Engineering and scope
 
-Use Node.js 24. Run `npm ci`, `npm test`, `npm run build` and `npm start`. Open [the local preview](http://127.0.0.1:4173). `npm run monitor` performs a one-time public source check without sending notifications, reading storage or updating a baseline. For the optional browser suite, install Playwright and Chromium in a separate test environment and run `node tests/browser.cjs` with the static server running. Set `NODE_PATH` for an external Playwright installation and `CHROME_PATH` if using a separate Chromium binary.
+Use Node.js 24. Run `npm ci`, `npm test`, `npm run build` and `npm start`. Open [the local preview](http://127.1.0.1:4173). `npm run monitor` performs a one-time public source check without sending notifications, reading storage or updating a baseline. For the optional browser suite, install Playwright and Chromium in a separate test environment and run `node tests/browser.cjs` with the static server running. Set `NODE_PATH` for an external Playwright installation and `CHROME_PATH` if using a separate Chromium binary.
 
 The fixed-payment model estimates one Direct Loan with a single disbursement, equal monthly periods and a user-selected assumption for capitalization. Other Direct principal affects term selection only. Confirm exact day counts, allocations, eligibility, exceptions, fees on split disbursements and repayment terms with the servicer. The RAP example is an initial monthly amount for a single filer with eligible debt. It excludes joint allocation, future income changes, forgiveness and subsidy histories. It does not determine eligibility or enforce every borrowing limit.
 
