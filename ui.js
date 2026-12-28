@@ -12,8 +12,8 @@ function jump(selector){
 function switchMode(mode){
   if(state.route==='/'&&state.loanType===mode)return;
   drafts[state.loanType]={inputs:{...state.inputs},compareB:{...state.compareB},percentMode,monthMode,dirty,activeTab:state.activeTab};
-  if(location.pathname!=='/')history.pushState({},'','/');
-  else history.replaceState({},'','/');
+  if(state.route!=='/')history.pushState({},'',localized('/'));
+  else history.replaceState({},'',localized('/'));
   state.route='/';
   setMode(mode,false);
   const old=drafts[mode];
@@ -25,11 +25,11 @@ function switchMode(mode){
 }
 function navBar(L){
   return `<header class="mast">
-    <a href="/" data-nav="/" class="wordmark"><span>${icon('calc')}</span>Check My Payments</a>
+    <a href="${localized('/')}" data-nav="/" class="wordmark"><span>${icon('calc')}</span>Check My Payments</a>
     <div class="tools">
-      <button id="langBtn" aria-label="${tr('Switch to Spanish','Cambiar a inglés')}">${tr('ES','EN')}</button>
+      <a id="langBtn" href="${localized(state.route,tr('es','en'))}" hreflang="${tr('es','en')}" aria-label="${tr('Switch to Spanish','Cambiar a inglés')}">${tr('ES','EN')}</a>
       <button id="resetBtn" title="${L.reset}" aria-label="${L.reset}">${icon('refresh')}<span>${L.reset}</span></button>
-      <details id="more"><summary aria-label="${tr('Menu','Menú')}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h18M2 11h18M2 17h18"/></svg></summary>
+      <details id="more"><summary aria-label="${tr('Menu','Menú')}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h18M2 11h18M2 17h18"/></svg></summary>
       <nav>${themeChoice()}${navLink('/',L.calc)}${navLink('/student-loan-calculator',tr('Student loans','Préstamos estudiantiles'))}${navLink('/about',L.about)}${navLink('/privacy',L.privacy)}${navLink('/terms',L.terms)}${navLink('/contact',L.contact)}</nav></details>
     </div></header>`;
 }
@@ -37,8 +37,7 @@ function modes(student=false){
  const active=student?'student':state.loanType;
  return `<nav class="modes" aria-label="${tr('Loan type','Tipo de préstamo')}">${['home','car','student'].map((m,i)=>{
  const label=[tr('Home','Vivienda'),tr('Auto','Auto'),tr('Student','Estudios')][i];
- const tag=i===2?'a':'button';
- return `<${tag} ${i===2?'class="student-mode-link" href="/student-loan-calculator" data-nav="/student-loan-calculator"':'data-mode="'+m+'"'} ${active===m?'aria-current="true"':''}>${i===2?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8"/></svg>':icon(m)}${label}</${tag}>`
+ return `<a ${i===2?'class="student-mode-link" href="'+localized('/student-loan-calculator')+'" data-nav="/student-loan-calculator"':'data-mode="'+m+'" href="'+localized('/')+'#calc=type='+m+'&lang='+state.lang+'"'} ${active===m?'aria-current="true"':''}>${i===2?'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8"/></svg>':icon(m)}${label}</a>`
  }).join('')}</nav>`;
 }
 function displayValue(k){
@@ -62,7 +61,7 @@ function field(f){
    <div class="clabel"><label for="val-${k}">${label}</label><button class="restore" data-restore="${k}" aria-label="${currentText().reset} · ${label}" title="${currentText().reset}">${icon('refresh')}</button></div>
    <div class="numberline">${dollars?'<span>$</span>':''}<input id="val-${k}" type="text" inputmode="decimal" autocomplete="off" data-input="${k}" aria-label="${label} (${dollars?'USD':unit})" value="${dollars?usdDigits(val):val}">${unit?`<span>${unit}</span>`:''}
    ${toggle?`<button data-unit="${k}" aria-label="${down?tr('Change down payment unit','Cambiar unidad de inicial'):tr('Change term unit','Cambiar unidad del plazo')}" ${down&&!state.inputs.price?'disabled':''}>${down?(pct?'$':'%'):monthMode?tr('yr','años'):tr('mo','meses')}</button>`:''}</div>
-   <input type="range" class="rail" data-range="${k}" min="${min}" max="${max||1}" step="any" data-step="${step}" value="${val}" aria-label="${label} · ${dollars?'USD':unit}" style="--fill:${100*(val-min)/(max-min||1)}%" ${max<=min?'disabled':''}>
+   <label class="srOnly" for="range-${k}">${label}</label><input id="range-${k}" type="range" class="rail" data-range="${k}" min="${min}" max="${max||1}" step="any" data-step="${step}" value="${val}" aria-label="${label} · ${dollars?'USD':unit}" style="--fill:${100*(val-min)/(max-min||1)}%" ${max<=min?'disabled':''}>
    ${hint?`<small>${hint}</small>`:''}
    ${choices.length?`<div class="options">${choices.map(n=>`<button data-quick="${k}" value="${n}" aria-pressed="${down?!!state.inputs.price&&Math.abs(state.inputs.downPayment-state.inputs.price*n/100)<.005:state.inputs.years===(car?n/12:n)}">${n}${down?'%':''}</button>`).join('')}</div>`:''}
    ${car&&term?`<small>${tr('Presets in months','Opciones en meses')}</small>`:''}
@@ -125,10 +124,12 @@ function reconcile(node,next){
 let previousRoute,previousLanguage;
 function paint(body){
  const app=qs('#app'),template=document.createElement('template');
- template.innerHTML=layout(body).trim();
- if(previousRoute!==state.route||!app.firstElementChild)app.replaceChildren(template.content);
+ template.innerHTML=markup(body);
+ if(previousRoute===undefined&&app.firstElementChild?.isEqualNode(template.content.firstElementChild)){
+   // The default server-rendered view already matches.
+ }else if(previousRoute!==state.route||!app.firstElementChild)app.replaceChildren(template.content);
  else reconcile(app.firstElementChild,template.content.firstElementChild);
- if(previousRoute!==state.route||previousLanguage!==state.lang)updateSeo(state.route);
+ if(previousRoute!==undefined?(previousRoute!==state.route||previousLanguage!==state.lang):document.documentElement.lang!==state.lang)updateSeo(state.route);
  previousRoute=state.route;previousLanguage=state.lang;
  document.documentElement.lang=state.lang;
 }
@@ -253,11 +254,11 @@ document.addEventListener('click',e=>{
  if('themeSwitch' in d){setTheme(document.documentElement.dataset.theme!=='light');render();return}
  if('native' in d){nativeShare();return}
  if(el.id==='langBtn'){
-   state.lang=tr('es','en');signal('language_changed');try{localStorage.setItem('check_my_payments_lang',state.lang)}catch{}
-   render();return
+   if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+   e.preventDefault();switchLanguage();return
  }
  if(el.id==='resetBtn'){reset();announce();return}
- if(d.mode){switchMode(d.mode);return}
+ if(d.mode){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();switchMode(d.mode);return}
  if(d.unit){
    if(d.unit==='downPayment')percentMode=!percentMode;else monthMode=!monthMode;
    render();return;
@@ -468,7 +469,7 @@ function signal(action){
    if(actionFlags.has(key))return;
    actionFlags.add(key);
  }
- const page=location.origin+(Object.hasOwn(seoPages,state.route)?state.route:'/');
+ const page=location.origin+localized(publicPaths().includes(state.route)?state.route:'/');
  gtag('event',action,{calculator_type:tool,language:state.lang==='es'?'es':'en',page_location:page,page_referrer:''});
 }
 async function nativeShare(){

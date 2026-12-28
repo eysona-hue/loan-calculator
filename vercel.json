@@ -3,112 +3,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm ci --no-audit --no-fund",
-  "rewrites": [
-    {
-      "source": "/about",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/privacy",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/terms",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/contact",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/mortgage-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/car-loan-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/amortization-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/extra-payment-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/affordability-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/pmi-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/monthly-payment-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/personal-loan-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/apr-vs-interest-rate",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/how-to-calculate-monthly-loan-payments",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/how-extra-payments-reduce-interest",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/how-amortization-works",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/how-interest-rates-affect-payments",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/30-year-vs-15-year-mortgage",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/how-much-car-loan-can-i-afford",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/what-is-pmi",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/loan-term-vs-monthly-payment",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/principal-vs-interest",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/how-to-compare-loan-offers",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/how-to-estimate-total-loan-cost",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/student-loan-calculator",
-      "destination": "/index.html"
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -118,6 +12,20 @@
           "value": "strict-origin"
         }
       ]
+    }
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/calculator",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/es/calculator",
+      "destination": "/es",
+      "permanent": true
     }
   ]
 }

@@ -76,6 +76,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
   if(await p.locator('html').getAttribute('lang')!==lang)await click('#langBtn');
   for(const m of fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g)){
    const path=new URL(m[1]).pathname;
+   if((/^\/es(\/|$)/.test(path)?'es':'en')!==lang)continue;
    await p.goto(base+path);
    assert.equal(await p.locator('html').getAttribute('lang'),lang);
    assert(await at('main h1').count(),path);

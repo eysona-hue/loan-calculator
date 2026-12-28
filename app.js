@@ -1,11 +1,11 @@
 const CONTACT_EMAIL = 'loancal@altmail.kr';
 const SITE_URL = 'https://www.checkmypayments.com';
-const APP_VERSION = '27.2.0';
+const APP_VERSION = '27.2.1';
 
 const palette = ['#66e4f2', '#a78bfa', '#fbbf24', '#34d399', '#fb7185', '#60a5fa'];
 const state = {
-  lang: (()=>{try{return localStorage.getItem('check_my_payments_lang')==='es'?'es':'en'}catch{return 'en'}})(),
-  route: window.location.pathname,
+  lang: languageOf(location.pathname),
+  route: logical(location.pathname),
   loanType: 'home',
   activeTab: 'charts',
   selectedSlice: 0,
@@ -58,7 +58,6 @@ function loadMonitor(){
 const t = {
   en: {
     brandSub: 'A simple loan calculator to estimate monthly payments before you borrow', calc: 'Calculator', about: 'About', privacy: 'Privacy', terms: 'Terms', contact: 'Contact', reset: 'Reset',
-    topAd: 'Future Google AdSense banner', sideAd: 'Future Google AdSense sidebar ad', midAd: 'Future Google AdSense in-content ad',
     kicker: 'Smart calculator for home and auto loans', hero: 'Simple Loan Calculator',
     lead: 'Use Check My Payments to estimate monthly payments, compare loan terms, and understand total cost before you borrow.',
     startNote: 'Start here: enter your loan details below, then review the payment, charts, CSV, and PDF report.',
@@ -78,7 +77,7 @@ const t = {
     table: ['Month', 'Year', 'Starting Balance', 'Payment', 'Principal', 'Interest', 'PMI', 'Ending Balance'],
     eduTitle: 'How to use this calculator', edu: ['Enter the price of the home or vehicle.', 'Set your down payment in dollars.', 'Choose the loan term in years.', 'Input your expected interest rate.', 'Adjust taxes, insurance, fees, HOA, or add ons if applicable.', 'Optionally add extra monthly payments to see savings.'],
     factorsTitle: 'What affects your payment', factors: ['Loan amount is the price minus the down payment.', 'Interest rate is the cost of borrowing money.', 'Loan term controls how quickly the balance is repaid.', 'Taxes, insurance, fees, and HOA are monthly costs but do not accrue interest.', 'PMI is estimated for home loans with less than 20% down and is removed when the balance reaches about 80% of the original home value.'],
-    formulaTitle: 'How calculations work', formulaText: 'The loan payment uses the standard fixed rate amortization formula: M = P × [ r(1+r)^n / ((1+r)^n − 1) ]. Taxes, insurance, HOA, fees and add ons are added separately as monthly costs.',
+    formulaTitle: 'How calculations work', formulaText: 'For a fixed rate, P is the principal, r is the annual rate as a decimal divided by 12 and n is the number of monthly payments. At zero interest, M = P ÷ n. Otherwise, monthly principal and interest are M = P × [ r(1+r)^n / ((1+r)^n − 1) ]. Enter applicable taxes, insurance and association dues separately. Include any financed fees in the principal.',
     disclaimer: 'Estimates are for planning purposes only. Actual lender quotes may vary because of APR, credit score, closing costs, escrow rules, taxes, insurance, dealer fees, local regulations, loan type, and payment timing.',
     pageAboutTitle: 'About Check My Payments', pageAbout: 'Check My Payments is a simple bilingual loan calculator and educational tool. It helps visitors estimate monthly payments, compare scenarios, understand amortization, download a monthly schedule, and print a professional report. It is not a lender and does not offer loans.',
     pagePrivacyTitle: 'Privacy Policy', pagePrivacy: 'Check My Payments does not require an account and does not ask visitors to enter personal identifying information. Calculator inputs are processed in the browser. We use Google Analytics to count calculator use, comparisons, report requests, sharing and language changes. These events exclude your financial entries. New calculation links include loan details visible to recipients but exclude income and other monthly debts. Avoid forwarding old links containing financial information.',
@@ -87,7 +86,6 @@ const t = {
   },
   es: {
     brandSub: 'Calculadora simple para estimar pagos mensuales antes de tomar un préstamo', calc: 'Calculadora', about: 'Acerca de', privacy: 'Privacidad', terms: 'Términos', contact: 'Contacto', reset: 'Reiniciar',
-    topAd: 'Espacio futuro para anuncio superior de Google AdSense', sideAd: 'Espacio futuro para anuncio lateral de Google AdSense', midAd: 'Espacio futuro para anuncio interno de Google AdSense',
     kicker: 'Calculadora inteligente para préstamos de vivienda y autos', hero: 'Calculadora Simple de Préstamos',
     lead: 'Usa Check My Payments para estimar pagos mensuales, comparar plazos y entender el costo total antes de tomar un préstamo.',
     startNote: 'Empieza aquí: ingresa los datos de tu préstamo abajo, luego revisa el pago, las gráficas, el CSV y el reporte PDF.',
@@ -107,7 +105,7 @@ const t = {
     table: ['Mes', 'Año', 'Balance Inicial', 'Pago', 'Principal', 'Interés', 'PMI', 'Balance Final'],
     eduTitle: 'Cómo usar esta calculadora', edu: ['Ingresa el precio de la vivienda o vehículo.', 'Coloca el inicial en dólares.', 'Escoge el plazo del préstamo en años.', 'Ingresa la tasa de interés esperada.', 'Ajusta impuestos, seguro, cargos, HOA o adicionales si aplica.', 'Agrega pagos extra mensuales para ver el ahorro.'],
     factorsTitle: 'Qué afecta tu pago', factors: ['El monto del préstamo es el precio menos el inicial.', 'La tasa de interés es el costo de tomar dinero prestado.', 'El plazo determina la velocidad con que se paga el balance.', 'Impuestos, seguro, cargos y HOA son costos mensuales, pero no generan interés.', 'El PMI se estima en préstamos de vivienda con menos de 20% inicial y se elimina cuando el balance llega aproximadamente al 80% del valor original.'],
-    formulaTitle: 'Cómo funcionan los cálculos', formulaText: 'El pago del préstamo usa la fórmula estándar de amortización a tasa fija: M = P × [ r(1+r)^n / ((1+r)^n − 1) ]. Impuestos, seguro, HOA, cargos y adicionales se suman aparte como costos mensuales.',
+    formulaTitle: 'Cómo funcionan los cálculos', formulaText: 'Para una tasa fija, P es el capital, r es la tasa anual en decimal dividida entre 12 y n es el número de pagos mensuales. Sin interés, M = P ÷ n. Con interés, el pago mensual de capital e interés es M = P × [ r(1+r)^n / ((1+r)^n − 1) ]. Ingresa por separado impuestos, seguros y cuotas de asociación. Incluye en el capital los cargos financiados.',
     disclaimer: 'Los estimados son solo para planificación. Las ofertas reales de prestamistas pueden variar por APR, crédito, costos de cierre, escrow, impuestos, seguro, cargos del dealer, regulaciones locales, tipo de préstamo y fecha de pago.',
     pageAboutTitle: 'Acerca de Check My Payments', pageAbout: 'Check My Payments es una calculadora bilingüe y herramienta educativa para préstamos de vivienda y auto. Ayuda a estimar pagos mensuales, comparar escenarios, entender la amortización, descargar un calendario mensual y generar un reporte profesional. No es un prestamista y no ofrece préstamos.',
     pagePrivacyTitle: 'Política de Privacidad', pagePrivacy: 'Check My Payments no requiere cuenta y no pide información personal identificable. Los datos de la calculadora se procesan en el navegador. Usamos Google Analytics para contar usos de la calculadora, comparaciones, solicitudes de reportes, acciones de compartir y cambios de idioma. Estos eventos excluyen tus datos financieros. Los enlaces nuevos incluyen las condiciones del préstamo pero excluyen ingresos y otras deudas. Evita compartir enlaces antiguos con información financiera.',
@@ -173,7 +171,7 @@ const seoPages = {
     },
     "es": {
       "title": "Calculadora de Hipoteca | Estima tu Pago Mensual de Vivienda",
-      "description": "Estima un pago mensual de hipoteca con principal, interés, impuestos, seguro, PMI, HOA, amortización, pagos extra y reporte PDF.",
+      "description": "Estima la cuota de tu hipoteca con capital, intereses, impuestos, seguro, PMI y cuotas de asociación. Compara pagos extra y descarga la tabla mensual.",
       "heading": "Calculadora de Hipoteca",
       "intro": "Usa esta calculadora de hipoteca para estimar un primer pago mensual realista antes de hablar con un prestamista o hacer una oferta. Incluye principal e interés, más costos comunes como impuestos, seguro, HOA y PMI cuando aplica.",
       "sections": [
@@ -279,7 +277,7 @@ const seoPages = {
     },
     "es": {
       "title": "Calculadora de Préstamo de Auto | Estima tu Pago Mensual",
-      "description": "Estima un pago mensual de auto con precio, inicial, tasa, plazo, seguro, cargos, pagos extra y amortización.",
+      "description": "Estima la cuota de un préstamo de auto según el precio, la inicial, la tasa y el plazo. Agrega el seguro y otros gastos para ver el costo mensual completo.",
       "heading": "Calculadora de Préstamo de Auto",
       "intro": "Usa esta calculadora para estimar un pago mensual de auto antes de visitar un dealer o comparar financiamiento. Ayuda a ver cómo precio, inicial, plazo, tasa, seguro y cargos afectan el costo total.",
       "sections": [
@@ -332,8 +330,8 @@ const seoPages = {
   },
   "/amortization-calculator": {
     "en": {
-      "title": "Loan Amortization Calculator | Principal and Interest Schedule",
-      "description": "View a monthly amortization schedule with starting balance, payment, principal, interest, PMI and ending balance for each month.",
+      "title": "Amortization Calculator | Monthly Principal and Interest",
+      "description": "See how much of each monthly loan payment goes toward principal, interest and PMI. Check starting and ending balances and download your full schedule.",
       "heading": "Loan Amortization Calculator",
       "intro": "Use the amortization calculator to see how every monthly payment is divided between interest and principal. This helps explain why early payments often reduce the balance slowly and why extra payments can save interest.",
       "sections": [
@@ -375,8 +373,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de Amortización | Calendario de Principal e Interés",
-      "description": "Ve un calendario mensual con balance inicial, pago, principal, interés, PMI y balance final para cada mes.",
+      "title": "Calculadora de amortización y calendario de pagos mensual",
+      "description": "Consulta el saldo inicial y final de cada mes, cuánto va al capital, cuánto pagas en intereses y cómo los abonos extra cambian tu tabla de amortización.",
       "heading": "Calculadora de Amortización",
       "intro": "Usa la calculadora de amortización para ver cómo cada pago mensual se divide entre interés y principal. Esto ayuda a entender por qué al inicio el balance baja lentamente y cómo pagos extra pueden ahorrar interés.",
       "sections": [
@@ -420,8 +418,8 @@ const seoPages = {
   },
   "/extra-payment-calculator": {
     "en": {
-      "title": "Extra Payment Calculator | See How Much Interest You Can Save",
-      "description": "Calculate how extra monthly payments may reduce total interest, shorten payoff time and change your amortization schedule.",
+      "title": "Extra Payment Calculator | Interest and Payoff Savings",
+      "description": "Calculate how extra monthly payments may reduce total loan interest, bring your payoff date forward and change the balance on your amortization schedule.",
       "heading": "Extra Payment Calculator",
       "intro": "Use the extra payment calculator to test how adding money to your monthly payment can reduce the balance faster. Even small extra payments can make a meaningful difference over a long loan term.",
       "sections": [
@@ -462,8 +460,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de Pagos Extra | Mira Cuánto Interés Puedes Ahorrar",
-      "description": "Calcula cómo pagos extra mensuales pueden reducir interés total, acortar el plazo y cambiar la amortización.",
+      "title": "Calculadora de pagos extra y ahorro de intereses mensuales",
+      "description": "Prueba cuánto puedes ahorrar en intereses con abonos mensuales al capital y compara el plazo de tu préstamo con y sin pagos adicionales cada mes.",
       "heading": "Calculadora de Pagos Extra",
       "intro": "Usa esta calculadora para probar cómo agregar dinero al pago mensual puede reducir el balance más rápido. Incluso pagos pequeños pueden marcar diferencia en préstamos largos.",
       "sections": [
@@ -506,8 +504,8 @@ const seoPages = {
   },
   "/affordability-calculator": {
     "en": {
-      "title": "Loan Affordability Calculator | Estimate How Much You Can Borrow",
-      "description": "Estimate whether a loan payment may feel comfortable using income, other debts, housing ratio and total debt ratio planning guides.",
+      "title": "Loan Affordability Calculator | Estimate Your Budget",
+      "description": "Estimate how a loan payment fits your budget using monthly income, other debts and housing costs. See how changing the down payment affects your ratios.",
       "heading": "Loan Affordability Calculator",
       "intro": "Use the affordability calculator to compare the estimated payment with income and other monthly debt. The goal is to understand whether the payment may feel comfortable, stretched or risky before you borrow.",
       "sections": [
@@ -550,8 +548,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de Capacidad de Pago | Estima Cuánto Puedes Pedir",
-      "description": "Estima si un pago puede sentirse cómodo usando ingreso, otras deudas y guías de ratio de vivienda y deuda total.",
+      "title": "Calculadora de capacidad de pago para préstamos a tasa fija",
+      "description": "Calcula qué parte de tus ingresos se destinaría a la vivienda y a otras deudas. Prueba cuotas para ver cómo encajaría el préstamo en tu presupuesto.",
       "heading": "Calculadora de Capacidad de Pago",
       "intro": "Usa esta calculadora para comparar el pago estimado con tus ingresos y otras deudas mensuales. La meta es entender si el pago se siente cómodo, ajustado o riesgoso antes de pedir prestado.",
       "sections": [
@@ -597,7 +595,7 @@ const seoPages = {
   "/pmi-calculator": {
     "en": {
       "title": "PMI Calculator | Estimate Private Mortgage Insurance",
-      "description": "Estimate private mortgage insurance for a home loan with less than 20 percent down and see how it affects the first monthly payment.",
+      "description": "Estimate private mortgage insurance on a home loan with less than 20 percent down and see how changing the down payment affects your first monthly bill.",
       "heading": "PMI Calculator",
       "intro": "Use the PMI calculator to estimate how private mortgage insurance may affect a home loan when the down payment is below 20 percent. The calculator treats PMI as a monthly cost and removes it when the balance reaches about 80 percent loan to value.",
       "sections": [
@@ -640,7 +638,7 @@ const seoPages = {
     },
     "es": {
       "title": "Calculadora de PMI | Estima Seguro Hipotecario Privado",
-      "description": "Estima seguro hipotecario privado para una hipoteca con menos de 20% inicial y cómo afecta el primer pago mensual.",
+      "description": "Estima el costo del seguro hipotecario privado en una compra con menos del 20 % de inicial y compara el efecto de otra cuota inicial en tu primer pago.",
       "heading": "Calculadora de PMI",
       "intro": "Usa esta calculadora para estimar cómo el PMI puede afectar una hipoteca cuando el inicial es menor de 20%. La calculadora trata PMI como costo mensual y lo elimina cuando el balance llega cerca de 80% LTV.",
       "sections": [
@@ -684,8 +682,8 @@ const seoPages = {
   },
   "/personal-loan-calculator": {
     "en": {
-      "title": "Personal Loan Calculator | Estimate Monthly Payments and Interest",
-      "description": "Estimate personal loan payments, total interest and payoff timing using loan amount, interest rate, term and optional extra payments.",
+      "title": "Personal Loan Calculator | Monthly Payments and Interest",
+      "description": "Estimate personal loan payments, total interest and payoff timing using your loan amount, fixed interest rate, chosen term and optional extra payments.",
       "heading": "Personal Loan Calculator",
       "intro": "Use this personal loan calculator to estimate the monthly payment for a fixed-rate installment loan. It can help compare terms, interest rates and extra payment strategies before you borrow.",
       "sections": [
@@ -729,7 +727,7 @@ const seoPages = {
     },
     "es": {
       "title": "Calculadora de Préstamo Personal | Estima Pagos e Interés",
-      "description": "Estima pagos de préstamo personal, interés total y plazo usando monto, tasa, término y pagos extra opcionales.",
+      "description": "Calcula la cuota de un préstamo personal a tasa fija y el interés total. Cambia el monto, el plazo y los pagos adicionales para comparar el costo final.",
       "heading": "Calculadora de Préstamo Personal",
       "intro": "Usa esta calculadora para estimar el pago mensual de un préstamo personal de tasa fija. Puede ayudar a comparar plazos, tasas y pagos extra antes de tomar prestado.",
       "sections": [
@@ -774,8 +772,8 @@ const seoPages = {
   },
   "/apr-vs-interest-rate": {
     "en": {
-      "title": "APR vs Interest Rate | Understand the Difference Before You Borrow",
-      "description": "Learn the difference between APR and interest rate, why it matters for loan comparisons and how to use both when estimating payments.",
+      "title": "APR vs Interest Rate | How to Compare Loan Offers and Fees",
+      "description": "Learn the difference between APR and interest rate, how fees affect borrowing costs and which number to enter when estimating a monthly loan payment.",
       "heading": "APR vs Interest Rate",
       "intro": "Interest rate and APR are related, but they are not always the same. This guide explains the difference in plain language so you can compare loan offers more carefully.",
       "sections": [
@@ -818,8 +816,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "APR vs Tasa de Interés | Entiende la Diferencia Antes de Pedir Prestado",
-      "description": "Aprende la diferencia entre APR y tasa de interés, por qué importa al comparar préstamos y cómo usar ambos conceptos.",
+      "title": "APR y tasa de interés | Cómo comparar ofertas de préstamo",
+      "description": "Distingue la tasa de interés de la APR, entiende cómo influyen los cargos y aprende qué tasa usar para calcular la cuota mensual y comparar ofertas.",
       "heading": "APR vs Tasa de Interés",
       "intro": "La tasa de interés y el APR están relacionados, pero no siempre son iguales. Esta guía explica la diferencia en lenguaje simple para comparar ofertas con más cuidado.",
       "sections": [
@@ -864,8 +862,8 @@ const seoPages = {
   },
   "/monthly-payment-calculator": {
     "en": {
-      "title": "Monthly Payment Calculator | Estimate Loan Payments Before You Borrow",
-      "description": "Estimate monthly payments for fixed-rate loans and understand how loan amount, interest rate and term change the result.",
+      "title": "Monthly Payment Calculator for Fixed Rate Loan Estimates",
+      "description": "Estimate monthly payments for a fixed rate loan. Change the amount, interest rate and repayment term to compare monthly costs and total interest paid.",
       "heading": "Monthly Payment Calculator",
       "intro": "Use this monthly payment calculator to estimate what a fixed-rate loan may cost each month. It is designed for simple planning before you compare lender quotes.",
       "sections": [
@@ -908,8 +906,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de Pago Mensual | Estima Pagos Antes de Pedir Prestado",
-      "description": "Estima pagos mensuales para préstamos de tasa fija y entiende cómo monto, tasa y plazo cambian el resultado.",
+      "title": "Calculadora de pagos mensuales para préstamos a tasa fija",
+      "description": "Calcula la cuota de un préstamo a tasa fija y compara cómo varían el pago mensual y el interés total al cambiar el capital, la tasa o el plazo de pago.",
       "heading": "Calculadora de Pago Mensual",
       "intro": "Usa esta calculadora para estimar cuánto puede costar cada mes un préstamo de tasa fija. Está diseñada para planificar antes de comparar cotizaciones.",
       "sections": [
@@ -1008,8 +1006,8 @@ const seoExpansionPages = {
       ]
     },
     "es": {
-      "title": "Cómo Calcular Pagos Mensuales de Préstamo | Check My Payments",
-      "description": "Aprende cómo se estiman pagos mensuales con monto, tasa, plazo y amortización, y usa la calculadora para probar tus números.",
+      "title": "Cómo calcular el pago mensual de un préstamo a tasa fija",
+      "description": "Aprende a calcular la cuota mensual de un préstamo a tasa fija con el capital, la tasa y el plazo. Comprueba el resultado con la tabla de amortización.",
       "heading": "Cómo Calcular Pagos Mensuales de Préstamo",
       "intro": "Los pagos mensuales se entienden mejor separando monto del préstamo, tasa, plazo y costos opcionales. Esta guía explica la lógica básica y te lleva a la calculadora.",
       "sections": [
@@ -1062,7 +1060,7 @@ const seoExpansionPages = {
   "/how-extra-payments-reduce-interest": {
     "en": {
       "title": "How Extra Payments Reduce Loan Interest | Check My Payments",
-      "description": "Learn how extra monthly payments can reduce principal faster, lower total interest and shorten loan payoff time.",
+      "description": "Learn how extra monthly payments reduce principal and interest. Compare two payoff dates and see what to check before sending more than the amount due.",
       "heading": "How Extra Payments Reduce Interest",
       "intro": "Extra payments can be powerful because they usually go toward reducing the remaining balance. A lower balance means less interest is charged in future months.",
       "sections": [
@@ -1113,7 +1111,7 @@ const seoExpansionPages = {
     },
     "es": {
       "title": "Cómo los Pagos Extra Reducen Intereses | Check My Payments",
-      "description": "Aprende cómo pagos extra mensuales pueden reducir principal, bajar interés total y acortar el plazo del préstamo.",
+      "description": "Aprende cómo los abonos mensuales al capital pueden acortar el plazo de tu préstamo y reducir los intereses. Compara el ahorro con tu cuota habitual.",
       "heading": "Cómo los Pagos Extra Reducen Intereses",
       "intro": "Los pagos extra pueden ayudar porque normalmente reducen el balance pendiente. Un balance menor significa menos interés en meses futuros.",
       "sections": [
@@ -1166,7 +1164,7 @@ const seoExpansionPages = {
   "/how-amortization-works": {
     "en": {
       "title": "How Amortization Works | Principal and Interest Explained",
-      "description": "Understand how amortization schedules split payments between interest and principal over time.",
+      "description": "Read an amortization schedule from the first payment to the last. See why more of a fixed payment goes toward principal as the balance falls over time.",
       "heading": "How Amortization Works",
       "intro": "Amortization is the process of paying down a loan through scheduled payments. Each payment usually includes interest plus principal, but the mix changes over time.",
       "sections": [
@@ -1215,7 +1213,7 @@ const seoExpansionPages = {
     },
     "es": {
       "title": "Cómo Funciona la Amortización | Principal e Interés",
-      "description": "Entiende cómo una tabla de amortización divide los pagos entre interés y principal a través del tiempo.",
+      "description": "Aprende a leer una tabla de amortización desde la primera cuota hasta la última y descubre por qué pagas menos intereses a medida que disminuye el saldo.",
       "heading": "Cómo Funciona la Amortización",
       "intro": "La amortización es el proceso de pagar un préstamo con pagos programados. Cada pago suele incluir interés y principal, pero la mezcla cambia con el tiempo.",
       "sections": [
@@ -1265,8 +1263,8 @@ const seoExpansionPages = {
   },
   "/how-interest-rates-affect-payments": {
     "en": {
-      "title": "How Interest Rates Affect Monthly Payments | Check My Payments",
-      "description": "See why a higher interest rate can raise monthly payments and total interest, even when the loan amount stays the same.",
+      "title": "How Interest Rates Affect Your Monthly Loan Payments",
+      "description": "See how a higher interest rate can change monthly payments and total interest. Compare two fixed rates while keeping the loan amount and term the same.",
       "heading": "How Interest Rates Affect Monthly Payments",
       "intro": "Interest rate is one of the biggest drivers of loan cost. Even a small rate change can affect the payment and the total interest paid over the loan term.",
       "sections": [
@@ -1314,8 +1312,8 @@ const seoExpansionPages = {
       ]
     },
     "es": {
-      "title": "Cómo las Tasas Afectan los Pagos Mensuales | Check My Payments",
-      "description": "Mira por qué una tasa más alta puede subir pagos mensuales e interés total aunque el monto sea igual.",
+      "title": "Cómo afecta la tasa de interés a las cuotas mensuales",
+      "description": "Compara dos tasas de interés sobre el mismo monto y plazo para ver cómo un pequeño cambio en la tasa afecta la cuota mensual y el costo total del préstamo.",
       "heading": "Cómo las Tasas Afectan los Pagos Mensuales",
       "intro": "La tasa de interés es uno de los factores principales del costo de un préstamo. Un cambio pequeño puede afectar pago mensual e interés total.",
       "sections": [
@@ -1366,7 +1364,7 @@ const seoExpansionPages = {
   "/30-year-vs-15-year-mortgage": {
     "en": {
       "title": "30-Year vs 15-Year Mortgage | Payment and Interest Tradeoffs",
-      "description": "Compare how 30-year and 15-year mortgages affect monthly payment, total interest and payoff speed.",
+      "description": "Compare a 15-year mortgage with a 30-year mortgage. See how much the term changes monthly principal and interest, total interest and your payoff date.",
       "heading": "30-Year vs 15-Year Mortgage",
       "intro": "A 30-year mortgage usually offers a lower monthly payment, while a 15-year mortgage usually costs more each month but can reduce total interest and payoff time.",
       "sections": [
@@ -1416,8 +1414,8 @@ const seoExpansionPages = {
       ]
     },
     "es": {
-      "title": "Hipoteca a 30 Años vs 15 Años | Pago e Interés",
-      "description": "Compara cómo hipotecas de 30 y 15 años afectan pago mensual, interés total y velocidad de pago.",
+      "title": "Hipoteca a 15 o 30 años | Compara cuotas e intereses",
+      "description": "Compara una hipoteca a 15 años con otra a 30 años y descubre cómo el plazo afecta tu cuota mensual, la fecha del último pago y los intereses acumulados.",
       "heading": "Hipoteca a 30 Años vs 15 Años",
       "intro": "Una hipoteca a 30 años suele tener pago mensual menor. Una a 15 años suele costar más al mes, pero puede reducir interés total y tiempo de pago.",
       "sections": [
@@ -1470,7 +1468,7 @@ const seoExpansionPages = {
   "/how-much-car-loan-can-i-afford": {
     "en": {
       "title": "How Much Car Loan Can I Afford? | Check My Payments",
-      "description": "Estimate a comfortable car payment by considering income, other debt, insurance, fees and total loan cost.",
+      "description": "Estimate a car payment that fits your budget using income, other debts and insurance. Compare the monthly cost with the total cost of financing a car.",
       "heading": "How Much Car Loan Can I Afford?",
       "intro": "A car payment should be viewed alongside insurance, fees, maintenance, fuel and other debts. This guide helps you think beyond the advertised monthly payment.",
       "sections": [
@@ -1519,7 +1517,7 @@ const seoExpansionPages = {
     },
     "es": {
       "title": "¿Cuánto Préstamo de Auto Puedo Pagar? | Check My Payments",
-      "description": "Estima un pago de auto cómodo considerando ingresos, deudas, seguro, cargos y costo total.",
+      "description": "Estima cuánto puedes pagar por un auto según tus ingresos, deudas, seguro y otros gastos. Compara la cuota mensual con el costo total del financiamiento.",
       "heading": "¿Cuánto Préstamo de Auto Puedo Pagar?",
       "intro": "Un pago de auto debe verse junto con seguro, cargos, mantenimiento, combustible y otras deudas. Esta guía ayuda a pensar más allá del pago anunciado.",
       "sections": [
@@ -1570,7 +1568,7 @@ const seoExpansionPages = {
   "/what-is-pmi": {
     "en": {
       "title": "What Is PMI? | Private Mortgage Insurance Explained",
-      "description": "Learn what PMI is, when it may apply, how it affects monthly mortgage payments and why it may drop off later.",
+      "description": "Learn what private mortgage insurance covers, when a lender may require PMI and how the charge affects your monthly costs as your mortgage balance falls.",
       "heading": "What Is PMI?",
       "intro": "Private mortgage insurance, or PMI, is often required on conventional home loans when the down payment is less than 20 percent. It protects the lender, but the borrower usually pays for it.",
       "sections": [
@@ -1619,7 +1617,7 @@ const seoExpansionPages = {
     },
     "es": {
       "title": "¿Qué es PMI? | Seguro Hipotecario Privado Explicado",
-      "description": "Aprende qué es PMI, cuándo aplica, cómo afecta el pago mensual y por qué puede eliminarse más adelante.",
+      "description": "Conoce qué cubre el seguro hipotecario privado, cuándo podría exigirlo el prestamista y cómo cambia la cuota mensual cuando dejas de pagar el PMI.",
       "heading": "¿Qué es PMI?",
       "intro": "El seguro hipotecario privado, o PMI, suele requerirse en préstamos convencionales cuando la inicial es menor al 20%. Protege al prestamista, pero normalmente lo paga el prestatario.",
       "sections": [
@@ -1670,7 +1668,7 @@ const seoExpansionPages = {
   "/loan-term-vs-monthly-payment": {
     "en": {
       "title": "Loan Term vs Monthly Payment | Understand the Tradeoff",
-      "description": "Learn how a longer or shorter loan term changes monthly payment, total interest and payoff time.",
+      "description": "Compare longer and shorter terms on the same loan to see how a lower monthly payment can change the total interest you pay and when you finish repaying.",
       "heading": "Loan Term vs Monthly Payment",
       "intro": "Loan term is the number of months or years used to repay the loan. It can make the monthly payment look easier, but it also changes the total cost.",
       "sections": [
@@ -1719,7 +1717,7 @@ const seoExpansionPages = {
     },
     "es": {
       "title": "Plazo del Préstamo vs Pago Mensual | Entiende el Intercambio",
-      "description": "Aprende cómo un plazo más largo o corto cambia el pago mensual, interés total y fecha final.",
+      "description": "Compara plazos distintos para un mismo préstamo y descubre cómo una cuota mensual más baja puede cambiar los intereses totales y la fecha del último pago.",
       "heading": "Plazo del Préstamo vs Pago Mensual",
       "intro": "El plazo es la cantidad de meses o años para pagar el préstamo. Puede hacer que el pago parezca más fácil, pero cambia el costo total.",
       "sections": [
@@ -1769,8 +1767,8 @@ const seoExpansionPages = {
   },
   "/principal-vs-interest": {
     "en": {
-      "title": "Principal vs Interest | Loan Payment Basics",
-      "description": "Understand the difference between principal and interest and why your payment mix changes over time.",
+      "title": "Principal vs Interest | Where Your Loan Payment Goes",
+      "description": "Learn which part of a loan payment reduces the balance and which part pays interest. Follow the split over time with a monthly amortization schedule.",
       "heading": "Principal vs Interest",
       "intro": "Principal is the money you borrowed. Interest is the cost of borrowing. In an amortizing loan, each payment usually includes both.",
       "sections": [
@@ -1819,7 +1817,7 @@ const seoExpansionPages = {
     },
     "es": {
       "title": "Principal vs Interés | Conceptos Básicos del Préstamo",
-      "description": "Entiende la diferencia entre principal e interés y por qué la mezcla del pago cambia con el tiempo.",
+      "description": "Distingue la parte de la cuota que reduce el capital de la que cubre intereses y observa cómo cambia esa proporción a lo largo de la tabla de pagos.",
       "heading": "Principal vs Interés",
       "intro": "Principal es el dinero prestado. Interés es el costo de pedir prestado. En un préstamo amortizado, cada pago suele incluir ambos.",
       "sections": [
@@ -1870,7 +1868,7 @@ const seoExpansionPages = {
   "/how-to-compare-loan-offers": {
     "en": {
       "title": "How to Compare Loan Offers | Payment, APR and Total Cost",
-      "description": "Learn what to compare before choosing a loan offer, including monthly payment, APR, fees, total interest and payoff flexibility.",
+      "description": "Learn how to compare two loan offers using monthly payments, APR, fees, total interest and payoff flexibility before deciding which offer fits your budget.",
       "heading": "How to Compare Loan Offers",
       "intro": "Comparing loan offers is not only about choosing the lowest monthly payment. You should also review rate, APR, fees, term, total interest and prepayment rules.",
       "sections": [
@@ -1919,7 +1917,7 @@ const seoExpansionPages = {
     },
     "es": {
       "title": "Cómo Comparar Ofertas de Préstamo | Pago, APR y Costo Total",
-      "description": "Aprende qué comparar antes de elegir un préstamo: pago, APR, cargos, interés total y flexibilidad de pago.",
+      "description": "Aprende a comparar dos ofertas de préstamo según la cuota mensual, la APR, los cargos, el interés total y la flexibilidad para hacer pagos anticipados.",
       "heading": "Cómo Comparar Ofertas de Préstamo",
       "intro": "Comparar préstamos no es solo elegir el pago mensual más bajo. También revisa tasa, APR, cargos, plazo, interés total y reglas de prepago.",
       "sections": [
@@ -1970,7 +1968,7 @@ const seoExpansionPages = {
   "/how-to-estimate-total-loan-cost": {
     "en": {
       "title": "How to Estimate Total Loan Cost | Check My Payments",
-      "description": "Learn how to estimate total loan cost by combining principal, interest, fees, insurance, PMI and other monthly costs.",
+      "description": "Estimate total loan cost by adding principal, interest and fees. Separate the cost of borrowing from insurance, taxes and recurring ownership expenses.",
       "heading": "How to Estimate Total Loan Cost",
       "intro": "The monthly payment is important, but total loan cost shows the bigger picture. It helps you understand how much interest and optional costs may be paid over time.",
       "sections": [
@@ -2019,7 +2017,7 @@ const seoExpansionPages = {
     },
     "es": {
       "title": "Cómo Estimar el Costo Total del Préstamo | Check My Payments",
-      "description": "Aprende a estimar costo total combinando principal, interés, cargos, seguro, PMI y otros costos mensuales.",
+      "description": "Estima el costo total de un préstamo al sumar el capital, los intereses y los cargos. Distingue el costo financiero de los seguros y gastos mensuales.",
       "heading": "Cómo Estimar el Costo Total del Préstamo",
       "intro": "El pago mensual importa, pero el costo total muestra la imagen completa. Ayuda a entender cuánto interés y costos opcionales pueden pagarse.",
       "sections": [
@@ -2073,7 +2071,7 @@ Object.assign(seoPages, seoExpansionPages);
 seoPages['/student-loan-calculator'] = {
   en: {
     title: 'Federal Student Loan Calculator | Check My Payments',
-    description: 'Estimate federal student loan monthly payments, daily interest, total interest, and total repayment cost with Check My Payments. Educational estimates only.',
+    description: 'Estimate federal student loan payments, daily interest and total repayment. Check rates by disbursement year and see how extra payments affect payoff.',
     heading: 'Federal Student Loan Calculator',
     intro: 'Estimate what a federal student loan could cost over time. This calculator focuses on standard repayment estimates, daily interest, interest before repayment, total interest, and total repayment cost. It is not an official Department of Education calculator.',
     sections: [
@@ -2090,7 +2088,7 @@ seoPages['/student-loan-calculator'] = {
     related: ['/monthly-payment-calculator','/amortization-calculator','/extra-payment-calculator','/personal-loan-calculator','/how-to-calculate-monthly-loan-payments']
   },
   es: {
-    title: 'Calculadora Federal de Préstamos Estudiantiles | Check My Payments',
+    title: 'Calculadora de préstamos estudiantiles federales de EE. UU.',
     description: 'Estima pagos mensuales, interés diario, interés total y costo total de préstamos estudiantiles federales con Check My Payments. Solo estimados educativos.',
     heading: 'Calculadora Federal de Préstamos Estudiantiles',
     intro: 'Estima cuánto podría costar un préstamo estudiantil federal con el tiempo. Esta calculadora se enfoca en pago estándar, interés diario, interés antes de comenzar el repago, interés total y costo total. No es una calculadora oficial del Departamento de Educación.',
@@ -2196,11 +2194,17 @@ function icon(name) {
     spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>',
     refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/>'
   };
-  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.calc}</svg>`;
+  return `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.calc}</svg>`;
 }
 
-function navigate(path) { history.pushState({}, '', path); state.route = location.pathname; applyUrlParams(); render(); window.scrollTo(0,0); }
-window.addEventListener('popstate', () => { state.route = window.location.pathname; applyUrlParams(); render(); });
+function navigate(path) {
+  history.pushState({},'',localized(path));
+  applyUrlParams(); render(); window.scrollTo(0,0);
+}
+window.addEventListener('popstate',()=>{
+  state.lang=languageOf(location.pathname);
+  applyUrlParams(); render();
+});
 
 
 
@@ -2231,7 +2235,7 @@ function studentNotice(s,r){
 }
 function rapPanel(s){
   if(['parent-plus','other-federal'].includes(s.loanType))return '';
-  return `<div class="student-input-group"><h3>${tr('Income-based comparison','Comparación según ingresos')}</h3>
+  return `<div class="student-input-group"><h2>${tr('Income-based comparison','Comparación según ingresos')}</h2>
   ${studentSelect('rap',tr('Repayment Assistance Plan (RAP)','Plan de Asistencia de Pago (RAP)'),[['no',tr('Skip','Omitir')],['yes',tr('Estimate initial payment','Estimar pago inicial')]])}
   ${s.rap==='yes'?`${studentField('agi',tr('Adjusted gross income (AGI)','Ingreso bruto ajustado (AGI)'),'$','',0,1e9,1)}
   ${studentField('dependents',tr('Tax dependents','Dependientes fiscales'),'','',0,100,1)}
@@ -2258,17 +2262,17 @@ function studentLoanPage() {
       <section class="card student-inputs">
         <h1>${tr('Federal student loan','Préstamo estudiantil federal')}</h1>
         <p class="note">${tr('Educational estimate · Confirm eligibility with your servicer.','Estimado educativo · Confirma tu elegibilidad con el administrador.')}</p>
-        <div class="student-input-group"><h3>1 · ${tr('Choose a loan','Elige un préstamo')}</h3>
+        <div class="student-input-group"><h2>1 · ${tr('Choose a loan','Elige un préstamo')}</h2>
           ${studentSelect('loanType',L.loanType,studentLoanTypeOptions().map(([key,label])=>[key,({'undergrad-subsidized':tr('Undergrad · Subsidized','Grado · Subsidiado'),'undergrad-unsubsidized':tr('Undergrad · Unsubsidized','Grado · Sin subsidio'),'grad-unsubsidized':tr('Graduate · Unsubsidized','Posgrado · Sin subsidio')})[key]||label]))}
           ${studentField('loanAmount', L.loanAmount, '$', '', 0, 10000000, .01)}
         </div>
-        <div class="student-input-group"><h3>2 · ${tr('Check the details','Confirma los datos')}</h3>
+        <div class="student-input-group"><h2>2 · ${tr('Check the details','Confirma los datos')}</h2>
           ${studentSelect('cohort',tr('First disbursement','Primer desembolso'),periods)}
           ${studentField('annualRate', L.annualRate, '', '%', 0, 30, .001, preset.rate===s.annualRate?tr('Federal preset','Tasa federal'):tr('Manual rate','Tasa manual'))}
           ${studentField('loanFeePercent', tr('Origination fee','Comisión de apertura'), '', '%', 0, 20, .001, preset.fee===s.loanFeePercent?tr('Withheld from funds','Se deduce del desembolso'):tr('Manual fee','Comisión manual'))}
           ${studentNotice(s,result)}
         </div>
-        <div class="student-input-group"><h3>3 · ${L.groupRepayment}</h3>
+        <div class="student-input-group"><h2>3 · ${L.groupRepayment}</h2>
           ${canAuto && Number(s.cohort)<2026?studentSelect('newer',tr('Also borrowed a Direct Loan since July 1, 2026?','¿Otro préstamo Direct desde julio de 2026?'),[['no','No'],['yes',tr('Yes','Sí')]]):''}
           ${canAuto && result.automatic ?studentField('otherPrincipal',tr('Other Direct Loan principal at plan entry','Otro capital Direct al iniciar el plan'),'$','',0,1e7,.01,tr('Excludes this loan','Excluye este préstamo')):''}
           ${studentSelect('repaymentYears', L.term, termOptions)}
@@ -2277,7 +2281,7 @@ function studentLoanPage() {
           ${s.interestAccrual==='subsidized'?'':studentSelect('capitalization',tr('Unpaid interest before repayment','Interés pendiente antes del pago'),[['separate',tr('Keep separate · pay first','Separado · pagar primero')],['add',tr('Capitalize if applicable','Capitalizar si corresponde')]])}
           ${studentField('monthsBeforeRepayment', L.monthsBefore, '', tr('months','meses'), 0, 120, 1,tr('Include school and any grace period','Incluye estudios y gracia aplicable'))}
         </div>
-        <div class="student-input-group"><h3>${L.groupPayoff}</h3>
+        <div class="student-input-group"><h2>${L.groupPayoff}</h2>
           ${studentField('extraPayment', L.extraPayment, '$', '', 0, 1e7, .01)}
         </div>
         ${rapPanel(s)}
@@ -2301,10 +2305,11 @@ function studentLoanPage() {
     </section>
     ${valid?dock(result.requiredMonthlyPayment,result.extraPayment,studentPath(result)+`<p>${L.extraPayment} · ${money2(result.extraPayment)} · ${tr("Planned","Previsto")} ${money2(result.monthlyTotal)}</p>`,true):''}
     <section class="card education student-education">
+    ${breadcrumb(data.heading)}
     <p class="note">${L.disclaimer}</p>
       <h2>${L.howInterestTitle}</h2><p>${L.howInterestText}</p>
       <div class="formula-box"><strong>${L.dailyFormula}</strong><span>${L.dailyFormulaText}</span></div>
-      <h2>${L.standardTitle}</h2><p>${tr('This estimate assumes a single disbursement and equal monthly intervals. The fee reduces funds received. The amount repaid includes interest accrued before repayment once. Actual day counts and payment allocation can differ. For Tiered Standard, balances below $25,000 have a 10-year term, then 15 years from $25,000, 20 from $50,000 and 25 from $100,000.','Se supone un desembolso único y meses iguales. La comisión reduce el monto recibido. Los intereses previos se cuentan una vez. Los días y la distribución de pagos pueden variar. En el plan por niveles, los saldos inferiores a $25,000 tienen un plazo de 10 años. Desde $25,000 son 15 años, desde $50,000 son 20 y desde $100,000 son 25.')}</p>
+      <h2>${L.standardTitle}</h2><p>${tr('We simulate each month at the annual rate divided by 12 and search for the level payment that clears the balance by the end of the term. Unpaid interest is covered first. Only capitalized interest increases the principal. The automatic minimum may shorten the term.','Simulamos cada mes con la tasa anual dividida entre 12 y buscamos la cuota que liquida el saldo al final del plazo. Primero se cubren los intereses pendientes. Solo los intereses capitalizados aumentan el capital. El mínimo automático puede acortar el plazo.')}</p><p>${tr('This estimate assumes a single disbursement and equal monthly intervals. The fee reduces funds received. The amount repaid includes interest accrued before repayment once. Actual day counts and payment allocation can differ. For Tiered Standard, balances below $25,000 have a 10-year term, then 15 years from $25,000, 20 from $50,000 and 25 from $100,000.','Se supone un desembolso único y meses iguales. La comisión reduce el monto recibido. Los intereses previos se cuentan una vez. Los días y la distribución de pagos pueden variar. En el plan por niveles, los saldos inferiores a $25,000 tienen un plazo de 10 años. Desde $25,000 son 15 años, desde $50,000 son 20 y desde $100,000 son 25.')}</p>
       <h2>${L.notIncludedTitle}</h2><p>${L.notIncludedText}</p>
       <h2>${L.officialTitle}</h2><p>${L.officialText} <a href="${sim}" target="_blank" rel="noopener">Federal Student Aid Repayment Calculator</a>.</p>
       ${visibleFaq(data.faq)}
@@ -2335,7 +2340,7 @@ function repaymentTermOptions() {
 }
 function studentField(key, label, prefix = '', suffix = '', min = 0, max = 100000, step = 1, help = '') {
   const value = state.studentLoan[key];
-  return `<div class="field student-field"><label>${label}${help ? `<span class="help">${help}</span>` : ''}</label><div class="input-wrap">${prefix ? `<span>${prefix}</span>` : ''}<input type="number" inputmode="decimal" autocomplete="off" aria-label="${label}" data-student-input="${key}" value="${value}" min="${min}" max="${max}" step="${step}">${suffix ? `<span>${suffix}</span>` : ''}</div></div>`;
+  return `<div class="field student-field"><label for="student-${key}">${label}${help ? `<span class="help">${help}</span>` : ''}</label><div class="input-wrap">${prefix ? `<span>${prefix}</span>` : ''}<input type="number" inputmode="decimal" autocomplete="off" aria-label="${label}" id="student-${key}" data-student-input="${key}" value="${value}" min="${min}" max="${max}" step="${step}">${suffix ? `<span>${suffix}</span>` : ''}</div></div>`;
 }
 function studentSelect(key, label, options) {
   const value = state.studentLoan[key];
@@ -2397,11 +2402,15 @@ function guideLinks() {
     ['/how-interest-rates-affect-payments', state.lang === 'es' ? 'Tasas y pagos' : 'Interest Rates and Payments'],
     ['/30-year-vs-15-year-mortgage', state.lang === 'es' ? '30 vs 15 años' : '30 vs 15 Year Mortgage'],
     ['/what-is-pmi', state.lang === 'es' ? 'Qué es PMI' : 'What Is PMI'],
+    ['/how-much-car-loan-can-i-afford',tr('Auto budget','Presupuesto de auto')],
+    ['/loan-term-vs-monthly-payment',tr('Term and payment','Plazo y cuota')],
+    ['/principal-vs-interest',tr('Principal and interest','Capital e intereses')],
+    ['/how-to-estimate-total-loan-cost',tr('Total loan cost','Costo total')],
     ['/how-to-compare-loan-offers', state.lang === 'es' ? 'Comparar ofertas' : 'Compare Loan Offers']
   ];
-  return links.map(([path, label]) => `<a href="${path}" data-nav="${path}">${label}</a>`).join('');
+  return links.map(([path, label]) => `<a href="${localized(path)}" data-nav="${path}">${label}</a>`).join('');
 }
-function navLink(path, label) { return `<a href="${path}" data-nav="${path}" class="navlink ${state.route === path ? 'active' : ''}">${label}</a>`; }
+function navLink(path, label) { return `<a href="${localized(path)}" data-nav="${path}" class="navlink ${state.route === path ? 'active' : ''}">${label}</a>`; }
 
 function calcPage() {
   const L = currentText();
@@ -2501,7 +2510,7 @@ function comparisonPanel(L, r, noExtra, rateUp, housingRatio, totalDebtRatio) {
     <div class="affordability-card ${score.className}">
       <div>
         <small>${state.lang === 'es' ? 'Lectura de capacidad de pago' : 'Affordability reading'}</small>
-        <h3>${score.title}</h3>
+        <h2>${score.title}</h2>
         <p>${score.message}</p>
       </div>
       ${monthlyIncome ? `<div class="ratio-bars">
@@ -2545,7 +2554,7 @@ function manualLoanComparisonPanel() {
    <div class="compareTools"><button data-edit-a>${tr('Edit A','Editar A')}</button><button data-copy-to-b>${tr('Copy A to B','Copiar A a B')}</button><button data-swap>${tr('Swap','Cambiar')} ⇄</button></div>
    ${offerTable(a,b)}
    ${explainOffers(a,b)}
-   <h3>${tr('Edit loan B','Editar préstamo B')}</h3>
+   <h2>${tr('Edit loan B','Editar préstamo B')}</h2>
    <div class="compare-input-grid">${f.map(x=>compareInput(x.key,x.label,x.prefix,x.suffix)).join('')}</div>
    ${validation(state.compareB)}
    <div class="ab-winner-grid">${offerRows(a,b).filter(v=>['cost','months'].includes(v[3])&&v[0]!==tr('Planned monthly','Cuota prevista')).map(([label,x,y,kind])=>{
@@ -2697,7 +2706,7 @@ function buildShareUrl() {
     params.set(k,state.inputs[k]);
     if(state.activeTab==='compare') params.set('b_'+k,state.compareB[k]);
   }
-  return `${location.origin}/#calc=${params}`;
+  return `${location.origin}${localized("/")}#calc=${params}`;
 }
 async function copyShareLink() {
   const url=buildShareUrl();
@@ -2711,7 +2720,10 @@ function applyUrlParams() {
   if(!params.has('type') && !params.has('price') && !params.has('tab'))return;
   setMode(params.get('type')==='car'?'car':'home',false);
   const lang=params.get('lang');
-  if(['es','en'].includes(lang)) state.lang=lang;
+  if(['es','en'].includes(lang)&&lang!==state.lang&&logical(location.pathname)==='/'){
+    state.lang=lang;
+    history.replaceState({},'',localized('/')+location.search+location.hash);
+  }
   state.activeTab=['breakdown','charts','compare','schedule'].includes(params.get('tab'))?params.get('tab'):'charts';
   for(const k of shareFields){
     if(params.has(k)) state.inputs[k]=loanValue(k,params.get(k));
@@ -2737,7 +2749,7 @@ function lineChart(r) {
   const area = `${p},${h-p} ${points} ${x(data.length-1)},${h-p}`;
   const ticks = [0, .25, .5, .75, 1];
   const monthTicks = data.length > 80 ? data.filter((_,i)=>i%60===0 || i===data.length-1) : data.filter((_,i)=>i%12===0 || i===data.length-1);
-  return `<div class="chart-wrap"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Balance over time"><defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#66e4f2" stop-opacity=".35"/><stop offset="1" stop-color="#66e4f2" stop-opacity="0"/></linearGradient></defs>
+  return `<div class="chart-wrap"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${tr('Balance over time','Saldo a lo largo del tiempo')}"><defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#66e4f2" stop-opacity=".35"/><stop offset="1" stop-color="#66e4f2" stop-opacity="0"/></linearGradient></defs>
   ${ticks.map(tick => `<line class="grid" x1="${p}" x2="${w-p/2}" y1="${y(max*tick)}" y2="${y(max*tick)}"/><text class="tick" x="10" y="${y(max*tick)+5}">${money(max*tick)}</text>`).join('')}
   ${monthTicks.map(d => `<line class="grid" y1="${p/2}" y2="${h-p}" x1="${x(d.month-1)}" x2="${x(d.month-1)}"/><text class="tick" text-anchor="middle" x="${x(d.month-1)}" y="${h-14}">${d.month}</text>`).join('')}
   <line class="axis" x1="${p}" y1="${p/2}" x2="${p}" y2="${h-p}"/><line class="axis" x1="${p}" y1="${h-p}" x2="${w-p/2}" y2="${h-p}"/><polygon class="chart-area" points="${area}"/><polyline class="chart-line" points="${points}"/></svg></div>`;
@@ -2774,7 +2786,7 @@ function donutChart(L, r) {
     return `<div class="legend-row"><span class="legend-left"><span class="dot" style="background:${palette[idx % palette.length]}"></span><span>${it.name}<em>${num(pct)}%</em></span></span><strong>${money(it.value)}</strong></div>`;
   }).join('');
 
-  return `<div class="breakdown-summary"><span>${L.breakdownTotal}</span><strong>${money(total)}</strong></div><div class="donut-area"><div><div class="donut"><svg viewBox="0 0 300 300" role="img" aria-label="${L.breakdown}"><circle cx="150" cy="150" r="98" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="40"/>${segs}</svg></div><div class="donut-center"><div><strong>${money(total)}</strong><span>${L.breakdownTotal}</span></div></div></div><div class="legend">${legendRows}</div></div><p class="chart-note">${L.breakdownNote}</p>`;
+  return `<div class="breakdown-summary"><span>${L.breakdownTotal}</span><strong>${money(total)}</strong></div><div class="donut-area"><div><div class="donut"><svg width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="${L.breakdown}"><circle cx="150" cy="150" r="98" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="40"/>${segs}</svg></div><div class="donut-center"><div><strong>${money(total)}</strong><span>${L.breakdownTotal}</span></div></div></div><div class="legend">${legendRows}</div></div><p class="chart-note">${L.breakdownNote}</p>`;
 }
 function arcPath(cx, cy, rOuter, rInner, startAngle, endAngle) {
   const startOuter = polar(cx, cy, rOuter, endAngle);
@@ -2803,7 +2815,7 @@ function calculatorDirectory() {
 function relatedLinks(paths) {
   if (!paths || !paths.length) return '';
   const title = state.lang === 'es' ? 'Calculadoras relacionadas' : 'Related calculators and guides';
-  return `<section class="internal-links"><h2>${title}</h2><div class="directory-grid">${paths.map(path => `<a href="${path}" data-nav="${path}">${pageLabel(path)}</a>`).join('')}</div></section>`;
+  return `<section class="internal-links"><h2>${title}</h2><div class="directory-grid">${paths.map(path => `<a href="${localized(path)}" data-nav="${path}">${pageLabel(path)}</a>`).join('')}</div></section>`;
 }
 function pageLabel(path) {
   const labels = {
@@ -2847,7 +2859,7 @@ function page(kind) {
     contact: [L.pageContactTitle, `${L.pageContact} <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.`, contactExtra()]
   };
   const [title, body, extra] = map[kind] || map.about;
-  return `<main class="card page"><h1>${title}</h1><p>${body}</p>${extra}<p class="fine-print">${L.disclaimer}</p></main>`;
+  return `<main class="card page">${breadcrumb(title)}<h1>${title}</h1><p>${body}</p>${extra}<p class="fine-print">${L.disclaimer}</p></main>`;
 }
 function aboutExtra() {
   const versionNote = state.lang === 'es'
@@ -2856,36 +2868,63 @@ function aboutExtra() {
   const body = state.lang === 'es'
     ? `<h2>Qué hace esta herramienta</h2><ul><li>Calcula pagos de préstamos de vivienda y auto.</li><li>Muestra amortización mensual completa.</li><li>Compara escenarios y capacidad de pago.</li><li>Genera CSV y reportes PDF para compartir.</li><li>No ofrece préstamos ni aprobación de crédito.</li></ul>`
     : `<h2>What this tool does</h2><ul><li>Calculates home and auto loan payments.</li><li>Shows a complete monthly amortization schedule.</li><li>Compares scenarios and affordability.</li><li>Generates CSV and PDF reports to share.</li><li>Does not offer loans or credit approvals.</li></ul>`;
-  return body + versionNote;
+  return body + `<h2>${tr('Methods and corrections','Métodos y correcciones')}</h2><p>${tr('We use fixed monthly periods for home and auto estimates. Our federal student loan tool links to published rates and distinguishes the last data review from automated source checks. A change alert does not update the calculation.','Usamos períodos mensuales fijos para vivienda y auto. La herramienta de préstamos estudiantiles federales enlaza las tasas publicadas y distingue la revisión de datos del monitoreo automático. Una alerta de cambio no actualiza el cálculo.')}</p>
+    <a href="${localized('/student-loan-calculator')}" data-nav="/student-loan-calculator">${tr('Federal loan sources and assumptions','Fuentes y supuestos de préstamos federales')}</a> · <a href="${localized('/contact')}" data-nav="/contact">${tr('Report an error','Reportar un error')}</a>` + versionNote;
 }
 function privacyExtra() {
   return state.lang === 'es'
-    ? `<h2>Privacidad de los cálculos</h2><p>Los cálculos se realizan en tu navegador. No necesitas crear cuenta para usar la calculadora.</p>`
-    : `<h2>Calculation privacy</h2><p>Calculations run in your browser. You do not need to create an account to use the calculator.</p>`;
+    ? `<h2>Privacidad de los cálculos</h2><p>Los cálculos se realizan en tu navegador. El navegador guarda tu tema de color. Google Analytics puede usar cookies de medición. El historial, los archivos descargados y los enlaces compartidos pueden contener datos del préstamo. Evita compartirlos en un equipo público.</p>`
+    : `<h2>Calculation privacy</h2><p>Calculations run in your browser. Your browser stores your color theme. Google Analytics may use measurement cookies. Browser history, downloaded files and shared URLs can contain loan details. Take care on shared devices.</p>`;
 }
 function termsExtra() {
   return state.lang === 'es'
-    ? `<h2>Uso responsable</h2><p>Los resultados pueden ayudarte a planificar, pero no sustituyen una cotización formal de un prestamista.</p>`
-    : `<h2>Responsible use</h2><p>Results can help with planning, but they do not replace a formal lender quote.</p>`;
+    ? `<h2>Uso responsable</h2><p>Los resultados pueden ayudarte a planificar, pero no sustituyen una cotización formal de un prestamista. Verifica cargos, fechas y seguros. Para préstamos federales, confirma el plan y tu elegibilidad con el administrador.</p>`
+    : `<h2>Responsible use</h2><p>Results can help with planning, but they do not replace a formal lender quote. Check fees, payment dates and insurance with your lender. For federal loans, verify your plan and eligibility with your servicer before acting on an estimate.</p>`;
 }
 function contactExtra() {
   return state.lang === 'es'
-    ? `<h2>Correcciones y sugerencias</h2><p>Si encuentras un error o quieres sugerir una mejora, escríbenos. Revisamos la precisión de los cálculos con cuidado.</p>`
-    : `<h2>Corrections and suggestions</h2><p>If you find an error or want to suggest an improvement, contact us. We review calculation accuracy carefully.</p>`;
+    ? `<h2>Correcciones y sugerencias</h2><p>Si encuentras un error o quieres sugerir una mejora, escríbenos. Indica la página, versión, navegador, cifras de ejemplo y resultado esperado. Omite números de cuenta, documentos, datos financieros reales y enlaces privados.</p>`
+    : `<h2>Corrections and suggestions</h2><p>If you find an error or want to suggest an improvement, contact us. Include the page, site version, browser, sample numbers and expected result. Omit account numbers, identifying documents, actual financial records and private links.</p>`;
+}
+function guideNote(path){
+  let note;
+  if(path.includes('pmi'))note=tr('The example uses the original loan amount times the annual PMI percentage divided by 12. It stops charging PMI once the opening monthly balance is at or below 80% of the original price. Confirm cancellation with your servicer.','El ejemplo multiplica el monto inicial del préstamo por la tasa anual del PMI y divide entre 12. Deja de sumarlo cuando el saldo al comenzar el mes es el 80 % del precio original o menos. Confirma la cancelación con tu administrador.');
+  if(path.includes('afford'))note=tr('Divide your required monthly payment plus other monthly debts by gross monthly income. For example, $1,000 divided by $5,000 is 20%. Treat the score as a planning guide.','Divide la cuota obligatoria más otras deudas mensuales entre el ingreso bruto mensual. Por ejemplo, $1,000 entre $5,000 equivale al 20 %. La puntuación solo sirve de orientación.');
+  if(path.includes('personal-loan'))note=tr('This opens the home loan form as a fixed-rate example. Use the price field for the loan amount. Keep the down payment, housing costs and PMI at zero.','Se abre el formulario de vivienda como ejemplo a tasa fija. Usa el campo de precio para el monto del préstamo. Deja la inicial, los gastos de vivienda y el PMI en cero.');
+  if(path.includes('30-year'))note=tr('Both examples start at 6.75% so you can see the effect of the term alone. Replace the sample rates with your quotes.','Ambos ejemplos empiezan al 6.75 % para aislar el efecto del plazo. Sustituye las tasas del ejemplo por las de tus ofertas.');
+  if(path==='/extra-payment-calculator')note=tr('The second offer adds $200 a month to principal. Keep the rate and term the same to isolate the savings.','La segunda oferta agrega $200 al mes al capital. Mantén la misma tasa y el mismo plazo para aislar el ahorro.');
+  if(path.includes('apr-vs')||path.includes('compare-loan'))note=`<a href="https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/">${tr('CFPB guide to mortgage interest rates and APR','Guía del CFPB sobre la tasa hipotecaria y la APR (en inglés)')}</a>`;
+  if(/amortization|principal-vs|mortgage-calculator/.test(path))note=`<a href="https://www.consumerfinance.gov/ask-cfpb/how-does-paying-down-a-mortgage-work-en-1943/">${tr('How mortgage payments reduce a balance (CFPB)','Cómo se reduce el saldo de una hipoteca (CFPB, en inglés)')}</a>`;
+  if(path==='/how-to-calculate-monthly-loan-payments')note=tr('For a $12,000 loan at 6% over three years, use P = 12,000, r = 0.005 and n = 36. The fixed payment is $365.06 before fees.','Para $12,000 al 6 % a tres años, usa P = 12,000, r = 0.005 y n = 36. La cuota fija es de $365.06 antes de cargos.');
+  if(path==='/how-interest-rates-affect-payments')note=tr('At 6% a $20,000 balance generates $100 of interest in the first month. At 7.5% it generates $125. The difference shrinks as the balance falls.','Un saldo de $20,000 al 6 % genera $100 de interés el primer mes. Al 7.5 % genera $125. La diferencia se reduce al bajar el saldo.');
+  if(path==='/how-extra-payments-reduce-interest')note=tr('A $500 principal reduction on a loan at 6% saves $2.50 in interest in the next full month alone. Check how your lender credits extra money.','Abonar $500 al capital de un préstamo al 6 % ahorra $2.50 en intereses solo en el siguiente mes completo. Confirma cómo aplica el prestamista los abonos.');
+  if(path==='/how-to-estimate-total-loan-cost')note=tr('If you pay $300 for 36 months and a separate $150 fee, the outlay is $10,950. On $10,000 received, the borrowing cost is $950. Avoid adding fees twice.','Con 36 cuotas de $300 y un cargo aparte de $150, desembolsas $10,950. Si recibiste $10,000, el costo de financiamiento es $950. Evita sumar los cargos dos veces.');
+  if(path==='/loan-term-vs-monthly-payment')note=tr('At 0% a $12,000 balance costs $500 per month for 24 months or $250 for 48 months. With positive interest, extending the term also changes total repayment.','Al 0 %, una deuda de $12,000 exige $500 al mes por 24 meses o $250 por 48 meses. Con intereses, ampliar el plazo también cambia el total pagado.');
+  if(path==='/principal-vs-interest')note=tr('On a balance of $10,000 at 6%, the first month costs $50 in interest. From a $300 installment, $250 reduces principal. ','Con un saldo de $10,000 al 6 %, el primer mes genera $50 de interés. De una cuota de $300, $250 reducen el capital. ')+note;
+  return note?`<p class="guide-note">${note}</p>`:'';
 }
 function seoPage(path) {
   const mode=path.includes('car-loan')?'car':'home';
-  const tab=path.includes('amortization')?'schedule':/compare|30-year|extra-payment/.test(path)?'compare':'charts';
-  const dest='/#calc=type='+mode+'&tab='+tab+'&lang='+state.lang+(path==='/personal-loan-calculator'?'&price=10000&downPayment=0&years=3&taxes=0&insurance=0&hoa=0&extraPayment=0&pmiAnnualRate=0':'');
+  const tab=/amortization|principal-vs/.test(path)?'schedule':/compare|30-year|extra-payment|loan-term-vs|rates-affect/.test(path)?'compare':'charts';
+  const presets={
+    '/30-year-vs-15-year-mortgage':{b_rate:6.75},
+    '/loan-term-vs-monthly-payment':{b_rate:6.75},
+    '/how-interest-rates-affect-payments':{b_years:30},
+    '/extra-payment-calculator':{b_rate:6.75,b_years:30,b_extraPayment:200},
+    '/how-extra-payments-reduce-interest':{b_rate:6.75,b_years:30,b_extraPayment:200},
+    '/personal-loan-calculator':{price:10000,downPayment:0,years:3,taxes:0,insurance:0,hoa:0,extraPayment:0,pmiAnnualRate:0}
+  };
+  const dest='/#calc='+new URLSearchParams({type:mode,tab,lang:state.lang,...presets[path]});
   const page = seoPages[path];
   if (!page) return null;
   const data = page[state.lang] || page.en;
   return `<main class="card page seo-page">
-    <nav class="breadcrumbs"><a href="/" data-nav="/">${state.lang === 'es' ? 'Inicio' : 'Home'}</a><span>›</span><span>${data.heading}</span></nav>
+    ${breadcrumb(data.heading)}
     <div class="kicker">${icon('spark')} ${state.lang === 'es' ? 'Guía de Calculadora' : 'Calculator Guide'}</div>
     <h1>${data.heading}</h1>
     <p class="page-intro">${data.intro}</p>
-    <a class="inline-cta" href="${dest}" data-nav="${dest}">${state.lang === 'es' ? 'Abrir calculadora' : 'Open calculator'}</a>
+    <a class="inline-cta" href="${localized(dest)}" data-nav="${dest}">${state.lang === 'es' ? 'Abrir calculadora' : 'Open calculator'}</a>
+    ${guideNote(path)}
     ${data.sections.map(([title, items]) => `<section><h2>${title}</h2><ul>${items.map(item => `<li>${item}</li>`).join('')}</ul></section>`).join('')}
     <section class="trust-box"><h2>${state.lang === 'es' ? 'Transparencia de cálculo' : 'Calculation transparency'}</h2><p>${currentText().formulaText}</p><p>${currentText().disclaimer}</p></section>
     ${visibleFaq(data.faq)}
@@ -3126,76 +3165,9 @@ function reset() {
   else setMode(state.loanType);
 }
 function render() {
-  const path = window.location.pathname;
-  state.route = path;
-  let body = '';
-  const seoBody = path==='/student-loan-calculator'?null:seoPage(path);
-  if (seoBody) body = seoBody;
-  if (path === '/student-loan-calculator') body = studentLoanPage();
-  if (path === '/about') body = page('about');
-  if (path === '/privacy') body = page('privacy');
-  if (path === '/terms') body = page('terms');
-  if (path === '/contact') body = page('contact');
-  paint(body||calcPage());
+  state.route=logical(location.pathname);
+  paint(pageBody(state.route));
 }
-function setMeta(name, value, property = false) {
-  const selector = property ? `meta[property="${name}"]` : `meta[name="${name}"]`;
-  let el = document.querySelector(selector);
-  if (!el) {
-    el = document.createElement('meta');
-    if (property) el.setAttribute('property', name); else el.setAttribute('name', name);
-    document.head.appendChild(el);
-  }
-  el.setAttribute('content', value);
-}
-function updateSeo(path) {
-  const page = seoPages[path]?.[state.lang] || seoPages[path]?.en;
-  let title = state.lang === 'es' ? 'Check My Payments | Calculadora Simple de Préstamos' : 'Check My Payments | Simple Loan Calculator';
-  let description = state.lang === 'es' ? 'Calcula préstamos de vivienda y auto con amortización mensual, PMI, capacidad de pago, CSV y reporte PDF.' : 'Plan home and car loans with monthly payments, amortization, PMI estimates, affordability ratios, CSV export and printable PDF reports.';
-  if (page) { title = page.title; description = page.description; }
-  if (path === '/about') { title = state.lang === 'es' ? 'Acerca de Check My Payments | Herramientas de Préstamos' : 'About Check My Payments | Simple Loan and Payment Tools'; description = state.lang === 'es' ? 'Conoce Check My Payments, una calculadora educativa para estimar pagos, amortización, PMI, capacidad de pago y costos de préstamos.' : 'Learn about Check My Payments, a simple educational calculator for estimating payments, amortization, PMI, affordability and loan costs.'; }
-  if (path === '/privacy') { title = state.lang === 'es' ? 'Política de Privacidad | Check My Payments' : 'Privacy Policy | Check My Payments'; description = state.lang === 'es' ? 'Lee cómo Check My Payments trata datos de cálculo, analíticas y privacidad para esta herramienta educativa.' : 'Read how Check My Payments handles calculator inputs, analytics and privacy for this educational loan planning tool.'; }
-  if (path === '/terms') { title = state.lang === 'es' ? 'Términos de Uso | Check My Payments' : 'Terms of Use | Check My Payments'; description = state.lang === 'es' ? 'Revisa los términos de uso de Check My Payments, incluyendo que los resultados son estimados educativos y no asesoría financiera.' : 'Review the terms for using Check My Payments, including that results are educational estimates and not financial advice.'; }
-  if (path === '/contact') { title = state.lang === 'es' ? 'Contacto | Check My Payments' : 'Contact Check My Payments'; description = state.lang === 'es' ? 'Contacta a Check My Payments para preguntas, sugerencias o correcciones sobre la calculadora.' : 'Contact Check My Payments with questions, suggestions or corrections about the calculator.'; }
-  document.title = title;
-  setMeta('description', description);
-  setMeta('og:title', title, true);
-  setMeta('og:description', description, true);
-  setMeta('og:url', SITE_URL + path, true);
-  setMeta('twitter:title', title);
-  setMeta('twitter:description', description);
-  setMeta('twitter:url', SITE_URL + path);
-  let canonical = document.querySelector('link[rel="canonical"]');
-  if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
-  canonical.href = SITE_URL + path;
-  updateSchema(path, title, description);
-}
-function updateSchema(path, title, description) {
-  document.querySelectorAll('script[data-schema="checkmypayments"]').forEach(el => el.remove());
-  const pageData = seoPages[path]?.[state.lang] || seoPages[path]?.en;
-  const graph = [
-    { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'Check My Payments', url: SITE_URL, inLanguage: state.lang, potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
-    { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Check My Payments', url: SITE_URL, email: CONTACT_EMAIL },
-    { '@type': 'WebPage', '@id': `${SITE_URL}${path}#webpage`, url: `${SITE_URL}${path}`, name: title, description, isPartOf: { '@id': `${SITE_URL}/#website` }, inLanguage: state.lang },
-    { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: state.lang === 'es' ? 'Inicio' : 'Home', item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: path === '/' ? (state.lang === 'es' ? 'Calculadora' : 'Calculator') : (pageData?.heading || title), item: `${SITE_URL}${path}` }
-    ] }
-  ];
-  if (path === '/' || path.includes('calculator')) {
-    graph.push({ '@type': 'SoftwareApplication', name: 'Check My Payments', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, url: `${SITE_URL}${path}` });
-  }
-  const faq = pageData?.faq || (path === '/' ? homeFaq() : null);
-  if (faq && faq.length) {
-    graph.push({ '@type': 'FAQPage', mainEntity: faq.map(([q,a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
-  }
-  const script = document.createElement('script');
-  script.type = 'application/ld+json';
-  script.dataset.schema = 'checkmypayments';
-  script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
-  document.head.appendChild(script);
-}
-
 function runInternalCalculationAudit() {
   const cases = [
     { loanType: 'home', inputs: { price: 450000, downPayment: 90000, rate: 6.75, years: 30, taxes: 5200, insurance: 1800, hoa: 0, extraPayment: 200, pmiAnnualRate: 0.75, grossIncome: 90000, monthlyDebt: 600 } },
@@ -3208,10 +3180,7 @@ function runInternalCalculationAudit() {
     const principalPaid = r.schedule.reduce((sum, row) => sum + row.principalPaid, 0);
     const componentDiff = Math.abs(r.monthlyTotal - (r.basePayment + r.taxesMonthly + r.insuranceMonthly + r.hoaMonthly + (r.schedule[0]?.pmiPaid || 0) + (Number(test.inputs.extraPayment) || 0)));
     if (r.principal < -0.01 || r.totalInterest < -0.01 || (last && Math.abs(last.endingBalance) > 0.02) || Math.abs(principalPaid - r.principal) > 0.05 || componentDiff > 0.05) {
-      console.warn('Check My Payments calculation audit warning', test, r);
+      throw new Error('Calculation audit failed for '+test.loanType);
     }
   }
 }
-applyUrlParams();
-runInternalCalculationAudit();
-render();
