@@ -1232,3 +1232,11 @@ th { position: sticky; top: 0; z-index: 1; background: #11172b; color: var(--sof
     padding-right: 52px;
   }
 }
+.input-warning,.share-note {grid-column:1/-1;font-size:.9rem;line-height:1.5;color:#f9dfa3;overflow-wrap:anywhere;margin:6px 0}
+.share-note {color:#c1d9e9}
+.student-input-group > .copy,.student-input-group > .formula-box {grid-column:1/-1}
+.rate-note {display:flex; flex-wrap:wrap; gap:.7rem;align-items:center}
+.rate-note a {color:#79e7fa}
+#source-status {display:block;width:100%;font-size:.9rem}
+.student-select select {text-overflow:ellipsis}
+[role=slider]:focus-visible {outline:3px solid white;outline-offset:3px}

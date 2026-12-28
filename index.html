@@ -20,18 +20,35 @@
   <link rel="shortcut icon" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
+  <meta name="referrer" content="strict-origin">
+  <script>
+    // Strip legacy financial query fields before loading analytics.
+    const locationForAnalytics=location.origin+location.pathname;
+    const cleaned=new URL(location.href);
+    for(const key of [...cleaned.searchParams.keys()]){
+      if(/^(?:grossIncome|monthlyDebt|agi|dependents)$/i.test(key))cleaned.searchParams.delete(key);
+    }
+    if(cleaned.href!==location.href)history.replaceState({},'',cleaned);
+  </script>
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-R3GM5FZB6T"></script>
+
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-R3GM5FZB6T');
-  </script>
+    if(location.hostname==='www.checkmypayments.com'||location.hostname==='checkmypayments.com'){
+      const tag=document.createElement('script');
+      tag.async=true;
+      tag.src='https://www.googletagmanager.com/gtag/js?id=G-R3GM5FZB6T';
+      document.head.appendChild(tag);
+      gtag('js',new Date());
+      gtag('config','G-R3GM5FZB6T',{page_location:locationForAnalytics,page_referrer:document.referrer.split(/[?#]/)[0]});
+    }
+</script>
 </head>
 <body>
   <div id="app"></div>
+  <script src="/rates.js"></script>
+  <script src="/federal.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

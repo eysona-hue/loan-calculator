@@ -1,11 +1,41 @@
 {
-  "lastConfigured": "2026-06-08",
-  "mode": "monitor-only",
-  "note": "This monitor checks official StudentAid.gov pages for availability and visible content changes. It does not automatically change calculator rates or formulas.",
+  "revision": "2026-12-28.2",
   "sources": [
-    "https://studentaid.gov/understand-aid/types/loans/interest-rates",
-    "https://studentaid.gov/manage-loans/repayment/plans",
-    "https://studentaid.gov/loan-simulator",
-    "https://studentaid.gov/announcements-events"
+    {
+      "id": "fsa-news",
+      "url": "https://fsapartners.ed.gov/knowledge-center/whats-new",
+      "match": "knowledge center|what.s new|electronic announcements",
+      "kind": "headlines"
+    },
+    {
+      "id": "repayment",
+      "url": "https://mohela.studentaid.gov/DL/resourceCenter/repaymentPlans.aspx",
+      "match": "repayment assistance plan"
+    },
+    {
+      "id": "ed-repayment",
+      "url": "https://edfinancial.studentaid.gov/lower-payment-options",
+      "match": "tiered standard"
+    },
+    {
+      "id": "education-rules",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-05-01/html/2026-08556.htm",
+      "match": "tiered standard"
+    },
+    {
+      "id": "register",
+      "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=education-department&per_page=100&order=newest",
+      "kind": "register"
+    },
+    {
+      "id": "bills",
+      "url": "https://www.govinfo.gov/rss/bills.xml",
+      "kind": "rss"
+    },
+    {
+      "id": "laws",
+      "url": "https://www.govinfo.gov/rss/plaw.xml",
+      "kind": "rss"
+    }
   ]
 }
