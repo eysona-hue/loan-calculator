@@ -5,17 +5,19 @@ const write=(file,value)=>fs.writeFileSync('dist/'+file,value);
 fs.rmSync('dist',{recursive:true,force:true});
 fs.mkdirSync('dist/es',{recursive:true});
 fs.cpSync('assets','dist/assets',{recursive:true});
-for(const file of ['styles.css','app.js','ui.js','mobile.css','federal.js','robots.txt','favicon.svg','studentLoanRates.json','seo.js','site.webmanifest','404.html','start.js'])write(file,read(file));
+for(const file of ['styles.css','app.js','ui.js','mobile.css','federal.js','robots.txt','favicon.svg','studentLoanRates.json','seo.js','site.webmanifest','404.html','landing.js','start.js'])write(file,read(file));
 // Preserve cascade order with one blocking request and keep legacy assets available.
 write('site.css',read('styles.css')+'\n'+read('mobile.css'));
 write('rates.js','const FEDERAL_STUDENT_LOAN_CONFIG = '+JSON.stringify(require('./studentLoanRates.json'))+';\n');
 // Render only the public defaults, with browser startup and network calls disabled.
 const location={protocol:'file:',pathname:'/',search:'',hash:''};
 const context={location,document:{addEventListener(){},documentElement:{dataset:{}}},window:{location,addEventListener(){}},navigator:{},URL,URLSearchParams,console};
-const pages=vm.runInNewContext(['dist/rates.js','federal.js','seo.js','ui.js','app.js'].map(read).join('\n')+`
+const pages=vm.runInNewContext(['dist/rates.js','federal.js','seo.js','ui.js','app.js','landing.js'].map(read).join('\n')+`
 runInternalCalculationAudit();
 publicPaths().flatMap(path=>['en','es'].map(lang=>{
   state.lang=lang;state.route=path;
+  if(landing())prepareLanding(path);
+  else setMode('home',false);
   return {path:localized(path),lang,head:seoHead(path),body:markup(pageBody(path))};
 }))`,context);
 const template=read('index.html');
