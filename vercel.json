@@ -108,5 +108,22 @@
       "source": "/student-loan-calculator",
       "destination": "/index.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/loan-check",
+      "schedule": "23 12 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin"
+        }
+      ]
+    }
   ]
 }

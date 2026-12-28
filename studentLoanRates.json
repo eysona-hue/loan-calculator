@@ -1,15 +1,22 @@
 {
-  "lastChecked": "2026-06-08",
-  "sourceUrl": "https://studentaid.gov/understand-aid/types/loans/interest-rates",
-  "repaymentSourceUrl": "https://studentaid.gov/manage-loans/repayment/plans",
-  "loanSimulatorUrl": "https://studentaid.gov/loan-simulator",
-  "notes": "Default educational presets for Direct Loans first disbursed on or after July 1, 2025 and before July 1, 2026. Verify current rates and fees at StudentAid.gov before making decisions.",
-  "rates": {
-    "undergrad-subsidized": { "label": "Undergraduate Direct Subsidized", "rate": 6.39, "accrual": "subsidized", "fee": 1.057, "effectiveStart": "2025-07-01", "effectiveEnd": "2026-06-30", "sourceUrl": "https://studentaid.gov/understand-aid/types/loans/interest-rates" },
-    "undergrad-unsubsidized": { "label": "Undergraduate Direct Unsubsidized", "rate": 6.39, "accrual": "unsubsidized", "fee": 1.057, "effectiveStart": "2025-07-01", "effectiveEnd": "2026-06-30", "sourceUrl": "https://studentaid.gov/understand-aid/types/loans/interest-rates" },
-    "grad-unsubsidized": { "label": "Graduate Direct Unsubsidized", "rate": 7.94, "accrual": "unsubsidized", "fee": 1.057, "effectiveStart": "2025-07-01", "effectiveEnd": "2026-06-30", "sourceUrl": "https://studentaid.gov/understand-aid/types/loans/interest-rates" },
-    "parent-plus": { "label": "Parent PLUS", "rate": 8.94, "accrual": "unsubsidized", "fee": 4.228, "effectiveStart": "2025-07-01", "effectiveEnd": "2026-06-30", "sourceUrl": "https://studentaid.gov/understand-aid/types/loans/interest-rates" },
-    "other-federal": { "label": "Other federal loan", "rate": 6.39, "accrual": "unsubsidized", "fee": 0, "effectiveStart": "2025-07-01", "effectiveEnd": "2026-06-30", "sourceUrl": "https://studentaid.gov/understand-aid/types/loans/interest-rates" }
+  "lastChecked":"2026-12-28",
+  "sourceUrl":"https://studentaid.gov/understand-aid/types/loans/interest-rates",
+  "repaymentSourceUrl":"https://www.govinfo.gov/content/pkg/FR-2026-05-01/html/2026-08556.htm",
+  "loanSimulatorUrl":"https://studentaid.gov/articles/repayment-calculator/",
+  "feeSource":"https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-05-13/fy27-sequester-required-changes-title-iv-student-aid-programs",
+  "fees":[{"from":"2020-10-01","until":"2027-10-01","direct":1.057,"plus":4.228}],
+  "years":{
+    "2023":{"undergrad":5.50,"graduate":7.05,"plus":8.05,"source":"https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2023-05-16/interest-rates-direct-loans-first-disbursed-between-july-1-2023-and-june-30-2024"},
+    "2024":{"undergrad":6.53,"graduate":8.08,"plus":9.08,"source":"https://fsapartners.ed.gov/fsa-print/publication/1005921"},
+    "2025":{"undergrad":6.39,"graduate":7.94,"plus":8.94,"source":"https://fsapartners.ed.gov/fsa-print/publication/1006580"},
+    "2026":{"undergrad":6.52,"graduate":8.07,"plus":9.07,"source":"https://fsapartners.ed.gov/fsa-print/publication/1007224"}
   },
-  "monitoringRecommendation": "Use a weekly GitHub Action or Vercel Cron monitor to check official StudentAid.gov source pages for changes. If a change is detected, create a review note rather than silently changing calculations."
+  "rates":{
+    "undergrad-subsidized":{"key":"undergrad","label":"Undergraduate Direct Subsidized","es":"Grado · Direct subsidiado"},
+    "undergrad-unsubsidized":{"key":"undergrad","label":"Undergraduate Direct Unsubsidized","es":"Grado · Direct no subsidiado"},
+    "grad-unsubsidized":{"key":"graduate","label":"Graduate / professional Direct Unsubsidized","es":"Posgrado · Direct no subsidiado"},
+    "parent-plus":{"key":"plus","label":"Parent PLUS","es":"Parent PLUS · Padres"},
+    "grad-plus":{"key":"plus","label":"Grad PLUS · existing or exception","es":"Grad PLUS · vigente o excepción"},
+    "other-federal":{"key":null,"label":"Other · manual estimate","es":"Otro · cálculo manual"}
+  }
 }
