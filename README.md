@@ -21,7 +21,7 @@ Release candidate prepared December 28, 2026. Built from [v25.12 on main](https:
 
 - With the default examples, type 500000 into Home Price. Confirm $90,000 down and $3,699 a month including the sample extra payment. Switch to Car and type 42000. Confirm $5,000 down and $1,016 a month.
 - Clear income. The affordability score disappears. Copy A to B and check four ties. Change B to 5.55%, preview the shared fields, copy the link and open in another tab. It should reopen Compare and exclude income and other debt. Reset and refresh.
-- Choose the 2026–27 subsidized undergraduate example with $30,000 and no other Direct Loans. At 6.52% it should estimate $261.66 per month over 15 years. Confirm that Parent PLUS hides RAP. Choose a manual period and confirm the calculator asks for a rate and fee.
+- Use $30,000 as a hypothetical 2026–27 undergraduate amount with no other Direct Loans. Confirm the annual limit warning. At 6.52% it should estimate $261.66 per month over 15 years. Confirm that Parent PLUS hides RAP. Choose a manual period and confirm the calculator asks for a rate and fee.
 - Check English and Spanish, mobile and desktop, paper or PDF preview and CSV. Confirm the links, /robots.txt, /sitemap.xml, /student-loan-calculator and www canonical tags. Google Analytics G-R3GM5FZB6T loads only on production hostnames. Verify real traffic and URL privacy after publishing. Search Console and ad settings were left alone.
 
 ## Turn on the daily check

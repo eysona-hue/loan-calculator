@@ -4,7 +4,7 @@ const APP_VERSION = '26.0.0';
 
 const palette = ['#66e4f2', '#a78bfa', '#fbbf24', '#34d399', '#fb7185', '#60a5fa'];
 const state = {
-  lang: localStorage.getItem('check_my_payments_lang') || 'en',
+  lang: (()=>{try{return localStorage.getItem('check_my_payments_lang')==='es'?'es':'en'}catch{return 'en'}})(),
   route: window.location.pathname,
   loanType: 'home',
   activeTab: 'charts',
@@ -2078,7 +2078,7 @@ seoPages['/student-loan-calculator'] = {
     intro: 'Estimate what a federal student loan could cost over time. This calculator focuses on standard repayment estimates, daily interest, interest before repayment, total interest, and total repayment cost. It is not an official Department of Education calculator.',
     sections: [
       ['How federal student loan interest works', ['Federal student loans often use simple daily interest.', 'Daily interest is estimated as current principal balance times the annual interest rate divided by 365.25.', 'Unsubsidized and PLUS loans can accrue interest before repayment begins. Subsidized loans may not accrue interest during eligible in-school or grace periods.']],
-      ['What this calculator does not include', ['This calculator does not estimate SAVE, IBR, PAYE, ICR, PSLF, forgiveness, deferment, forbearance, or income-driven repayment payments.', 'Actual payments may vary by servicer, repayment plan, loan type, fees, capitalization rules, deferment, forbearance, and federal law changes.']],
+      ['What this calculator does not include', ['This calculator does not estimate SAVE, IBR, PAYE, ICR, PSLF, forgiveness, deferment, forbearance, or full income-driven repayment schedules.', 'Actual payments may vary by servicer, repayment plan, loan type, fees, capitalization rules, deferment, forbearance, and federal law changes.']],
       ['Official federal resources', ['For official repayment plan comparisons, use the Federal Student Aid Repayment Calculator at StudentAid.gov.', 'Verify current interest rates and fees at the Federal Student Aid interest rates and fees page.']]
     ],
     faq: [
@@ -2096,7 +2096,7 @@ seoPages['/student-loan-calculator'] = {
     intro: 'Estima cuánto podría costar un préstamo estudiantil federal con el tiempo. Esta calculadora se enfoca en pago estándar, interés diario, interés antes de comenzar el repago, interés total y costo total. No es una calculadora oficial del Departamento de Educación.',
     sections: [
       ['Cómo funciona el interés de préstamos estudiantiles federales', ['Los préstamos estudiantiles federales suelen usar interés diario simple.', 'El interés diario se estima como balance principal actual por tasa anual dividido entre 365.25.', 'Préstamos no subsidiados y PLUS pueden acumular interés antes de comenzar el repago. Los subsidiados pueden no acumular interés durante períodos elegibles de estudio o gracia.']],
-      ['Qué no incluye esta calculadora', ['Esta calculadora no estima SAVE, IBR, PAYE, ICR, PSLF, perdón, aplazamiento, indulgencia ni pagos basados en ingresos.', 'Los pagos reales pueden variar por administrador, plan de repago, tipo de préstamo, cargos, reglas de capitalización y cambios de ley federal.']],
+      ['Qué no incluye esta calculadora', ['Esta calculadora no estima SAVE, IBR, PAYE, ICR, PSLF, perdón, aplazamiento, indulgencia ni calendarios completos de pagos basados en ingresos.', 'Los pagos reales pueden variar por administrador, plan de repago, tipo de préstamo, cargos, reglas de capitalización y cambios de ley federal.']],
       ['Recursos oficiales federales', ['Para comparar opciones oficiales de repago, usa el Federal Student Aid Repayment Calculator en StudentAid.gov.', 'Verifica tasas y cargos actuales en la página oficial de Federal Student Aid.']]
     ],
     faq: [
@@ -2136,15 +2136,21 @@ function loanCalc(inputs, loanType, extraOverride = null, rateOverride = null) {
   let totalPrincipal = 0;
   let totalPmi = 0;
   const schedule = [];
-  for (let month = 1; month <= months && balance > 0.005; month++) {
+  for (let month = 1; month <= months && balance > 0; month++) {
     const startBalance = balance;
     const interest = startBalance * monthlyRate;
     const currentLtv = price > 0 ? startBalance / price : 0;
     const pmi = monthlyPmiEstimate > 0 && currentLtv > 0.8 ? monthlyPmiEstimate : 0;
-    const scheduledPrincipal = Math.max(basePayment - interest, 0);
-    const principalPaid = Math.min(scheduledPrincipal + extra, startBalance);
-    const loanPayment = Math.min(basePayment + extra, interest + principalPaid);
-    balance = Math.max(startBalance - principalPaid, 0);
+    // Present value of remaining installments minus the accumulated extra payments.
+    // This avoids compounding small rounding errors over very long loan terms.
+    const logRate=Math.log1p(monthlyRate);
+    const scheduled=monthlyRate===0?principal*(months-month)/months:
+      principal*Math.expm1(-(months-month)*logRate)/Math.expm1(-months*logRate);
+    const extraAccumulated=extra*(monthlyRate===0?month:Math.expm1(month*logRate)/monthlyRate);
+    balance=Math.min(startBalance,Math.max(0,scheduled-extraAccumulated));
+    if(balance<1e-8)balance=0;
+    const principalPaid=startBalance-balance;
+    const loanPayment=interest+principalPaid;
     totalInterest += interest;
     totalPrincipal += principalPaid;
     totalPmi += pmi;
@@ -2204,6 +2210,14 @@ function planInfo(s,r){
 }
 function studentNotice(s,r){
   const msg=[];
+  if(s.loanType==='undergrad-subsidized'){
+    msg.push(tr('The subsidized annual limit is $3,500 in year one, $4,500 in year two and $5,500 in later years. Your school may award less.','El límite anual subsidiado es de $3,500 en primer año, $4,500 en segundo y $5,500 en años posteriores. Tu institución puede otorgar menos.'));
+  }else if(s.loanType==='undergrad-unsubsidized'){
+    msg.push(tr('The combined undergraduate annual limit depends on year and dependency status. It generally ranges from $5,500 to $12,500.','El límite anual combinado depende del año y de la situación de dependencia. Por lo general va de $5,500 a $12,500.'));
+  }
+  if((s.loanType==='undergrad-subsidized'&&s.loanAmount>5500)||(s.loanType==='undergrad-unsubsidized'&&s.loanAmount>12500)){
+    msg.unshift(tr('Above the usual annual limit. This is a hypothetical example. Model each loan separately using its own rate.','Supera el límite anual habitual. Es un ejemplo hipotético. Calcula cada préstamo por separado con su propia tasa.'));
+  }
   if(s.cohort==='manual')msg.push(tr('No verified preset for this period. Use your own rate, fee and repayment term.','No hay tasa verificada para este período. Ingresa tu tasa, comisión y plazo.'));
   if(s.loanType==='parent-plus')msg.push(tr('Parent PLUS has no automatic grace period. Confirm any requested deferment and capitalization. Parent PLUS is excluded from RAP.','Parent PLUS no tiene gracia automática. Confirma el aplazamiento y la capitalización. Parent PLUS no participa en RAP.'));
   if(+s.cohort>=2026){
@@ -2211,7 +2225,7 @@ function studentNotice(s,r){
     if(s.loanType==='grad-plus')msg.push(tr('Grad PLUS generally closed to new borrowers from July 1, 2026. Confirm a transition exception before relying on this example.','Grad PLUS generalmente no está disponible para nuevos prestatarios desde julio de 2026. Confirma una excepción antes de usar este ejemplo.'));
     if(s.loanType==='grad-unsubsidized')msg.push(tr('Annual limits are generally $20,500 for graduate or $50,000 for professional programs. Verify program classification, enrollment and exceptions.','Los límites anuales suelen ser $20,500 para posgrado o $50,000 para programas profesionales. Verifica la clasificación, la matrícula y las excepciones.'));
   }
-  if(s.otherPrincipal>0)msg.push(tr('Your other loans affect the term only. Results show this loan alone. The $50 minimum applies at borrower level and may change the allocation.','Los demás préstamos solo afectan el plazo. El resultado corresponde a este préstamo. El mínimo de $50 se aplica al prestatario y puede cambiar la distribución.'));
+  if(r.automatic&&s.otherPrincipal>0)msg.push(tr('Your other loans affect the term only. Results show this loan alone. The $50 minimum applies at borrower level and may change the allocation.','Los demás préstamos solo afectan el plazo. El resultado corresponde a este préstamo. El mínimo de $50 se aplica al prestatario y puede cambiar la distribución.'));
   if(!r.automatic) msg.push(tr('A custom term does not establish federal plan eligibility.','Un plazo personalizado no determina la elegibilidad federal.'));
   return msg.map(m=>`<p class="input-warning">${m}</p>`).join('');
 }
@@ -2260,7 +2274,7 @@ function studentLoanPage() {
         </div>
         <div class="student-input-group"><h3>${L.groupRepayment}</h3>
           ${canAuto && Number(s.cohort)<2026?studentSelect('newer',tr('Also borrowed a Direct Loan since July 1, 2026?','¿Otro préstamo Direct desde julio de 2026?'),[['no','No'],['yes',tr('Yes','Sí')]]):''}
-          ${canAuto ?studentField('otherPrincipal',tr('Other Direct Loan principal at plan entry','Otro capital Direct al iniciar el plan'),'$','',0,1e7,.01,tr('Excludes this loan','Excluye este préstamo')):''}
+          ${canAuto && result.automatic ?studentField('otherPrincipal',tr('Other Direct Loan principal at plan entry','Otro capital Direct al iniciar el plan'),'$','',0,1e7,.01,tr('Excludes this loan','Excluye este préstamo')):''}
           ${studentSelect('repaymentYears', L.term, termOptions)}
           ${s.repaymentYears === 'custom' ? studentField('customYears', L.customYears, '', tr('years','años'), 1, 30, 1) : ''}
           ${['undergrad-subsidized','other-federal'].includes(s.loanType)? studentSelect('interestAccrual', L.accrual, [['subsidized', L.subsidized], ['unsubsidized', L.unsubsidized]]) : `<p class="copy">${L.unsubsidized}</p>`}
@@ -2346,6 +2360,7 @@ function setStudentValue(key,value,show=true){
     s.annualRate=preset.rate??'';
     s.loanFeePercent=preset.fee??'';
     s.repaymentYears=preset.rate===null?'custom':'auto';
+    if(preset.rate===null){s.otherPrincipal=0;s.newer='no';}
     if(key==='loanType'){
       s.interestAccrual=value==='undergrad-subsidized'?'subsidized':'unsubsidized';
       s.monthsBeforeRepayment=value.endsWith('plus')?0:6;
@@ -2535,8 +2550,8 @@ function comparisonPanel(L, r, noExtra, rateUp, housingRatio, totalDebtRatio) {
 function scenarioCard(item, bestMonthly, bestInterest) {
   const r = item.result;
   const tags = [];
-  if (Math.abs(r.monthlyTotal - bestMonthly) < 0.5) tags.push(state.lang === 'es' ? 'Pago más bajo' : 'Lowest payment');
-  if (Math.abs(r.totalInterest - bestInterest) < 0.5) tags.push(state.lang === 'es' ? 'Menor interés' : 'Lowest interest');
+  if (Math.round(r.monthlyTotal)===Math.round(bestMonthly)) tags.push(state.lang === 'es' ? 'Pago más bajo' : 'Lowest payment');
+  if (Math.round(r.totalInterest)===Math.round(bestInterest)) tags.push(state.lang === 'es' ? 'Menor interés' : 'Lowest interest');
   return `<article class="scenario-card">
     <div class="scenario-title"><strong>${item.label}</strong>${tags.map(t => `<span>${t}</span>`).join('')}</div>
     <p>${item.note}</p>
@@ -3007,7 +3022,7 @@ function printReport(L, r, housingRatio, totalDebtRatio) {
   const nextTitle = state.lang === 'es' ? 'Próximos pasos recomendados' : 'Recommended next steps';
   const scheduleTitle = state.lang === 'es' ? 'Calendario mensual de amortización' : 'Monthly amortization schedule';
   const promo = state.lang === 'es' ? `Crea tu propio reporte gratis en https://www.checkmypayments.com` : `Create your own free loan report at https://www.checkmypayments.com`;
-  return `<section class="report-cover"><div><small>${generated}</small><h1>${title}</h1><p>${state.lang === 'es' ? 'Un resumen claro para comparar pagos, interés, capacidad de pago y amortización mensual.' : 'A clear summary for comparing payments, interest, affordability, and monthly amortization.'}</p></div><div class="report-cover-box"><strong>${money(r.monthlyTotal)}</strong><span>${L.firstPayment}</span></div></section><p class="report-disclaimer">${L.disclaimer}</p><h2>${state.lang === 'es' ? 'Resumen inteligente' : 'Smart summary'}</h2><p class="report-smart">${smartSummaryText(L, r, loanCalc(state.inputs, state.loanType, 0), housingRatio, totalDebtRatio, r.price ? (r.down / r.price) * 100 : 0)}</p><h2>${summaryTitle}</h2><div class="report-grid">${bigStat(state.lang === 'es' ? 'Tipo' : 'Loan Type', state.loanType === 'home' ? L.homeLoan : L.carLoan)}${bigStat(L.metrics.amount, money(r.principal))}${bigStat(L.metrics.interest, money(r.totalInterest))}${bigStat(L.metrics.saved, money(r.interestSaved))}${bigStat(L.metrics.payoff, formatMonths(r.payoffMonth))}${bigStat(L.bigStats.totalPaid, money(r.totalPaidIncludingDownPayment))}</div><h2>${paymentTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Categoría' : 'Category'}</th><th>${state.lang === 'es' ? 'Monto' : 'Amount'}</th><th>%</th></tr></thead><tbody>${reportPaymentRows(L, r)}</tbody></table><h2>${state.lang === 'es' ? 'Lectura de capacidad de pago' : 'Affordability reading'}</h2><p><strong>${score.title}.</strong> ${score.message} ${state.inputs.grossIncome ? `${state.lang==='es'?'Pago / ingreso':'Payment / income'} ${num(housingRatio)}% · ${state.lang==='es'?'Deuda total':'Total debt'} ${num(totalDebtRatio)}%.` : ''}</p><h2>${scenarioTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportScenarioRows()}</tbody></table><h2>${state.lang === 'es' ? 'Comparación préstamo A vs B' : 'Loan A vs Loan B comparison'}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportManualComparisonRows()}</tbody></table><h2>${nextTitle}</h2>${reportNextSteps(score)}<h2>${scheduleTitle}</h2><table><thead><tr><th>Month</th><th>Starting Balance</th><th>Payment</th><th>Principal</th><th>Interest</th><th>PMI</th><th>${tr("Recurring costs","Gastos recurrentes")}</th><th>Ending Balance</th></tr></thead><tbody>${rows}</tbody></table><p class="report-note"><strong>${promo}</strong><br>${SITE_URL} | ${CONTACT_EMAIL}</p>`;
+  return `<section class="report-cover"><div><small>${generated}</small><h1>${title}</h1><p>${state.lang === 'es' ? 'Un resumen claro para comparar pagos, interés, capacidad de pago y amortización mensual.' : 'A clear summary for comparing payments, interest, affordability, and monthly amortization.'}</p></div><div class="report-cover-box"><strong>${money(r.monthlyTotal)}</strong><span>${L.firstPayment}</span></div></section><p class="report-disclaimer">${L.disclaimer}</p><h2>${state.lang === 'es' ? 'Resumen inteligente' : 'Smart summary'}</h2><p class="report-smart">${smartSummaryText(L, r, loanCalc(state.inputs, state.loanType, 0), housingRatio, totalDebtRatio, r.price ? (r.down / r.price) * 100 : 0)}</p><h2>${summaryTitle}</h2><div class="report-grid">${bigStat(state.lang === 'es' ? 'Tipo' : 'Loan Type', state.loanType === 'home' ? L.homeLoan : L.carLoan)}${bigStat(L.metrics.amount, money(r.principal))}${bigStat(L.metrics.interest, money(r.totalInterest))}${bigStat(L.metrics.saved, money(r.interestSaved))}${bigStat(L.metrics.payoff, formatMonths(r.payoffMonth))}${bigStat(L.bigStats.totalPaid, money(r.totalPaidIncludingDownPayment))}</div><h2>${paymentTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Categoría' : 'Category'}</th><th>${state.lang === 'es' ? 'Monto' : 'Amount'}</th><th>%</th></tr></thead><tbody>${reportPaymentRows(L, r)}</tbody></table><h2>${state.lang === 'es' ? 'Lectura de capacidad de pago' : 'Affordability reading'}</h2><p><strong>${score.title}.</strong> ${score.message} ${state.inputs.grossIncome ? `${state.lang==='es'?'Pago / ingreso':'Payment / income'} ${num(housingRatio)}% · ${state.lang==='es'?'Deuda total':'Total debt'} ${num(totalDebtRatio)}%.` : ''}</p><h2>${scenarioTitle}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportScenarioRows()}</tbody></table><h2>${state.lang === 'es' ? 'Comparación préstamo A vs B' : 'Loan A vs Loan B comparison'}</h2><table class="report-mini-table"><thead><tr><th>${state.lang === 'es' ? 'Escenario' : 'Scenario'}</th><th>${state.lang === 'es' ? 'Pago mensual' : 'Monthly payment'}</th><th>${state.lang === 'es' ? 'Interés total' : 'Total interest'}</th><th>${state.lang === 'es' ? 'Pago final' : 'Payoff'}</th><th>${state.lang === 'es' ? 'Total pagado' : 'Total paid'}</th></tr></thead><tbody>${reportManualComparisonRows()}</tbody></table><h2>${nextTitle}</h2>${reportNextSteps(score)}<h2>${scheduleTitle}</h2><table><thead><tr><th>${tr('Month','Mes')}</th><th>${tr('Starting balance','Saldo inicial')}</th><th>${tr('Payment','Pago')}</th><th>${tr('Principal','Capital')}</th><th>${tr('Interest','Interés')}</th><th>PMI</th><th>${tr("Recurring costs","Gastos recurrentes")}</th><th>${tr('Ending balance','Saldo final')}</th></tr></thead><tbody>${rows}</tbody></table><p class="report-note"><strong>${promo}</strong><br>${SITE_URL} | ${CONTACT_EMAIL}</p>`;
 }
 function formatMonths(m) { const L = currentText(); const y = Math.floor(m / 12); const mo = m % 12; return state.lang === 'es' ? `${y}a ${mo}m` : `${y}y ${mo}m`; }
 
@@ -3101,7 +3116,7 @@ function studentReportHtml(L, result) {
       <tr><th>${L.loanType}</th><td>${loanLabel}</td></tr>
       <tr><th>${tr('First disbursement','Primer desembolso')}</th><td>${s.cohort==='manual'?tr('Manual','Manual'):`Jul ${s.cohort} – Jun ${Number(s.cohort)+1}`}</td></tr>
       <tr><th>${tr('Plan','Plan')}</th><td>${planInfo(s,result)}</td></tr>
-      <tr><th>${tr('Other principal','Otro capital')}</th><td>${money2(s.otherPrincipal)}</td></tr>
+      <tr><th>${tr('Other principal','Otro capital')}</th><td>${result.automatic?money2(s.otherPrincipal):'—'}</td></tr>
       <tr><th>${tr('Fee withheld / net funds','Comisión / desembolso neto')}</th><td>${money2(result.estimatedFee)} / ${money2(result.net)}</td></tr>
       <tr><th>${tr('Opening principal','Capital inicial')}</th><td>${money2(result.repaymentPrincipal)}</td></tr>
       <tr><th>${L.annualRate}</th><td>${s.annualRate}%</td></tr>
@@ -3149,7 +3164,7 @@ function printPdf() {
 
 function attachEvents() {
   document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); navigate(a.getAttribute('data-nav')); if(a.classList.contains('inline-cta') && state.activeTab!=='charts')document.querySelector('.tabs')?.scrollIntoView(); }));
-  document.getElementById('langBtn')?.addEventListener('click', () => { state.lang = state.lang === 'en' ? 'es' : 'en'; localStorage.setItem('check_my_payments_lang', state.lang); document.documentElement.lang = state.lang; render(); });
+  document.getElementById('langBtn')?.addEventListener('click', () => { state.lang = state.lang === 'en' ? 'es' : 'en'; try{localStorage.setItem('check_my_payments_lang', state.lang)}catch{} document.documentElement.lang = state.lang; render(); });
   document.getElementById('resetBtn')?.addEventListener('click', reset);
   document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => { setMode(btn.dataset.mode); }));
 

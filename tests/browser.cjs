@@ -45,11 +45,11 @@ const fs=require('fs'),assert=require('node:assert/strict');
  }
  await p.goto(base+'/student-loan-calculator');
  assert.equal(await val(sf('annualRate')),'6.52');
- await enter(sf('loanAmount'),'30000');assert((await text('.student-payment')).includes('15 years'));
+ await enter(sf('loanAmount'),'30000');assert((await text('.student-inputs')).includes('annual limit'));assert((await text('.student-payment')).includes('15 years'));
  await at(sc('cohort')).selectOption('2025');assert.equal(await val(sf('annualRate')),'6.39');
  await at(sc('newer')).selectOption('yes');assert((await text('.student-payment')).includes('15 years'));
  await at(sc('loanType')).selectOption('parent-plus');assert.equal(await val(sf('loanFeePercent')),'4.228');assert.equal(await at(sc('rap')).count(),0);
- await click('#resetBtn');assert.equal(await val(sf('loanAmount')),'15000');assert.equal(await val(sf('annualRate')),'6.52');
+ await click('#resetBtn');assert.equal(await val(sf('loanAmount')),'3500');assert.equal(await val(sf('annualRate')),'6.52');
  await at(sc('rap')).selectOption('yes');await enter(sf('agi'),'60000');await enter(sf('dependents'),'2');assert.match(await text('.student-inputs'),/\$150\.00/);
  const [sr]=await Promise.all([p.waitForEvent('popup'),click('#studentPdfBtn')]);
  assert((await sr.locator('body').innerText()).includes('Tiered Standard'));await sr.close();

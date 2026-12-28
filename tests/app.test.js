@@ -37,7 +37,7 @@ test('zero percent, $50 minimum, residual and huge extra',()=>{
   assert.equal(run({annualRate:0,loanAmount:4000,extraPayment:9999}).monthlyTotal,4000);
 });
 test('accrual kept separate unless requested',()=>{
-  const u={interestAccrual:'unsubsidized',annualRate:6,monthsBeforeRepayment:6};
+  const u={loanAmount:15000,interestAccrual:'unsubsidized',annualRate:6,monthsBeforeRepayment:6};
   near(run(u).interestBeforeRepayment,450);near(run(u).repaymentPrincipal,15000);
   near(run({...u,capitalization:'add'}).repaymentPrincipal,15450);
   near(run().interestBeforeRepayment,0);
@@ -127,3 +127,24 @@ test('scheduled check uses storage, retries failed delivery and redacts public s
   t.mock.timers.tick(7*86400000);
   await call('check');assert.equal(alerts.length,3);
 });
+
+test('home and car installments reconcile to the cent even at long terms and extreme rates',()=>{
+ const src=fs.readFileSync('app.js','utf8');
+ const calc=vm.runInNewContext(src.slice(src.indexOf('function loanCalc('),src.indexOf('function currentText('))+';loanCalc');
+ for(const years of [1,5,15,30,40,50])for(const rate of [0,.001,4,6.52,25,40,60,80,100])for(const extraPayment of [0,250,1e6])for(const mode of ['home','car']){
+  const x=calc({price:400000,downPayment:40000,years,rate,extraPayment,taxes:2400,insurance:1200,hoa:10,pmiAnnualRate:.75},mode);
+  const i=rate/1200,n=12*years;
+  const independent=i===0?360000/n:360000*i/(1-(1+i)**-n);
+  near(x.basePayment,independent);
+  assert.equal(x.schedule.at(-1).endingBalance,0);
+  near(x.totalPrincipal,360000);
+  near(x.schedule[0].totalPayment,x.monthlyTotal);
+  near(x.totalPaidIncludingDownPayment,40000+x.schedule.reduce((acc,row)=>acc+row.totalPayment,0));
+  for(const row of x.schedule){
+   near(row.interestPaid,row.startBalance*i);
+   near(row.loanPayment,Math.min(row.startBalance*(1+i),independent+extraPayment));
+   near(row.pmiPaid,mode==='home'&&row.startBalance>320000?225:0);
+  }
+ }
+});
+

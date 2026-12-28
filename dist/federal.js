@@ -17,7 +17,7 @@ function studentPreset(s) {
 function studentDefaults(now=new Date()) {
   const y=now.getUTCFullYear()-(now.getUTCMonth()<6?1:0);
   const cohort=FEDERAL_STUDENT_LOAN_CONFIG.years[y]?String(y):'manual';
-  const s={loanAmount:15000,cohort,loanType:'undergrad-subsidized',repaymentYears:'auto',
+  const s={loanAmount:3500,cohort,loanType:'undergrad-subsidized',repaymentYears:'auto',
     customYears:10,interestAccrual:'subsidized',monthsBeforeRepayment:6,extraPayment:0,
     otherPrincipal:0,newer:'no',rap:'no',agi:'',dependents:0,capitalization:'separate'};
   const preset=studentPreset(s);
