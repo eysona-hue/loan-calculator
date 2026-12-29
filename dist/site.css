@@ -1439,3 +1439,15 @@ input.rail{height:42px}
 [data-theme=light] .focusResult small{color:var(--accent2)}
 .termGrid tr.chosen>*{background:var(--glow)}
 .termGrid button:focus-visible{outline:3px solid var(--accent)}
+
+/* Directory links stay visible without JavaScript. */
+#calculators{margin:24px 0;padding:clamp(16px,3vw,32px)}
+#directoryTitle{margin:0 0 20px;letter-spacing:-.035em;font-size:clamp(22px,3vw,30px)}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.topics h3{margin:0 0 8px;font-size:18px;letter-spacing:-.025em}
+.topics a{min-height:44px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);gap:10px;padding:9px 0;font-size:15px;line-height:1.35;color:var(--hint)}
+.topics .topicTool{color:var(--accent2);font-weight:700}
+.topics a:hover,.topics a:focus-visible{color:var(--text);text-decoration:underline}
+#more nav{max-height:70vh;overflow-y:auto}
+@media(max-width:850px){.topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.topics{grid-template-columns:minmax(0,1fr);gap:22px}}

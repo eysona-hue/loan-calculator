@@ -1,6 +1,6 @@
 const CONTACT_EMAIL = 'loancal@altmail.kr';
 const SITE_URL = 'https://www.checkmypayments.com';
-const APP_VERSION = '28.0.0';
+const APP_VERSION = '28.1.0';
 
 const palette = ['#66e4f2', '#a78bfa', '#fbbf24', '#34d399', '#fb7185', '#60a5fa'];
 const state = {
@@ -86,7 +86,7 @@ const t = {
   },
   es: {
     brandSub: 'Calculadora simple para estimar pagos mensuales antes de tomar un préstamo', calc: 'Calculadora', about: 'Acerca de', privacy: 'Privacidad', terms: 'Términos', contact: 'Contacto', reset: 'Reiniciar',
-    kicker: 'Calculadora inteligente para préstamos de vivienda y autos', hero: 'Calculadora Simple de Préstamos',
+    kicker: 'Calculadora inteligente para préstamos de vivienda y autos', hero: 'Calculadora de préstamos',
     lead: 'Usa Check My Payments para estimar pagos mensuales, comparar plazos y entender el costo total antes de tomar un préstamo.',
     startNote: 'Empieza aquí: ingresa los datos de tu préstamo abajo, luego revisa el pago, las gráficas, el CSV y el reporte PDF.',
     homeLoan: 'Préstamo de Vivienda', homeSub: 'Hipoteca, impuestos, seguro, HOA', carLoan: 'Préstamo de Auto', carSub: 'Financiamiento, seguro, cargos, adicionales',
@@ -118,8 +118,8 @@ const t = {
 const seoPages = {
   "/mortgage-calculator": {
     "en": {
-      "title": "Mortgage Calculator | Estimate Your Monthly Home Payment",
-      "description": "Estimate a monthly mortgage payment with principal, interest, property taxes, insurance, PMI, HOA, amortization, extra payments and a PDF report.",
+      "title": "Mortgage Calculator with Property Taxes, Insurance and PMI",
+      "description": "Estimate a monthly mortgage payment with principal, interest, taxes, insurance, PMI and HOA dues. Compare offers and download your amortization schedule.",
       "heading": "Mortgage Calculator",
       "intro": "Use this mortgage calculator to estimate a realistic first monthly home payment before you speak with a lender or make an offer. It includes principal and interest plus common housing costs such as taxes, insurance, HOA and PMI when applicable.",
       "sections": [
@@ -170,8 +170,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de Hipoteca | Estima tu Pago Mensual de Vivienda",
-      "description": "Estima la cuota de tu hipoteca con capital, intereses, impuestos, seguro, PMI y cuotas de asociación. Compara pagos extra y descarga la tabla mensual.",
+      "title": "Calculadora de hipoteca con impuestos, seguro y PMI",
+      "description": "Calcula tu pago mensual de hipoteca con capital, intereses, impuestos, seguro y cuotas de asociación. Compara ofertas y descarga tu tabla de amortización.",
       "heading": "Calculadora de Hipoteca",
       "intro": "Usa esta calculadora de hipoteca para estimar un primer pago mensual realista antes de hablar con un prestamista o hacer una oferta. Incluye principal e interés, más costos comunes como impuestos, seguro, HOA y PMI cuando aplica.",
       "sections": [
@@ -224,8 +224,8 @@ const seoPages = {
   },
   "/car-loan-calculator": {
     "en": {
-      "title": "Car Loan Calculator | Estimate Your Monthly Auto Payment",
-      "description": "Estimate a monthly car loan payment with vehicle price, down payment, interest rate, term, insurance, fees, extra payments and amortization.",
+      "title": "Auto Loan Calculator with Trade-In, Sales Tax and Fees",
+      "description": "Calculate your monthly car payment with trade-in value, loan payoff, tax and dealer fees. Compare interest across five terms from 36 to 84 months.",
       "heading": "Car Loan Calculator",
       "intro": "Use this car loan calculator to estimate a monthly auto payment before visiting a dealer or comparing financing options. It helps you see how vehicle price, down payment, term, interest rate, insurance and fees affect total cost.",
       "sections": [
@@ -276,8 +276,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de Préstamo de Auto | Estima tu Pago Mensual",
-      "description": "Estima la cuota de un préstamo de auto según el precio, la inicial, la tasa y el plazo. Agrega el seguro y otros gastos para ver el costo mensual completo.",
+      "title": "Calculadora de préstamo de auto con impuestos y cargos",
+      "description": "Calcula la cuota de tu auto con impuestos, cargos y el saldo del vehículo que entregas. Compara el pago y los intereses de cinco plazos de 36 a 84 meses.",
       "heading": "Calculadora de Préstamo de Auto",
       "intro": "Usa esta calculadora para estimar un pago mensual de auto antes de visitar un dealer o comparar financiamiento. Ayuda a ver cómo precio, inicial, plazo, tasa, seguro y cargos afectan el costo total.",
       "sections": [
@@ -330,8 +330,8 @@ const seoPages = {
   },
   "/amortization-calculator": {
     "en": {
-      "title": "Amortization Calculator | Monthly Principal and Interest",
-      "description": "See how much of each monthly loan payment goes toward principal, interest and PMI. Check starting and ending balances and download your full schedule.",
+      "title": "Amortization Calculator with Monthly Loan Schedule and CSV",
+      "description": "See how each payment reduces your loan balance. Review principal and interest by year or month, test extra payments and download your schedule as a CSV.",
       "heading": "Loan Amortization Calculator",
       "intro": "Use the amortization calculator to see how every monthly payment is divided between interest and principal. This helps explain why early payments often reduce the balance slowly and why extra payments can save interest.",
       "sections": [
@@ -373,8 +373,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de amortización y calendario de pagos mensual",
-      "description": "Consulta el saldo inicial y final de cada mes, cuánto va al capital, cuánto pagas en intereses y cómo los abonos extra cambian tu tabla de amortización.",
+      "title": "Calculadora de amortización con tabla de pagos mensuales",
+      "description": "Consulta cuánto pagas de capital e intereses cada mes y cómo baja tu saldo. Prueba abonos extra y descarga la tabla de amortización en formato CSV.",
       "heading": "Calculadora de Amortización",
       "intro": "Usa la calculadora de amortización para ver cómo cada pago mensual se divide entre interés y principal. Esto ayuda a entender por qué al inicio el balance baja lentamente y cómo pagos extra pueden ahorrar interés.",
       "sections": [
@@ -418,8 +418,8 @@ const seoPages = {
   },
   "/extra-payment-calculator": {
     "en": {
-      "title": "Extra Payment Calculator | Interest and Payoff Savings",
-      "description": "Calculate how extra monthly payments may reduce total loan interest, bring your payoff date forward and change the balance on your amortization schedule.",
+      "title": "Extra Payment Calculator for Payoff and Interest Savings",
+      "description": "See how much interest you could save by paying extra toward principal each month. Compare the number of payments with and without the extra amount.",
       "heading": "Extra Payment Calculator",
       "intro": "Use the extra payment calculator to test how adding money to your monthly payment can reduce the balance faster. Even small extra payments can make a meaningful difference over a long loan term.",
       "sections": [
@@ -460,8 +460,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de pagos extra y ahorro de intereses mensuales",
-      "description": "Prueba cuánto puedes ahorrar en intereses con abonos mensuales al capital y compara el plazo de tu préstamo con y sin pagos adicionales cada mes.",
+      "title": "Calculadora de abonos a capital y ahorro en intereses",
+      "description": "Calcula cuánto interés podrías ahorrar al hacer pagos adicionales al capital cada mes. Compara el plazo de tu préstamo con y sin los abonos extra.",
       "heading": "Calculadora de Pagos Extra",
       "intro": "Usa esta calculadora para probar cómo agregar dinero al pago mensual puede reducir el balance más rápido. Incluso pagos pequeños pueden marcar diferencia en préstamos largos.",
       "sections": [
@@ -504,8 +504,8 @@ const seoPages = {
   },
   "/affordability-calculator": {
     "en": {
-      "title": "Loan Affordability Calculator | Estimate Your Budget",
-      "description": "Estimate how a loan payment fits your budget using monthly income, other debts and housing costs. See how changing the down payment affects your ratios.",
+      "title": "Home Affordability Calculator for Income and Monthly Debt",
+      "description": "Check how a proposed mortgage payment fits your income and monthly debts. Adjust the home price and down payment to compare housing and debt ratios.",
       "heading": "Loan Affordability Calculator",
       "intro": "Use the affordability calculator to compare the estimated payment with income and other monthly debt. The goal is to understand whether the payment may feel comfortable, stretched or risky before you borrow.",
       "sections": [
@@ -548,8 +548,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de capacidad de pago para préstamos a tasa fija",
-      "description": "Calcula qué parte de tus ingresos se destinaría a la vivienda y a otras deudas. Prueba cuotas para ver cómo encajaría el préstamo en tu presupuesto.",
+      "title": "Calculadora de capacidad de pago para comprar vivienda",
+      "description": "Compara la cuota de una hipoteca con tus ingresos y deudas mensuales. Ajusta el precio y el pago inicial para ver qué parte de tu ingreso usarías.",
       "heading": "Calculadora de Capacidad de Pago",
       "intro": "Usa esta calculadora para comparar el pago estimado con tus ingresos y otras deudas mensuales. La meta es entender si el pago se siente cómodo, ajustado o riesgoso antes de pedir prestado.",
       "sections": [
@@ -594,8 +594,8 @@ const seoPages = {
   },
   "/pmi-calculator": {
     "en": {
-      "title": "PMI Calculator | Estimate Private Mortgage Insurance",
-      "description": "Estimate private mortgage insurance on a home loan with less than 20 percent down and see how changing the down payment affects your first monthly bill.",
+      "title": "PMI Calculator for Monthly Mortgage Insurance and Total Cost",
+      "description": "Estimate the monthly cost of private mortgage insurance. Change your down payment and PMI rate to compare premiums and see an estimated payment timeline.",
       "heading": "PMI Calculator",
       "intro": "Use the PMI calculator to estimate how private mortgage insurance may affect a home loan when the down payment is below 20 percent. The calculator treats PMI as a monthly cost and removes it when the balance reaches about 80 percent loan to value.",
       "sections": [
@@ -637,8 +637,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de PMI | Estima Seguro Hipotecario Privado",
-      "description": "Estima el costo del seguro hipotecario privado en una compra con menos del 20 % de inicial y compara el efecto de otra cuota inicial en tu primer pago.",
+      "title": "Calculadora de PMI y costo mensual del seguro hipotecario",
+      "description": "Estima el costo mensual del seguro hipotecario privado. Ajusta el pago inicial y la tasa de PMI para comparar la prima, meses previstos y el costo total.",
       "heading": "Calculadora de PMI",
       "intro": "Usa esta calculadora para estimar cómo el PMI puede afectar una hipoteca cuando el inicial es menor de 20%. La calculadora trata PMI como costo mensual y lo elimina cuando el balance llega cerca de 80% LTV.",
       "sections": [
@@ -682,8 +682,8 @@ const seoPages = {
   },
   "/personal-loan-calculator": {
     "en": {
-      "title": "Personal Loan Calculator | Monthly Payments and Interest",
-      "description": "Estimate personal loan payments, total interest and payoff timing using your loan amount, fixed interest rate, chosen term and optional extra payments.",
+      "title": "Personal Loan Calculator for Monthly Payments and Interest",
+      "description": "Estimate your monthly personal loan payment before fees. Compare fixed rates and terms side by side and see how extra payments affect total interest.",
       "heading": "Personal Loan Calculator",
       "intro": "Use this personal loan calculator to estimate the monthly payment for a fixed-rate installment loan. It can help compare terms, interest rates and extra payment strategies before you borrow.",
       "sections": [
@@ -726,8 +726,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de Préstamo Personal | Estima Pagos e Interés",
-      "description": "Calcula la cuota de un préstamo personal a tasa fija y el interés total. Cambia el monto, el plazo y los pagos adicionales para comparar el costo final.",
+      "title": "Calculadora de préstamo personal con cuota e intereses",
+      "description": "Calcula la cuota mensual de un préstamo personal a tasa fija antes de comisiones. Compara dos ofertas y estima el ahorro en intereses con abonos extra.",
       "heading": "Calculadora de Préstamo Personal",
       "intro": "Usa esta calculadora para estimar el pago mensual de un préstamo personal de tasa fija. Puede ayudar a comparar plazos, tasas y pagos extra antes de tomar prestado.",
       "sections": [
@@ -862,8 +862,8 @@ const seoPages = {
   },
   "/monthly-payment-calculator": {
     "en": {
-      "title": "Monthly Payment Calculator for Fixed Rate Loan Estimates",
-      "description": "Estimate monthly payments for a fixed rate loan. Change the amount, interest rate and repayment term to compare monthly costs and total interest paid.",
+      "title": "Monthly Payment Calculator for Fixed-Rate Loans in USD",
+      "description": "Enter the loan amount, interest rate and term to calculate your monthly payment. Check total interest, compare offers and print a repayment schedule.",
       "heading": "Monthly Payment Calculator",
       "intro": "Use this monthly payment calculator to estimate what a fixed-rate loan may cost each month. It is designed for simple planning before you compare lender quotes.",
       "sections": [
@@ -906,8 +906,8 @@ const seoPages = {
       ]
     },
     "es": {
-      "title": "Calculadora de pagos mensuales para préstamos a tasa fija",
-      "description": "Calcula la cuota de un préstamo a tasa fija y compara cómo varían el pago mensual y el interés total al cambiar el capital, la tasa o el plazo de pago.",
+      "title": "Calculadora de cuota mensual de préstamos a tasa fija",
+      "description": "Ingresa el monto en dólares, la tasa de interés y el plazo para calcular tu cuota mensual. Compara ofertas y descarga el calendario de pagos del préstamo.",
       "heading": "Calculadora de Pago Mensual",
       "intro": "Usa esta calculadora para estimar cuánto puede costar cada mes un préstamo de tasa fija. Está diseñada para planificar antes de comparar cotizaciones.",
       "sections": [
@@ -2070,8 +2070,8 @@ Object.assign(seoPages, seoExpansionPages);
 
 seoPages['/student-loan-calculator'] = {
   en: {
-    title: 'Federal Student Loan Calculator | Check My Payments',
-    description: 'Estimate federal student loan payments, daily interest and total repayment. Check rates by disbursement year and see how extra payments affect payoff.',
+    title: 'Federal Student Loan Calculator for U.S. Repayment Estimates',
+    description: 'Estimate a U.S. federal student loan payment, daily interest and total repayment. Choose a disbursement year and compare the effect of extra payments.',
     heading: 'Federal Student Loan Calculator',
     intro: 'Estimate what a federal student loan could cost over time. This calculator focuses on standard repayment estimates, daily interest, interest before repayment, total interest, and total repayment cost. It is not an official Department of Education calculator.',
     sections: [
@@ -2089,8 +2089,8 @@ seoPages['/student-loan-calculator'] = {
   },
   es: {
     title: 'Calculadora de préstamos estudiantiles federales de EE. UU.',
-    description: 'Estima pagos mensuales, interés diario, interés total y costo total de préstamos estudiantiles federales con Check My Payments. Solo estimados educativos.',
-    heading: 'Calculadora Federal de Préstamos Estudiantiles',
+    description: 'Estima la cuota, el interés diario y el costo total de un préstamo estudiantil federal de EE. UU. Elige el año de desembolso y prueba pagos adicionales.',
+    heading: 'Calculadora de préstamos estudiantiles federales',
     intro: 'Estima cuánto podría costar un préstamo estudiantil federal con el tiempo. Esta calculadora se enfoca en pago estándar, interés diario, interés antes de comenzar el repago, interés total y costo total. No es una calculadora oficial del Departamento de Educación.',
     sections: [
       ['Cómo funciona el interés de préstamos estudiantiles federales', ['Los préstamos estudiantiles federales suelen usar interés diario simple.', 'El interés diario se estima como balance principal actual por tasa anual dividido entre 365.25.', 'Préstamos no subsidiados y PLUS pueden acumular interés antes de comenzar el repago. Los subsidiados pueden no acumular interés durante períodos elegibles de estudio o gracia.']],
@@ -2410,7 +2410,7 @@ function guideLinks() {
     ['/how-amortization-works', state.lang === 'es' ? 'Cómo funciona amortización' : 'How Amortization Works'],
     ['/how-interest-rates-affect-payments', state.lang === 'es' ? 'Tasas y pagos' : 'Interest Rates and Payments'],
     ['/30-year-vs-15-year-mortgage', state.lang === 'es' ? '30 vs 15 años' : '30 vs 15 Year Mortgage'],
-    ['/what-is-pmi', state.lang === 'es' ? 'Qué es PMI' : 'What Is PMI'],
+    ['/what-is-pmi', state.lang === 'es' ? '¿Qué es el PMI?' : 'What Is PMI'],
     ['/how-much-car-loan-can-i-afford',tr('Auto budget','Presupuesto de auto')],
     ['/loan-term-vs-monthly-payment',tr('Term and payment','Plazo y cuota')],
     ['/principal-vs-interest',tr('Principal and interest','Capital e intereses')],
@@ -2834,11 +2834,21 @@ function education(L) { const faqs = homeFaq(); return `<section class="card edu
 function homeFaq() { return state.lang === 'es' ? [["¿Cómo se calcula el pago mensual?","El pago de principal e interés usa la fórmula estándar de amortización fija. Costos como impuestos, seguro, PMI y HOA se agregan como estimados separados."],["¿Los resultados son una cotización?","No. Los resultados son estimados educativos y no sustituyen una cotización de un prestamista."],["¿Puedo compartir mi cálculo?","Sí. Puedes copiar un enlace del cálculo, descargar CSV o generar un reporte PDF."]] : [["How is the monthly payment calculated?","The principal and interest payment uses the standard fixed-rate amortization formula. Costs such as taxes, insurance, PMI and HOA are added as separate estimates."],["Are the results a lender quote?","No. Results are educational estimates and do not replace a lender quote."],["Can I share my calculation?","Yes. You can copy a calculation link, download CSV or generate a PDF report."]]; }
 
 function calculatorDirectory() {
-  const title = state.lang === 'es' ? 'Explora más calculadoras y guías' : 'Explore more calculators and guides';
-  const intro = state.lang === 'es'
-    ? 'Encuentra páginas específicas para diferentes preguntas: hipoteca, auto, amortización, pagos extra, PMI, capacidad de pago, APR y guías educativas.'
-    : 'Find focused pages for different questions: mortgage, car loans, amortization, extra payments, PMI, affordability, APR and loan education guides.';
-  return `<section class="card education calculator-directory"><h2>${title}</h2><p>${intro}</p><div class="directory-grid">${guideLinks()}</div></section>`;
+  const topics=[
+    [tr('Auto loans','Préstamos de auto'),['car-loan-calculator','how-much-car-loan-can-i-afford']],
+    [tr('Mortgages & housing','Hipotecas y vivienda'),['mortgage-calculator','affordability-calculator','pmi-calculator','what-is-pmi','30-year-vs-15-year-mortgage']],
+    [tr('Personal loans','Préstamos personales'),['personal-loan-calculator','monthly-payment-calculator','how-to-calculate-monthly-loan-payments']],
+    [tr('Student loans','Préstamos estudiantiles'),['student-loan-calculator']],
+    [tr('Repayment & savings','Pagos y ahorro'),['amortization-calculator','extra-payment-calculator','how-extra-payments-reduce-interest','how-amortization-works','principal-vs-interest']],
+    [tr('Compare offers','Comparar ofertas'),['how-to-compare-loan-offers','apr-vs-interest-rate','how-interest-rates-affect-payments','loan-term-vs-monthly-payment','how-to-estimate-total-loan-cost']]
+  ];
+  return `<nav id="calculators" class="card calculator-directory" aria-labelledby="directoryTitle">
+    <h2 id="directoryTitle">${tr('Calculators and guides','Calculadoras y guías')}</h2>
+    <div class="topics">${topics.map(([name,slugs])=>`<section><h3>${name}</h3>${slugs.map(slug=>{
+      const path='/'+slug;
+      const tool=slug.endsWith('-calculator');
+      return `<a href="${localized(path)}" data-nav="${path}" class="${tool?'topicTool':'topicGuide'}">${pageLabel(path)}<span aria-hidden="true">→</span></a>`;
+    }).join('')}</section>`).join('')}</div></nav>`;
 }
 function relatedLinks(paths) {
   if (!paths || !paths.length) return '';
@@ -2847,28 +2857,28 @@ function relatedLinks(paths) {
 }
 function pageLabel(path) {
   const labels = {
-    '/': state.lang === 'es' ? 'Calculadora Simple de Préstamos' : 'Simple Loan Calculator',
+    '/': state.lang === 'es' ? 'Calculadora de préstamos' : 'Simple Loan Calculator',
     '/monthly-payment-calculator': state.lang === 'es' ? 'Calculadora de Pago Mensual' : 'Monthly Payment Calculator',
     '/mortgage-calculator': state.lang === 'es' ? 'Calculadora de Hipoteca' : 'Mortgage Calculator',
-    '/car-loan-calculator': state.lang === 'es' ? 'Calculadora de Auto' : 'Car Loan Calculator',
+    '/car-loan-calculator': state.lang === 'es' ? 'Calculadora de préstamo de auto' : 'Auto Loan Calculator',
     '/amortization-calculator': state.lang === 'es' ? 'Calculadora de Amortización' : 'Amortization Calculator',
     '/extra-payment-calculator': state.lang === 'es' ? 'Calculadora de Pagos Extra' : 'Extra Payment Calculator',
     '/affordability-calculator': state.lang === 'es' ? 'Calculadora de Capacidad de Pago' : 'Affordability Calculator',
     '/pmi-calculator': state.lang === 'es' ? 'Calculadora de PMI' : 'PMI Calculator',
     '/personal-loan-calculator': state.lang === 'es' ? 'Calculadora de Préstamo Personal' : 'Personal Loan Calculator',
-    '/student-loan-calculator': state.lang === 'es' ? 'Calculadora Federal de Préstamos Estudiantiles' : 'Federal Student Loan Calculator',
+    '/student-loan-calculator': state.lang === 'es' ? 'Calculadora de préstamos estudiantiles federales' : 'Federal Student Loan Calculator',
     '/apr-vs-interest-rate': state.lang === 'es' ? 'APR vs Tasa de Interés' : 'APR vs Interest Rate',
     '/how-to-calculate-monthly-loan-payments': state.lang === 'es' ? 'Cómo calcular pagos mensuales' : 'How to Calculate Monthly Payments',
-    '/how-extra-payments-reduce-interest': state.lang === 'es' ? 'Cómo pagos extra reducen interés' : 'How Extra Payments Reduce Interest',
+    '/how-extra-payments-reduce-interest': state.lang === 'es' ? 'Cómo los abonos reducen los intereses' : 'How Extra Payments Reduce Interest',
     '/how-amortization-works': state.lang === 'es' ? 'Cómo funciona la amortización' : 'How Amortization Works',
-    '/how-interest-rates-affect-payments': state.lang === 'es' ? 'Cómo las tasas afectan pagos' : 'How Interest Rates Affect Payments',
+    '/how-interest-rates-affect-payments': state.lang === 'es' ? 'Cómo influye la tasa en tu cuota' : 'How Interest Rates Affect Payments',
     '/30-year-vs-15-year-mortgage': state.lang === 'es' ? 'Hipoteca 30 vs 15 años' : '30-Year vs 15-Year Mortgage',
-    '/how-much-car-loan-can-i-afford': state.lang === 'es' ? 'Cuánto auto puedo pagar' : 'How Much Car Loan Can I Afford?',
-    '/what-is-pmi': state.lang === 'es' ? 'Qué es PMI' : 'What Is PMI?',
+    '/how-much-car-loan-can-i-afford': state.lang === 'es' ? '¿Cuánto puedo gastar en un auto?' : 'How Much Car Loan Can I Afford?',
+    '/what-is-pmi': state.lang === 'es' ? '¿Qué es el PMI?' : 'What Is PMI?',
     '/loan-term-vs-monthly-payment': state.lang === 'es' ? 'Plazo vs pago mensual' : 'Loan Term vs Monthly Payment',
-    '/principal-vs-interest': state.lang === 'es' ? 'Principal vs interés' : 'Principal vs Interest',
+    '/principal-vs-interest': state.lang === 'es' ? 'Capital e intereses' : 'Principal vs Interest',
     '/how-to-compare-loan-offers': state.lang === 'es' ? 'Cómo comparar ofertas' : 'How to Compare Loan Offers',
-    '/how-to-estimate-total-loan-cost': state.lang === 'es' ? 'Cómo estimar costo total' : 'How to Estimate Total Loan Cost',
+    '/how-to-estimate-total-loan-cost': state.lang === 'es' ? 'Cómo estimar el costo total' : 'How to Estimate Total Loan Cost',
   };
   return labels[path] || path;
 }
@@ -2894,9 +2904,12 @@ function aboutExtra() {
     ? `<div class="version-note"><strong>Versión del sitio</strong><span>v${APP_VERSION}</span></div>`
     : `<div class="version-note"><strong>Site version</strong><span>v${APP_VERSION}</span></div>`;
   const body = state.lang === 'es'
-    ? `<h2>Qué hace esta herramienta</h2><ul><li>Calcula pagos de préstamos de vivienda y auto.</li><li>Muestra amortización mensual completa.</li><li>Compara escenarios y capacidad de pago.</li><li>Genera CSV y reportes PDF para compartir.</li><li>No ofrece préstamos ni aprobación de crédito.</li></ul>`
-    : `<h2>What this tool does</h2><ul><li>Calculates home and auto loan payments.</li><li>Shows a complete monthly amortization schedule.</li><li>Compares scenarios and affordability.</li><li>Generates CSV and PDF reports to share.</li><li>Does not offer loans or credit approvals.</li></ul>`;
-  return body + `<h2>${tr('Methods and corrections','Métodos y correcciones')}</h2><p>${tr('We use fixed monthly periods for home and auto estimates. Our federal student loan tool links to published rates and distinguishes the last data review from automated source checks. A change alert does not update the calculation.','Usamos períodos mensuales fijos para vivienda y auto. La herramienta de préstamos estudiantiles federales enlaza las tasas publicadas y distingue la revisión de datos del monitoreo automático. Una alerta de cambio no actualiza el cálculo.')}</p>
+    ? `<h2>Qué hace esta herramienta</h2><ul><li>Estima cuotas de hipotecas, préstamos de auto, préstamos personales y préstamos estudiantiles federales de EE. UU.</li><li>Muestra amortización mensual completa.</li><li>Compara escenarios y capacidad de pago.</li><li>Genera CSV y reportes PDF para compartir.</li><li>No ofrece préstamos ni aprobación de crédito.</li></ul>`
+    : `<h2>What this tool does</h2><ul><li>Estimates payments for mortgages, auto loans, personal loans and U.S. federal student loans.</li><li>Shows a complete monthly amortization schedule.</li><li>Compares scenarios and affordability.</li><li>Generates CSV and PDF reports to share.</li><li>Does not offer loans or credit approvals.</li></ul>`;
+  return body + `<h2>${tr('How estimates are checked','Cómo se verifican los cálculos')}</h2>
+  <p>${tr('Check My Payments is responsible for the calculators and guides. We test examples with zero interest, changing terms and extra payments, then check that the schedule repays the principal. Lenders may use different dates, rounding and fees.','Check My Payments es responsable de las calculadoras y guías. Probamos ejemplos sin intereses, con distintos plazos y con abonos extra. Verificamos que la tabla cubra el capital. Los prestamistas pueden aplicar otras fechas, redondeos y cargos.')}</p>
+  <p>${tr('To report a possible error, include the page address without calculation parameters, the result you expected and a fictional example. Leave out account numbers and personal financial details.','Para informar de un posible error, envía la dirección de la página sin parámetros, el resultado esperado y un ejemplo ficticio. Omite números de cuenta y datos financieros personales.')}</p>
+  <h2>${tr('Methods and corrections','Métodos y correcciones')}</h2><p>${tr('We use fixed monthly periods for home and auto estimates. Our federal student loan tool links to published rates and distinguishes the last data review from automated source checks. A change alert does not update the calculation.','Usamos períodos mensuales fijos para vivienda y auto. La herramienta de préstamos estudiantiles federales enlaza las tasas publicadas y distingue la revisión de datos del monitoreo automático. Una alerta de cambio no actualiza el cálculo.')}</p>
     <a href="${localized('/student-loan-calculator')}" data-nav="/student-loan-calculator">${tr('Federal loan sources and assumptions','Fuentes y supuestos de préstamos federales')}</a> · <a href="${localized('/contact')}" data-nav="/contact">${tr('Report an error','Reportar un error')}</a>` + versionNote;
 }
 function privacyExtra() {
@@ -2932,20 +2945,34 @@ function guideNote(path){
   if(path==='/how-to-estimate-total-loan-cost')note=tr('If you pay $300 for 36 months and a separate $150 fee, the outlay is $10,950. On $10,000 received, the borrowing cost is $950. Avoid adding fees twice.','Con 36 cuotas de $300 y un cargo aparte de $150, desembolsas $10,950. Si recibiste $10,000, el costo de financiamiento es $950. Evita sumar los cargos dos veces.');
   if(path==='/loan-term-vs-monthly-payment')note=tr('At 0% a $12,000 balance costs $500 per month for 24 months or $250 for 48 months. With positive interest, extending the term also changes total repayment.','Al 0 %, una deuda de $12,000 exige $500 al mes por 24 meses o $250 por 48 meses. Con intereses, ampliar el plazo también cambia el total pagado.');
   if(path==='/principal-vs-interest')note=tr('On a balance of $10,000 at 6%, the first month costs $50 in interest. From a $300 installment, $250 reduces principal. ','Con un saldo de $10,000 al 6 %, el primer mes genera $50 de interés. De una cuota de $300, $250 reducen el capital. ')+note;
+  if(path==='/car-loan-calculator'||path==='/how-much-car-loan-can-i-afford')
+    note=(note||'')+` <a href="https://www.consumerfinance.gov/ask-cfpb/should-i-trade-in-my-car-if-its-not-paid-off-en-2045/">${tr('CFPB guide to trading in a car with an outstanding loan','Guía del CFPB sobre la entrega de un auto con deuda pendiente (en inglés)')}</a>`;
+  if(path.includes('pmi'))
+    note+=` <a href="https://www.consumerfinance.gov/ask-cfpb/when-can-i-remove-private-mortgage-insurance-pmi-from-my-loan-en-202/">${tr('CFPB guidance on requesting PMI cancellation','Guía del CFPB para solicitar la cancelación del PMI (en inglés)')}</a>`;
   return note?`<p class="guide-note">${note}</p>`:'';
 }
 function seoPage(path) {
-  const mode=path.includes('car-loan')?'car':'home';
-  const tab=/amortization|principal-vs/.test(path)?'schedule':/compare|30-year|extra-payment|loan-term-vs|rates-affect/.test(path)?'compare':'charts';
-  const presets={
+  // Preserve side-by-side scenarios with their original loan inputs.
+  const scenarios={
     '/30-year-vs-15-year-mortgage':{b_rate:6.75},
     '/loan-term-vs-monthly-payment':{b_rate:6.75},
     '/how-interest-rates-affect-payments':{b_years:30},
-    '/extra-payment-calculator':{b_rate:6.75,b_years:30,b_extraPayment:200},
-    '/how-extra-payments-reduce-interest':{b_rate:6.75,b_years:30,b_extraPayment:200},
-    '/personal-loan-calculator':{price:10000,downPayment:0,years:3,taxes:0,insurance:0,hoa:0,extraPayment:0,pmiAnnualRate:0}
+    '/how-to-compare-loan-offers':{},
+    '/apr-vs-interest-rate':{}
   };
-  const dest='/#calc='+new URLSearchParams({type:mode,tab,lang:state.lang,...presets[path]});
+  const destinations={
+    '/how-much-car-loan-can-i-afford':'/car-loan-calculator',
+    '/what-is-pmi':'/pmi-calculator',
+    '/how-extra-payments-reduce-interest':'/extra-payment-calculator',
+    '/how-to-calculate-monthly-loan-payments':'/monthly-payment-calculator',
+    '/how-to-estimate-total-loan-cost':'/monthly-payment-calculator',
+    '/principal-vs-interest':'/amortization-calculator',
+    '/how-amortization-works':'/amortization-calculator'
+  };
+  const target=destinations[path]||'/mortgage-calculator';
+  const tab=scenarios[path]?'compare':target==='/amortization-calculator'?'schedule':'charts';
+  const dest=target+(tab==='charts'?'':'#calc='+new URLSearchParams({type:'home',tab,lang:state.lang,...scenarios[path]}));
+  const action=tab==='compare'?tr('Compare mortgage offers','Comparar ofertas hipotecarias'):pageLabel(target);
   const page = seoPages[path];
   if (!page) return null;
   const data = page[state.lang] || page.en;
@@ -2954,7 +2981,7 @@ function seoPage(path) {
     <div class="kicker">${icon('spark')} ${state.lang === 'es' ? 'Guía de Calculadora' : 'Calculator Guide'}</div>
     <h1>${data.heading}</h1>
     <p class="page-intro">${data.intro}</p>
-    <a class="inline-cta" href="${localized(dest)}" data-nav="${dest}">${state.lang === 'es' ? 'Abrir calculadora' : 'Open calculator'}</a>
+    <a class="inline-cta" href="${localized(dest)}" data-nav="${dest}">${action} →</a>
     ${guideSections(data,path)}
   </main>`;
 }

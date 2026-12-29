@@ -30,7 +30,7 @@ function navBar(L){
       <a id="langBtn" href="${localized(state.route,tr('es','en'))}" hreflang="${tr('es','en')}" aria-label="${tr('Switch to Spanish','Cambiar a inglés')}">${tr('ES','EN')}</a>
       <button id="resetBtn" title="${L.reset}" aria-label="${L.reset}">${icon('refresh')}<span>${L.reset}</span></button>
       <details id="more"><summary aria-label="${tr('Menu','Menú')}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h18M2 11h18M2 17h18"/></svg></summary>
-      <nav>${themeChoice()}${navLink('/',L.calc)}${navLink('/student-loan-calculator',tr('Student loans','Préstamos estudiantiles'))}${navLink('/about',L.about)}${navLink('/privacy',L.privacy)}${navLink('/terms',L.terms)}${navLink('/contact',L.contact)}</nav></details>
+      <nav>${themeChoice()}${navLink('/',L.calc)}<a class="navlink" href="${localized((landing()||state.route==='/'?state.route:'/')+'#calculators')}" data-directory>${tr('All calculators and guides','Calculadoras y guías')}</a>${navLink('/student-loan-calculator',tr('Student loans','Préstamos estudiantiles'))}${navLink('/about',L.about)}${navLink('/privacy',L.privacy)}${navLink('/terms',L.terms)}${navLink('/contact',L.contact)}</nav></details>
     </div></header>`;
 }
 function modes(student=false){
@@ -246,6 +246,11 @@ document.addEventListener('click',e=>{
  comparisonAction(el);
  if('compareShare' in d)copyShareLink();
  if('comparePdf' in d)comparisonPrint();
+ if('directory' in d&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+   e.preventDefault();qs('#more').open=false;
+   if(!qs('#calculators'))navigate('/');
+   jump('#calculators');return;
+ }
  if(d.nav!==undefined){
    if(e.ctrlKey||e.metaKey||e.shiftKey)return;
    e.preventDefault();qs('#more').open=false;

@@ -70,10 +70,10 @@ const base='http://127.0.0.1:4173',publicOrigin='https://www.checkmypayments.com
    await live.goto(base+route);assert.equal(new URL(live.url()).pathname,target);
    assert.equal(await live.locator('link[rel=canonical]').getAttribute('href'),publicOrigin+target);
  }
- await live.click('.inline-cta');assert.equal(new URL(live.url()).pathname,'/es');
- await live.click('#langBtn');assert.equal(new URL(live.url()).pathname,'/');
+ await live.click('.inline-cta');assert.equal(new URL(live.url()).pathname,'/es/mortgage-calculator');
+ await live.click('#langBtn');assert.equal(new URL(live.url()).pathname,'/mortgage-calculator');
  await live.goBack();assert.equal(await live.locator('html').getAttribute('lang'),'es');
- await live.click('.student-mode-link');assert.equal(new URL(live.url()).pathname,'/es/student-loan-calculator');
+ await live.click('.wordmark');await live.click('.student-mode-link');assert.equal(new URL(live.url()).pathname,'/es/student-loan-calculator');
  await live.click('#langBtn');assert.equal(await live.locator('link[rel=canonical]').getAttribute('href'),publicOrigin+'/student-loan-calculator');
  for(const [guide,field,value] of [['extra-payment-calculator','extraPayment','200'],['30-year-vs-15-year-mortgage','rate','6.75'],['how-interest-rates-affect-payments','years','30']]){
    await live.goto(base+'/es/'+guide);
@@ -85,7 +85,7 @@ const base='http://127.0.0.1:4173',publicOrigin='https://www.checkmypayments.com
    }
    await live.click('.inline-cta');
    assert.equal(await live.locator('[data-compare-input="'+field+'"]').inputValue(),value);
-   assert.equal(new URL(live.url()).pathname,'/es');
+   assert.equal(new URL(live.url()).pathname,'/es/mortgage-calculator');
  }
  assert.deepEqual(errors,[]);assert.equal(issues.length,0);
  console.log('Static audit, redirects, deep links, history, Spanish navigation and 404 passed');
