@@ -1,4 +1,8 @@
-# Check My Payments v28.0.0
+# Check My Payments v28.1.0
+
+## Search and navigation
+
+Use a branch from the latest production commit for each release. Build from source and commit the generated dist alongside the source. Confirm the preview and test both languages before merging to main. The calculator directory groups all 21 routes by topic. Keep each route in exactly one directory group, and give each educational guide a direct link to a calculator. Run the SEO and navigation browser suites when editing metadata, titles or links.
 
 ## Interactive landing pages
 

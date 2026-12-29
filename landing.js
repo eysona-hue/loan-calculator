@@ -1,7 +1,7 @@
 // One definition for static rendering, navigation, reset and shared links.
 const landingTools={
  '/car-loan-calculator':{mode:'car',inputs:{taxes:0,insurance:0},
-   intro:['Compare five terms and see how your trade-in changes the amount financed.','Compara cinco plazos y descubre cómo la entrega de tu auto cambia el monto financiado.']},
+   intro:['Compare auto loan payments for 36 to 84 months, including trade-in value, sales tax and fees.','Calcula tu cuota de 36 a 84 meses con impuestos, cargos y el valor del auto que entregas.']},
  '/mortgage-calculator':{intro:['Estimate your payment with property tax, insurance and PMI.','Estima tu cuota con impuestos, seguro y PMI.']},
  '/pmi-calculator':{inputs:{downPayment:45000},open:'costs',
    intro:['Adjust the down payment and annual PMI rate to see your estimated monthly premium.','Ajusta la inicial y la tasa anual del PMI para estimar tu prima mensual.']},
