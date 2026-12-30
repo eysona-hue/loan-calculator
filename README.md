@@ -1,4 +1,4 @@
-# Check My Payments v28.1.0
+# Check My Payments v28.1.1
 
 ## Search and navigation
 
@@ -53,11 +53,17 @@ Run the site locally and use tests/browser.cjs, tests/mobile.cjs, tests/insights
 
 ## Daily verification
 
-GitHub Actions runs the read-only [federal source check](https://github.com/eysona-hue/loan-calculator/actions/workflows/federal-sources.yml) after a push to main or seo-v27-2-1 and requests a daily check at 12:23 UTC, around 8:23 a.m. in Santo Domingo. Check the Actions tab and GitHub notification preferences for failed runs. A failed job never replaces the published rates or rules. Scheduled workflows may be delayed or paused after 60 days of public repository inactivity. Re-enable the schedule in Actions if needed.
+The [federal source check](https://github.com/eysona-hue/loan-calculator/actions/workflows/federal-sources.yml) runs after pushes to main or phase-four, by manual dispatch, and on a daily schedule requested for 12:23 UTC. Start times can vary. No check edits rates or formulas.
 
-The student calculator reads only a timestamp and success flag from /api/loan-status. Unavailable or old results prompt visitors to verify. The separate last reviewed date refers to manual review. The checker compares headlines, text fingerprints, years and percentages. It can flag editing changes and miss news outside these sources. A passing check cannot guarantee legal correctness.
+- **Info** covers an older item leaving a rolling feed or a recognized training recording announcement. Reordering alone is ignored. No failure email is requested for these events.
+- **Review** flags potentially relevant new or edited proposals, announcements or notices. Read the title, link, action and document ID in the run summary. A proposed bill alone does not establish an effective rule.
+- **Critical** covers matching public laws or final rules, differences in monitored rate, fee or repayment pages, expired presets and incomplete verification. A failure can reflect a layout change or an outage. Transient downloads get up to three attempts. Check dates, exceptions and borrowers affected before making a financial change.
 
-If the check fails, open the job log, inspect the affected documents and distinguish retrieval failures from substantive changes. Review the applicable dates, loan types and exceptions. Update studentLoanRates.json for new presets, federal.js for formula changes, and both languages in app.js. Add tests. Run npm run monitor and review any new fingerprints. Update the relevant entries in scripts/reviewed-sources.json after verification and change the revision in that file and studentLoanSourceMonitor.json together. Run node scripts/verify-sources.js before release. Update lastChecked only after review. Previously reviewed rates activate by date. Unsupported periods require manual entry.
+Review and critical states fail the workflow so GitHub can notify subscribers. The generic email subject is controlled by GitHub. The summary compares current entries to the last reviewed inventory, not to yesterday. Full-page sources record an address and fingerprints. The feeds cover a rolling selection of titles and available details, not every provision of every law.
+
+For an outstanding review, follow the report link and compare the relevant official texts. Check both effective and disbursement dates. Update and test calculator logic separately if necessary. To acknowledge a completed review, update only reviewed entries in scripts/reviewed-sources.json, using inspect(source, body) for document inventories and hashes. Keep the revision in sync with studentLoanSourceMonitor.json. Set reviewedThroughRun to the last fully reviewed workflow run ID only after resolving all open alerts. Test with npm test and node scripts/verify-sources.js. Use a new workflow run rather than rerunning an older job to preserve history.
+
+The scheduled check carries unresolved source IDs in GitHub annotations. It checks up to 30 recent runs and reports an incomplete check when earlier state cannot be established. A successful retrieval can clear a temporary outage. Local verification checks the reviewed snapshot without GitHub history. The public endpoint returns only a time, success flag and optional severity. The bilingual calculator flags stale results after 48 hours. Its manual rate review date remains separate.
 
 The GitHub schedule needs no extra services. The optional private webhook implementation in api/loan-check.js is dormant by default. If switching to it, configure CRON_SECRET, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN and LOAN_ALERT_WEBHOOK in Vercel before enabling a production cron for that endpoint. Never commit secrets. A separate storage baseline requires its own initial review.
 

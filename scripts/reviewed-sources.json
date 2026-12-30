@@ -1,14 +1,269 @@
 {
-  "revision": "2026-12-28.2",
+  "revision": "2026-12-29.1",
   "baseline": {
     "rates": "f24809bb57e66d9fbe360049550c3113fc0543603e095657731ecc2cf9fd35b3",
     "fees": "19ee8d8c9a276574dbd757cb7c42011144803734e6bca68eeef184772106e6b0",
-    "fsa-news": "a9c05d70da209452d929b509fd321197b2e479c62fb920b146350fbb385fe7dc",
-    "bills": "7b27b36187a5a0395c8dcb0a3e6c47c378394fa2f984bf70dd25cbd1dd5b047f",
-    "laws": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fsa-news": "df94fd9d9fef41b37911bbd125546311f37415695a0046848039013ccd6ed3de",
+    "bills": "a9d6ae3c4ff4f0f2fd16fb3eb4b23458a4003c82c2347e60dd941711c123f45b",
+    "laws": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "education-rules": "dd3dbb53b08b1e22ace9e1428119569a0bfda3f34738439d3822b857fd0b1e3b",
     "ed-repayment": "0e92dfb8187c9a27599615ead20863db9d3ec8c5daf610aaf4b3dc1eff56f6de",
     "repayment": "8fe64bd244f944bc67ef6fc2353ac07cf918dfce6bf1c6881c17d7884f412594",
-    "register": "0929c3cd196c9fced34c199d36cf5808692cdac01d61ea844d03603eeb9665b2"
+    "register": "13be7c38f32429d11aa5709dd2c7d603dbb35e20784f958981144c2d0699b8ad"
+  },
+  "reviewedThroughRun": 52602773324,
+  "documents": {
+    "fsa-news": [
+      {
+        "id": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-12-21/december-2026-federal-student-aid-training-conference-session-recordings-now-available-updated-dec-29-2026",
+        "title": "(GENERAL-26-83) December 2026 Federal Student Aid Training Conference – Session Recordings Now Available (Updated Dec. 29, 2026)",
+        "url": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-12-21/december-2026-federal-student-aid-training-conference-session-recordings-now-available-updated-dec-29-2026",
+        "type": "",
+        "hash": "1dec74e4af566bbe55549fc936a970854ffb756020ef8db66c05e09df313b826"
+      },
+      {
+        "id": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-12-21/reminder-reporting-deadline-section-117-higher-education-act-1965",
+        "title": "(GENERAL-26-84) Reminder: Reporting Deadline for Section 117 of the Higher Education Act of 1965",
+        "url": "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-12-21/reminder-reporting-deadline-section-117-higher-education-act-1965",
+        "type": "",
+        "hash": "18a2609417c81015422d17ad40b6cad63c8ccb05f025b44e5061e9fb3b6aba5b"
+      },
+      {
+        "id": "https://fsapartners.ed.gov/knowledge-center/library/federal-registers/2026-12-15/regulatory-effectiveness-financial-oversight-and-repayment-modernization-reform-intent-establish-negotiated-rulemaking-committee",
+        "title": "Regulatory Effectiveness, Financial Oversight, and Repayment Modernization (REFORM): Intent To Establish a Negotiated Rulemaking Committee",
+        "url": "https://fsapartners.ed.gov/knowledge-center/library/federal-registers/2026-12-15/regulatory-effectiveness-financial-oversight-and-repayment-modernization-reform-intent-establish-negotiated-rulemaking-committee",
+        "type": "",
+        "hash": "dda30d95d3d1e2b47489cabd56a8ef81e7b44424528d746f0e6a977cb6da4739"
+      },
+      {
+        "id": "https://fsapartners.ed.gov/knowledge-center/library/federal-registers/2026-12-16/comment-request-direct-loan-ffel-perkins-and-teach-grant-total-and-permanent-disability-discharge-application-and-related-forms",
+        "title": "Comment Request: Direct Loan, FFEL, Perkins and TEACH Grant Total and Permanent Disability Discharge Application and Related Forms",
+        "url": "https://fsapartners.ed.gov/knowledge-center/library/federal-registers/2026-12-16/comment-request-direct-loan-ffel-perkins-and-teach-grant-total-and-permanent-disability-discharge-application-and-related-forms",
+        "type": "",
+        "hash": "b52c73d3c0338d5e4cdae6b88e91311ab95c26608dd6add9984f189bfc3f43bd"
+      }
+    ],
+    "register": [
+      {
+        "id": "2026-17001",
+        "title": "Accreditation, Innovation, and Modernization: The Secretary's Recognition of Accrediting Agencies: Institutional Eligibility Under the Higher Education Act of 1965, as Amended, Student Assistance General Provisions",
+        "url": "https://www.federalregister.gov/documents/2026/08/20/2026-17001/accreditation-innovation-and-modernization-the-secretarys-recognition-of-accrediting-agencies",
+        "type": "Proposed Rule",
+        "hash": "b114958d6affe36a2088d823ee31cbaef31a043c45bc170cadf7d5bca4b49deb"
+      },
+      {
+        "id": "2026-17081",
+        "title": "Agency Information Collection Activities; Comment Request; Higher Education Act (HEA) Title II Report Cards on State Teacher Credentialing and Preparation",
+        "url": "https://www.federalregister.gov/documents/2026/08/21/2026-17081/agency-information-collection-activities-comment-request-higher-education-act-hea-title-ii-report",
+        "type": "Notice",
+        "hash": "205bd879107f64fed730cb94e62a045e5d6fe76432e965d8ba0a3081ed28a01d"
+      },
+      {
+        "id": "2026-17135",
+        "title": "National Advisory Committee on Institutional Quality and Integrity; Notice of Meeting",
+        "url": "https://www.federalregister.gov/documents/2026/08/21/2026-17135/national-advisory-committee-on-institutional-quality-and-integrity-notice-of-meeting",
+        "type": "Notice",
+        "hash": "8106638de90f3f503a7fd3698fb55066edd147e567e47cd07d642e839967b3a8"
+      },
+      {
+        "id": "2026-17302",
+        "title": "Privacy Act of 1974; Matching Program",
+        "url": "https://www.federalregister.gov/documents/2026/08/25/2026-17302/privacy-act-of-1974-matching-program",
+        "type": "Notice",
+        "hash": "0e9a5296969c21e732362460b439800fe3969a657172066359e79abf3d318d81"
+      },
+      {
+        "id": "2026-17688",
+        "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget for Review and Approval; Comment Request; Federal Family Educational Loan Program (FFEL)-Administrative Requirements for States, Not-For-Profit Lenders, and Eligible Lenders Trustees",
+        "url": "https://www.federalregister.gov/documents/2026/08/31/2026-17688/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-for",
+        "type": "Notice",
+        "hash": "5bed51ebab0f41213af09cfa4dcf850d768350291a4e0288d99dd9b63826f82a"
+      },
+      {
+        "id": "2026-18158",
+        "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget for Review and Approval; Comment Request; Request for Title IV Reimbursement or Heightened Cash Monitoring 2 (HCM2)",
+        "url": "https://www.federalregister.gov/documents/2026/09/04/2026-18158/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-for",
+        "type": "Notice",
+        "hash": "088578aa64e0413ded368daa692b7cb95fc2c2a3359f253fcb57e46e40516a1a"
+      },
+      {
+        "id": "2026-18489",
+        "title": "Annual Notice of Interest Rates for Variable-Rate Federal Student Loans Made Under the Federal Family Education Loan Program Prior to July 1, 2010",
+        "url": "https://www.federalregister.gov/documents/2026/09/10/2026-18489/annual-notice-of-interest-rates-for-variable-rate-federal-student-loans-made-under-the-federal",
+        "type": "Notice",
+        "hash": "6488fd97c9d0d31bea0190c3927345b1b22f0f354b268d4f6028b2818ff6c5ad"
+      },
+      {
+        "id": "2026-18493",
+        "title": "Annual Notice of Interest Rates for Fixed-Rate Federal Student Loans Made Under the William D. Ford Federal Direct Loan Program",
+        "url": "https://www.federalregister.gov/documents/2026/09/10/2026-18493/annual-notice-of-interest-rates-for-fixed-rate-federal-student-loans-made-under-the-william-d-ford",
+        "type": "Notice",
+        "hash": "90b92808de189fa78ca307d3d8841dc20c5208fc71975e3c82276c344c317930"
+      },
+      {
+        "id": "2026-18494",
+        "title": "Annual Notice of Interest Rates for Variable-Rate Federal Student Loans Made Under the William D. Ford Federal Direct Loan Program",
+        "url": "https://www.federalregister.gov/documents/2026/09/10/2026-18494/annual-notice-of-interest-rates-for-variable-rate-federal-student-loans-made-under-the-william-d",
+        "type": "Notice",
+        "hash": "1e043959496733544626ef5a3af1f2ed10f0f1c27112c8ec71b10bd9a9c021a6"
+      },
+      {
+        "id": "2026-19235",
+        "title": "2025-26 Award Year Deadline Date for Reports and Other Records Associated With Prison Education Programs Accessing the Federal Pell Grant",
+        "url": "https://www.federalregister.gov/documents/2026/09/21/2026-19235/2025-26-award-year-deadline-date-for-reports-and-other-records-associated-with-prison-education",
+        "type": "Notice",
+        "hash": "8895f67ea0a44e4714272fb95cf53aaf4cfa27da4f1d7b21f5dae2b5cf502b88"
+      },
+      {
+        "id": "2026-19368",
+        "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget for Review and Approval; Comment Request; Public Service Loan Forgiveness (PSLF) & Temporary Expanded PSLF (TEPSLF) Certification and Application",
+        "url": "https://www.federalregister.gov/documents/2026/09/22/2026-19368/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-for",
+        "type": "Notice",
+        "hash": "f2c487c83471de942107c1a51f49fe4b865e2b6cf14c77a64cb8627f48361c62"
+      },
+      {
+        "id": "2026-19536",
+        "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget for Review and Approval; Comment Request; Federal Direct PLUS Loan Request for Supplemental Information",
+        "url": "https://www.federalregister.gov/documents/2026/09/24/2026-19536/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-for",
+        "type": "Notice",
+        "hash": "b7db6343efe7171bf0060ddc3d1348d25b4fae862ec9b85a6deffac20952b0e3"
+      },
+      {
+        "id": "2026-20563",
+        "title": "Agency Information Collection Activities; Comment Request; Teacher Education Assistance for College and Higher Education Grant Program (TEACH Grant) Agreement To Serve or Repay",
+        "url": "https://www.federalregister.gov/documents/2026/10/07/2026-20563/agency-information-collection-activities-comment-request-teacher-education-assistance-for-college",
+        "type": "Notice",
+        "hash": "fe713f495609d6ea00f41b6000a6535ca642e9a189aa086979d4ec99326ff12c"
+      },
+      {
+        "id": "2026-20564",
+        "title": "Agency Information Collection Activities; Comment Request; Teacher Education Assistance for College and Higher Education Grant Eligibility Regulations",
+        "url": "https://www.federalregister.gov/documents/2026/10/07/2026-20564/agency-information-collection-activities-comment-request-teacher-education-assistance-for-college",
+        "type": "Notice",
+        "hash": "e1211b71e9df77c0883debb776d507ab34f74d436b6d22b899d6e46a003060eb"
+      },
+      {
+        "id": "2026-20565",
+        "title": "Agency Information Collection Activities; Comment Request; Teacher Education Assistance for College and Higher Education Grant Program (TEACH Grant Program) Service Obligation Certification and Suspension Request Forms",
+        "url": "https://www.federalregister.gov/documents/2026/10/07/2026-20565/agency-information-collection-activities-comment-request-teacher-education-assistance-for-college",
+        "type": "Notice",
+        "hash": "0713f9c810baa53ae9b493c4c739f951dbed0caed4780c9b7cdf3998daa3b1aa"
+      },
+      {
+        "id": "2026-20687",
+        "title": "Impact Aid Programs",
+        "url": "https://www.federalregister.gov/documents/2026/10/08/2026-20687/impact-aid-programs",
+        "type": "Rule",
+        "hash": "210c840a2b14a229c4b4d7f5d93088fa4a35f37fea896aae5b094d2d203f5918"
+      },
+      {
+        "id": "2026-21678",
+        "title": "Free Application for Federal Student Aid (FAFSA®) Information To Be Verified for the 2027-2028 Award Year",
+        "url": "https://www.federalregister.gov/documents/2026/10/23/2026-21678/free-application-for-federal-student-aid-fafsa-information-to-be-verified-for-the-2027-2028-award",
+        "type": "Notice",
+        "hash": "9c3dde533ac2d9825ca968d6a74244078466ec7de288adbf07837e6d6639ab4b"
+      },
+      {
+        "id": "2026-21685",
+        "title": "Clarification on Department of Justice and Department of Education Guidance Documents Regarding Federal Nondiscrimination Laws",
+        "url": "https://www.federalregister.gov/documents/2026/10/23/2026-21685/clarification-on-department-of-justice-and-department-of-education-guidance-documents-regarding",
+        "type": "Notice",
+        "hash": "ebbe164954f68a6bbb78d9c3e0779edf317a53dac929c6ab34bab035f9b4522f"
+      },
+      {
+        "id": "2026-22040",
+        "title": "List of Borrowers Who Have Defaulted on Their Health Education Assistance Loans",
+        "url": "https://www.federalregister.gov/documents/2026/10/29/2026-22040/list-of-borrowers-who-have-defaulted-on-their-health-education-assistance-loans",
+        "type": "Notice",
+        "hash": "f4854fedb241008d6d3eba5761a9722740778014b9645472bcbe9c51c683ede8"
+      },
+      {
+        "id": "2026-22174",
+        "title": "Accreditation, Innovation, and Modernization: The Secretary's Recognition of Accrediting Agencies; Institutional Eligibility Under the Higher Education Act of 1965, as Amended; Student Assistance General Provisions",
+        "url": "https://www.federalregister.gov/documents/2026/10/30/2026-22174/accreditation-innovation-and-modernization-the-secretarys-recognition-of-accrediting-agencies",
+        "type": "Rule",
+        "hash": "36edec1789f5cd65b236ffaea97fa12faf3328d816a974f0d50beece99718290"
+      },
+      {
+        "id": "2026-22613",
+        "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget for Review and Approval; Comment Request; Higher Education Act (HEA) Title II Report Cards on State Teacher Credentialing and Preparation",
+        "url": "https://www.federalregister.gov/documents/2026/11/05/2026-22613/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-for",
+        "type": "Notice",
+        "hash": "7b15e11343e3b01dca81645cf37bcb055a738562538718ecb5e2d2ba76eaa6d1"
+      },
+      {
+        "id": "2026-23262",
+        "title": "Agency Information Collection Activities; Comment Request; Loan Discharge Applications (DL/FFEL/Perkins)",
+        "url": "https://www.federalregister.gov/documents/2026/11/16/2026-23262/agency-information-collection-activities-comment-request-loan-discharge-applications-dlffelperkins",
+        "type": "Notice",
+        "hash": "4a49a109acd27d9bc69fc8756e7b44eeb8d3ff53f9508c7f27da10a2c3c09ac4"
+      },
+      {
+        "id": "2026-23396",
+        "title": "Agency Information Collection Activities; Comment Request; Federal Direct Loan Program and Federal Family Education Loan Program Teacher Loan Forgiveness Forms",
+        "url": "https://www.federalregister.gov/documents/2026/11/17/2026-23396/agency-information-collection-activities-comment-request-federal-direct-loan-program-and-federal",
+        "type": "Notice",
+        "hash": "d067394b004687db46219fce21dc42636be4c6356b294520300b159a10aac76f"
+      },
+      {
+        "id": "2026-23616",
+        "title": "Privacy Act of 1974; Matching Program",
+        "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23616/privacy-act-of-1974-matching-program",
+        "type": "Notice",
+        "hash": "133291f3177243fcba282244861106babe7d865166622ad7c0db1dca85a7f136"
+      },
+      {
+        "id": "2026-25504",
+        "title": "Intent To Establish a Negotiated Rulemaking Committee",
+        "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25504/intent-to-establish-a-negotiated-rulemaking-committee",
+        "type": "Proposed Rule",
+        "hash": "0d6dfa0ade84321fc6b31121cdc3a5cf37f7b20d80a79016af2fcff4d94351a5"
+      },
+      {
+        "id": "2026-25595",
+        "title": "Agency Information Collection Activities; Comment Request; Direct Loan, FFEL, Perkins and TEACH Grant Total and Permanent Disability Discharge Application and Related Forms",
+        "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25595/agency-information-collection-activities-comment-request-direct-loan-ffel-perkins-and-teach-grant",
+        "type": "Notice",
+        "hash": "3069c8c91f08d1960fdefc8f2ee869a6315942f63875bd15e3f1e6a9a93bf54c"
+      },
+      {
+        "id": "2026-26113",
+        "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget for Review and Approval; Comment Request; Teacher Education Assistance for College and Higher Education Grant Eligibility Regulations",
+        "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26113/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-for",
+        "type": "Notice",
+        "hash": "ad56f754b4c55c320f82a87cac56122d274c8e9d08325ca8f7913e67ca448c59"
+      },
+      {
+        "id": "2026-26114",
+        "title": "Agency Information Collection Activities; Comment Request; Teacher Education Assistance for College and Higher Education Grant Program Obligation To Repay Grant Regulations",
+        "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26114/agency-information-collection-activities-comment-request-teacher-education-assistance-for-college",
+        "type": "Notice",
+        "hash": "5561837b0f97844480a59687de3d6691c692e2a80988a9949459db79c5c2e00c"
+      },
+      {
+        "id": "2026-26115",
+        "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget for Review and Approval; Comment Request; Teacher Education Assistance for College and Higher Education Grant Program (TEACH Grant) Agreement To Serve or Repay",
+        "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26115/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-for",
+        "type": "Notice",
+        "hash": "f03e656283709c943d99431e58e75f8612fdb41f5e60ba73dac604183a4dc83c"
+      },
+      {
+        "id": "2026-26122",
+        "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget for Review and Approval; Comment Request; Teacher Education Assistance for College and Higher Education Grant Program (TEACH Grant Program) Service Obligation Certification and Suspension Request Forms",
+        "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26122/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-for",
+        "type": "Notice",
+        "hash": "38f2a3b4ea3d2168286aa2fe3b5d7f18f456943364d854dc5df60f7c496b5d11"
+      }
+    ],
+    "bills": [
+      {
+        "id": "BILLS-119hr11405ih",
+        "title": "H.R. 11405 (IH) - To amend the Internal Revenue Code of 1986 to authorize the redisclosure of certain tax information related to education loans to the Congressional Budget Office, and for other purposes.",
+        "url": "https://www.govinfo.gov/app/details/BILLS-119hr11405ih",
+        "type": "",
+        "hash": "bbb7596ae9be5a3dab67fe5a36a5645135781cc6696d94de3aaa7329c06b2fd4"
+      }
+    ],
+    "laws": []
   }
 }

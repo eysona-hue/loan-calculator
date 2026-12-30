@@ -102,11 +102,18 @@ test('scheduled check uses storage, retries failed delivery and redacts public s
       alerts.push(JSON.parse(opt.body).text);return new Response('ok');
     }
     const tx='2026 2027 direct loans loan fee knowledge center repayment assistance plan tiered standard 1.057% 4.228% 6.52% 8.07% 9.07% ';
-    const body=url.includes('federalregister.gov')?JSON.stringify({results:[{title:tx.repeat(3)}]}):
-      '<item><a>student loans '+tx.repeat(4)+'</a></item>'+(url===options.feeSource?changed:'');
+    const body=url.includes('federalregister.gov')?JSON.stringify({results:[{title:tx.repeat(3),document_number:'1',html_url:'/1'}]}):
+      url.includes('/rss/')?'<rss><item><guid>1</guid><link>/item</link><title>'+tx.repeat(4)+'</title></item></rss>':
+      '<a href="/knowledge-center/news">student loans '+tx.repeat(4)+'</a>'+(url===options.feeSource?changed:'');
     return Object.defineProperty(new Response(body),'url',{value:url});
   });
   t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-28T15:00Z')});
+  // Give the isolated fake server a matching reviewed fixture, restored after this test.
+  const fixture=require('../scripts/reviewed-sources.json');
+  const original=structuredClone(fixture);
+  t.after(()=>Object.assign(fixture,original));
+  const initial=await scan({});
+  Object.assign(fixture,{baseline:initial.baseline,documents:initial.documents});
   const call=async name=>{
     let code,data;
     await require('../api/loan-'+name)({method:'GET',headers:{authorization:'Bearer test'}},

@@ -1,6 +1,6 @@
 const CONTACT_EMAIL = 'loancal@altmail.kr';
 const SITE_URL = 'https://www.checkmypayments.com';
-const APP_VERSION = '28.1.0';
+const APP_VERSION = '28.1.1';
 
 const palette = ['#66e4f2', '#a78bfa', '#fbbf24', '#34d399', '#fb7185', '#60a5fa'];
 const state = {
@@ -41,9 +41,13 @@ const tr=(en,es)=>state.lang==='es'?es:en;
 let monitorStatus=null;
 function sourceStatus(){
   if(!monitorStatus) return tr('Automatic check not confirmed. Verify your loan details.','Verificación automática sin confirmar. Revisa los datos de tu préstamo.');
-  const d=new Date(monitorStatus.at);
-  if(!Number.isFinite(d.getTime())|| Date.now()-d.getTime()>48*3600000)return tr('Check overdue. Verify with Federal Student Aid.','Revisión pendiente. Verifica con Federal Student Aid.');
-  return (monitorStatus.ok?tr('Sources checked · ','Fuentes consultadas · '):tr('Source review needed · ','Revisión pendiente · '))+d.toISOString().slice(0,10);
+  const d=new Date(monitorStatus.at),age=Date.now()-d.getTime();
+  if(!Number.isFinite(age)||age< -300000||age>48*3600000)return tr('Check overdue. Verify with Federal Student Aid.','Revisión pendiente. Verifica con Federal Student Aid.');
+  const date=' · '+d.toISOString().slice(0,10)+' UTC';
+  if(monitorStatus.ok===true)return tr('Sources checked','Fuentes consultadas')+date;
+  if(monitorStatus.level==='review')return tr('A publication is under review. Estimates use the last reviewed rules.','Hay una publicación en revisión. Los cálculos usan las últimas reglas revisadas.')+date;
+  if(monitorStatus.level==='critical')return tr('Verification alert. Confirm rates and repayment terms with Federal Student Aid before relying on this estimate.','Alerta de verificación. Confirma las tasas y condiciones de pago con Federal Student Aid antes de usar este estimado.')+date;
+  return tr('Automatic check not confirmed. Verify your loan details.','Verificación automática sin confirmar. Revisa los datos de tu préstamo.')+date;
 }
 function loadMonitor(){
   if(location.protocol==='file:'||state.monitorRequested)return;
@@ -2294,7 +2298,7 @@ function studentLoanPage() {
           ${studentField('extraPayment', L.extraPayment, '$', '', 0, 1e7, .01)}
         </div>
         ${rapPanel(s)}
-        <div class="rate-note"><strong>${L.ratesLastChecked}</strong><span>${FEDERAL_STUDENT_LOAN_CONFIG.lastChecked}</span><a href="${source}" target="_blank" rel="noopener">${tr('Rate source','Fuente de tasas')}</a><a href="${cfg.feeSource}" target="_blank" rel="noopener">${tr('Fee source','Comisiones')}</a><a href="${cfg.repaymentSourceUrl}" target="_blank" rel="noopener">${tr('Repayment rules','Reglas de pago')}</a><span id="source-status">${sourceStatus()}</span></div>
+        <div class="rate-note"><strong>${L.ratesLastChecked}</strong><span>${FEDERAL_STUDENT_LOAN_CONFIG.lastChecked}</span><a href="${source}" target="_blank" rel="noopener">${tr('Rate source','Fuente de tasas')}</a><a href="${cfg.feeSource}" target="_blank" rel="noopener">${tr('Fee source','Comisiones')}</a><a href="${cfg.repaymentSourceUrl}" target="_blank" rel="noopener">${tr('Repayment rules','Reglas de pago')}</a><span id="source-status" role="status">${sourceStatus()}</span></div>
       </section>
       <aside class="student-results">
         ${!valid?`<div class="card payment" role="alert">${tr('Enter a positive loan amount, annual rate and fee. Enter 0 if none.','Ingresa un monto positivo, tasa y comisión. Escribe 0 si no aplica.')}</div>`:`
